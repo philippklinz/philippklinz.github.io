@@ -60,6 +60,7 @@ summary::-webkit-details-marker { display: none; }
 /* The two compact modules share a baseline, not a surrounding dashboard. */
 #main { display: grid; align-content: start; min-width: 0; }
 .hero {
+  --tape-stripe: repeating-linear-gradient(110deg, var(--mo-accent) 0 3px, transparent 3px 6px);
   --caption-height: 2rem;
   --caption-gap: .5rem;
   --reader-lead: calc(var(--caption-height) + var(--caption-gap));
@@ -90,7 +91,7 @@ summary::-webkit-details-marker { display: none; }
 .hero[inert] { visibility: hidden; }
 .tape-code {
   width: 1.6rem; height: .68rem; display: block;
-  background: repeating-linear-gradient(110deg, var(--mo-accent) 0 3px,transparent 3px 6px);
+  background: var(--tape-stripe);
 }
 .caption-rule { width: 2.8rem; height: 1px; background: var(--mo-border); }
 .call-sign { font-size: .65rem; letter-spacing: .1em; color: var(--mo-muted); }
@@ -164,10 +165,31 @@ summary::-webkit-details-marker { display: none; }
   margin-block: .25rem; object-fit: cover; object-position: 67% top;
   filter: grayscale(1); border: 1px solid var(--mo-border);
 }
-.skills-grid, .book-list { display: grid; gap: 1rem; }
-.skill-heading { display: flex; align-items: flex-start; gap: .5rem; }
-.skill-icon { width: 1.1rem; height: 1.1rem; margin-top: .2rem; flex: none; color: var(--file-subhead); }
-.skill > * + *, .legal-section > * + * { margin-block-start: .375rem; }
+.book-list { display: grid; gap: 1rem; }
+.skills-grid {
+  --cell-rule: 1px solid var(--mo-border);
+  container: skills / inline-size;
+  display: grid; grid-template-columns: repeat(2,minmax(0,1fr));
+  border-block-start: var(--cell-rule); border-inline-start: var(--cell-rule);
+}
+.skill {
+  grid-column: 1 / -1;
+  border-block-end: var(--cell-rule); border-inline-end: var(--cell-rule);
+  hyphens: auto; hyphenate-limit-chars: 12 4 4; break-inside: avoid;
+}
+.skill-heading {
+  display: flex; align-items: center; gap: .45rem; padding: .375rem .55rem; line-height: 1.25; text-wrap: balance;
+  border-block-end: var(--cell-rule);
+  background: var(--tape-stripe) right top / 1.15rem 3px no-repeat, color-mix(in srgb, var(--instrument) 11%, transparent);
+}
+.skill-icon { width: 1.1rem; height: 1.1rem; flex: none; color: var(--mo-accent); }
+.skill ul { list-style-type: square; padding-block: .45rem .6rem; padding-inline: 1.5rem .55rem; }
+.skill li::marker { color: var(--instrument); font-size: .75em; }
+@container skills (min-width: 25rem) {
+  /* Share the label track so paired lists line up even when one title wraps. */
+  .skill { grid-column: auto; display: grid; grid-row: span 2; grid-template-rows: subgrid; }
+}
+.legal-section > * + * { margin-block-start: .375rem; }
 .legal-copy { container: imprint / inline-size; }
 .legal-fields { display: grid; }
 .legal-fields dt:not(:first-child) { margin-block-start: .5rem; }
