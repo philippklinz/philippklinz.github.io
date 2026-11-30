@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {flightFrame,flights,clearance,posterTime,neptuneSystem} from '../assets/orbit-flight.mjs';
+import {flightFrame,flights,clearance,posterTime,marsSystem,neptuneSystem} from '../assets/orbit-flight.mjs';
 
 const dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0);
 function project(f,aspect,ray){
@@ -22,7 +22,7 @@ for(const [id,shot] of Object.entries(flights)){
       assert(Math.abs(clearance(f.eye,f.sun,f.polar).distance)<1e-8);
     }
     const degrees=2*first.sunRad*180/Math.PI;
-    const apparentDiameter={venus:.7367,jupiter:.102,saturn:.0556,neptune:.0177};
+    const apparentDiameter={venus:.7367,mars:.3497,jupiter:.102,saturn:.0556,neptune:.0177};
     assert(Math.abs(degrees-apparentDiameter[id])<.002);
   });
 }
@@ -71,6 +71,35 @@ test('Venus: a moonless cloud limb bisects the disk; the whole Sun fits in both 
     const r=Math.tan(f.sunRad)/(z*f.lens);
     assert(z>0 && Math.abs(x)+r/aspect<1 && Math.abs(y)+r<1);
     assert.equal(f.sunlight,1);
+  }
+});
+// Three landmarks sampled from the MOLA tile, elevations in km. At equinox
+// the solar ray above the apron runs due east into the much higher scarp.
+function marsSite(f,longitude,latitude,height){
+  const lat=latitude*Math.PI/180,lon=longitude*Math.PI/180+Math.atan2(f.spin[1],f.spin[0]);
+  const n=[Math.cos(lat)*Math.sin(lon),Math.sin(lat),Math.cos(lat)*Math.cos(lon)];
+  const r=1/Math.hypot(n[0],n[1]/f.polar,n[2])+height/marsSystem.radius;
+  return n.map(v=>r*v);
+}
+test('Mars: Olympus breaks the limb to the left of the rising disk; the camera then frames its shadow',()=>{
+  for(const a of [320/844,1080/1920,16/9,21/9]){
+    const opening=flightFrame('mars',a,0),contact=flightFrame('mars',a,flights.mars.sunrise);
+    assert.deepEqual(opening.basis,contact.basis,'inertial pointing across first light');
+    const ray=(f,p)=>p.map((v,i)=>v-f.eye[i]);
+    for(const f of [opening,contact]){
+      const top=ray(f,marsSite(f,226.97,17.34,21.17)),len=Math.hypot(...top);
+      assert(clearance(f.eye,top.map(v=>v/len),f.polar).distance*marsSystem.radius>4,'visible relief in km');
+      const [x,y,z]=project(f,a,top),[sx]=project(f,a,f.sun);
+      assert(z>0 && Math.abs(x)<1 && Math.abs(y)<1 && x<sx);
+    }
+    const f=flightFrame('mars',a,88),apron=marsSite(f,220.6,17.34,-1.05),scarp=marsSite(f,221.4,17.34,5.2);
+    for(const p of [apron,marsSite(f,226.97,17.34,21.17)]){
+      const [x,y,z]=project(f,a,ray(f,p));
+      assert(z>0 && Math.abs(x)<1 && Math.abs(y)<1,'shadow receiver and summit in frame');
+    }
+    const elevation=v=>Math.asin(dot(v,apron)/(Math.hypot(...v)*Math.hypot(...apron)));
+    const alt=elevation(f.sun),horizon=elevation(scarp.map((v,i)=>v-apron[i]));
+    assert(alt>f.sunRad && horizon>alt+f.sunRad,'a sunlit plain whose direct light is blocked by the western scarp');
   }
 });
 test('Neptune: the visible high ice clears the shadow before the observer sees the solar disk',()=>{

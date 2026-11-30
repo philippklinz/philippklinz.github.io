@@ -1,12 +1,12 @@
 import { defaultFlight, flights } from './orbit-flight.mjs';
-import { createSolarRenderer, mapURL } from './orbit-render.mjs';
+import { createSolarRenderer } from './orbit-render.mjs';
 
 function enterObservatory(canvas) {
   const doc=document, root=doc.body, reduced=matchMedia('(prefers-reduced-motion: reduce)');
   const menu=doc.querySelector('#orbit-picker'), trigger=menu.querySelector('summary');
   const choices=[...menu.querySelectorAll('[data-flight]')], meter=doc.querySelector('#orbit-progress');
   const scene=canvas.parentElement;
-  let current, ticket=0, renderer, mapPromise, mapped=false, lost=false;
+  let current, ticket=0, renderer, lost=false;
   let raf=0, timer=0, startAt=0, elapsed=0, lastFrame=null, playing=false;
   const wantsLive=()=>!reduced.matches && !navigator.connection?.saveData && !lost;
 
@@ -43,17 +43,6 @@ function enterObservatory(canvas) {
     const fade=scene.getAnimations().find(a=>a.transitionProperty==='opacity');
     if(fade)await fade.finished.catch(()=>{});
   }
-  function getMap() {
-    if(!mapPromise){
-      const map=new Image();map.src=mapURL;
-      // A stalled live texture must not hold a decoded destination still at black.
-      let timeout;
-      const deadline=new Promise((_,reject)=>{timeout=setTimeout(()=>reject(Error('Map timed out')),8500);});
-      mapPromise=Promise.race([map.decode(),deadline]).then(()=>map)
-        .catch(()=>{mapPromise=null;return null;}).finally(()=>clearTimeout(timeout));
-    }
-    return mapPromise;
-  }
   async function prepareLive(id,mine) {
     if(!wantsLive())return false;
     try {
@@ -64,12 +53,8 @@ function enterObservatory(canvas) {
         renderer=createSolarRenderer(canvas);
       }
       renderer.prepare(id);
-      if(id==='jupiter' && !mapped){
-        const map=await getMap();
-        if(mine!==ticket || !map)return false;
-        renderer.setJupiter(map);mapped=true;
-      }
-      return true;
+      await renderer.loadMaps(id);
+      return mine===ticket;
     } catch {return false;}
   }
   function stop() {
@@ -81,7 +66,7 @@ function enterObservatory(canvas) {
     if(!w || !h)return false;
     // Shade the moving granulation at CSS resolution on large displays; spend
     // extra device pixels on smaller ones. Posters export at their full size.
-    const budget=current==='sun'?Math.min(8294400,Math.max(1280*720,w*h)):8294400;
+    const budget=current==='mars'?1600*900:current==='sun'?Math.min(8294400,Math.max(1280*720,w*h)):8294400;
     const scale=Math.min(devicePixelRatio||1,2,renderer.maxSide/Math.max(w,h),Math.sqrt(budget/(w*h)));
     renderer.draw(current,Math.max(1,Math.round(w*scale)),Math.max(1,Math.round(h*scale)),elapsed);
     return true;
@@ -151,7 +136,7 @@ function enterObservatory(canvas) {
   doc.addEventListener('visibilitychange',resume);
   new ResizeObserver(()=>{if(playing && !doc.hidden)draw();}).observe(canvas);
   canvas.addEventListener('webglcontextlost',event=>{
-    event.preventDefault();lost=true;renderer=undefined;mapped=false;load(current);
+    event.preventDefault();lost=true;renderer=undefined;load(current);
   });
   canvas.addEventListener('webglcontextrestored',()=>{lost=false;load(current);});
   scene.classList.add('is-managed');

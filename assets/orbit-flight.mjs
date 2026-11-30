@@ -14,6 +14,8 @@ export const neptuneSystem={
   iceHeight:50/24764, iceTip:[46.60*rad,.36*rad] // body-fixed lon/lat of a crest near dawn
 };
 const neptuneRate=neptuneSystem.timeScale*Math.sqrt(neptuneSystem.gm/(neptuneSystem.orbit*neptuneSystem.radius)**3);
+export const marsSystem={radius:3396.19,gm:42828.4,day:88642.7,
+  summit:[226.97*rad,17.34*rad], dawnMeridian:222.8*rad};
 
 export const defaultFlight = 'saturn';
 export const flights = {
@@ -23,6 +25,8 @@ export const flights = {
   venus: { number:'02', distance:1.62, polar:1,
     au:.72333, latitude:9, lens:.235, rate:.0028, sunrise:6.5, roll:-.22,
     limbAngle:.20, edge:[.65,.72], pitch:[-.076,.035], moons:[] },
+  mars: { number:'04', distance:1.17, polar:3376.2/marsSystem.radius, au:1.52368, lens:.151,
+    rate:Math.sqrt(marsSystem.gm/(1.17*marsSystem.radius)**3), sunrise:10, moons:[] },
   jupiter: { number:'05', distance:1.94, polar:66854/71492,
     au:5.20, latitude:-12, lens:.235, rate:.0034, sunrise:5.5, roll:-.115,
     limbAngle:-.30, edge:[.82,.74], pitch:[-.305,-.085],
@@ -41,8 +45,8 @@ export const posterFormats = {
   tall: {label:'Tall', width:1080, height:1920}
 };
 export const solarAsset = (id,format,ext='webp') => `assets/solar/${id}-${format}.v${flights[id].posterVersion??1}.${ext}`;
-// The static solar view catches the first two jets, before their crowns meet.
-export const posterTime = id => id==='sun'?9:18;
+// Catch the first solar jets and the emerging disk beside Olympus Mons.
+export const posterTime = id => id==='sun'?9:id==='mars'?10.5:18;
 
 function axes(f,theta) {
   const l=f.latitude*rad, start=[0,Math.sin(l),Math.cos(l)], east=[1,0,0];
@@ -69,7 +73,7 @@ function sunriseDirection(f) {
   }
   return blend(radial,az,-Math.cos(hi),Math.sin(hi));
 }
-const suns=Object.fromEntries(Object.entries(flights).filter(([,f])=>f.au).map(([id,f])=>[id,sunriseDirection(f)]));
+const suns=Object.fromEntries(Object.entries(flights).filter(([id,f])=>f.au && id!=='mars').map(([id,f])=>[id,sunriseDirection(f)]));
 
 // The active region starts at the apparent limb. Its radial axis intersects
 // the orbit ahead of the eye. Both the prominence and its ejecta use this one
@@ -78,6 +82,45 @@ const site=axes(flights.sun,flights.sun.rate*encounter);
 const across=unit(blend(site.north,site.tangent,1,.28));
 const field=[...across,...cross(site.radial,across),...site.radial];
 const smooth=(low,high,x)=>{const t=Math.max(0,Math.min(1,(x-low)/(high-low)));return t*t*(3-2*t);};
+const surface=(lon,lat)=>[Math.cos(lat)*Math.sin(lon),Math.sin(lat),Math.cos(lat)*Math.cos(lon)];
+function marsEncounter(){
+  const f=flights.mars,lon=marsSystem.dawnMeridian,sun=surface(lon+Math.PI/2,0);
+  const n=surface(lon,14.7*rad),ground=n.map(v=>v/Math.hypot(n[0],n[1]/f.polar,n[2]));
+  const away=Math.sqrt(f.distance*f.distance-dot(ground,ground));
+  const radial=unit(blend(ground,sun,1,-away)),east=unit(cross([0,1,0],radial));
+  const tangent=blend(east,cross(radial,east),Math.cos(.40),-Math.sin(.40));
+  return {sun,n,radial,axis:unit(cross(radial,tangent))};
+}
+const olympus=marsEncounter();
+const turn=(v,axis,a)=>blend(blend(v,cross(axis,v),Math.cos(a),Math.sin(a)),axis,1,dot(v,axis)*(1-Math.cos(a)));
+function marsFrame(aspect,seconds){
+  const f=flights.mars, {axis,sun}=olympus, delta=seconds-f.sunrise;
+  // A slow contact, then a time-compressed overflight. Integrate the speed
+  // ramp once: the ground and spacecraft use the very same physical clock.
+  const s=Math.min(1,Math.max(0,(delta-3)/25));
+  const physical=2.8*delta+11.2*(25*s*s*s*(1-.5*s)+Math.max(0,delta-28));
+  const phase=physical*f.rate;
+  const eye=turn(olympus.radial,axis,phase).map(v=>v*f.distance);
+  const spin=physical*(2*Math.PI/marsSystem.day);
+  const wide=smooth(.6,1.55,aspect),mix=(p,q)=>p+(q-p)*wide;
+  // Hold attitude against the stars at contact, then follow the shadow across
+  // the western apron before returning smoothly to a limb-tracking camera.
+  const slew=phase*smooth(.06,.45,Math.abs(phase));
+  const focus=smooth(4,30,delta)*(1-smooth(97,151,delta));
+  const ahead=turn(sun,axis,slew),vertical=unit(blend(turn(olympus.n,axis,slew),unit(eye),1-focus,focus));
+  const lens=mix(.31,f.lens)+focus*mix(.10,.092);
+  const lookAt=surface(marsSystem.summit[0]-.084+spin,marsSystem.summit[1]);
+  const look=unit(blend(ahead,unit(blend(lookAt,eye,1,-1)),1-focus,focus));
+  const along=unit(cross(look,vertical)),normal=cross(along,look);
+  const roll=mix(.47,1.00)+focus*mix(.44,.07),r=blend(along,normal,Math.cos(roll),Math.sin(roll)),u=cross(r,look);
+  const anchorX=mix(.80,.79)-focus*mix(.29,.14),anchorY=mix(.155,.49)+focus*mix(.32,-.04);
+  const forward=unit(blend(blend(look,r,1,-(2*anchorX-1)*aspect*lens),u,1,-(1-2*anchorY)*lens));
+  const right=unit(cross(forward,u)),up=cross(right,forward);
+  const {distance,t}=clearance(eye,sun,f.polar),sunRad=Math.asin(sunRadius/(AU*f.au));
+  const x=Math.max(-1,Math.min(1,distance/(Math.max(t,.001)*sunRad)));
+  return {eye,basis:[...right,...up,...forward],sun,lens,sunRad,polar:f.polar,moons:f.moons,
+    spin:[Math.cos(spin),Math.sin(spin)],sunlight:(Math.acos(-x)+x*Math.sqrt(1-x*x))/Math.PI};
+}
 function sunFrame(aspect,seconds) {
   const f=flights.sun, {radial,tangent}=axes(f,seconds*f.rate);
   const wide=smooth(.60,1.55,aspect), dip=Math.acos(1/f.distance)+.15-.16*wide;
@@ -98,6 +141,7 @@ function sunFrame(aspect,seconds) {
 
 export function flightFrame(id, aspect, seconds) {
   if(id==='sun')return sunFrame(aspect,seconds);
+  if(id==='mars')return marsFrame(aspect,seconds);
   const f=flights[id], phase=seconds*f.rate, orbit=axes(f,phase);
   const eye=orbit.radial.map(x=>x*f.distance), sun=suns[id];
   const neptune=id==='neptune';

@@ -11,20 +11,17 @@
 <h1>Orbital contact sheet</h1>
 <label>Orbit <select id="planet"></select></label>
 <label>Framing <select id="format"></select></label>
-<label>Flight time (s) <input id="clock" type="number" min="0" max="3600" value="18"></label>
+<label>Flight time (s) <input id="clock" type="number" min="0" max="3600" step="any" value="18"></label>
 <label>Export <select id="encoding"><option value="webp">WebP · site poster</option><option value="png">PNG · wallpaper</option></select></label>
 <a id="save" hidden>Save frame as WebP</a>
 <output id="state" role="status"></output><canvas></canvas>
 <script type="module">
-  import { createSolarRenderer, mapURL } from '../assets/orbit-render.mjs';
+  import { createSolarRenderer } from '../assets/orbit-render.mjs';
   import { defaultFlight, flights, posterFormats, solarAsset, posterTime } from '../assets/orbit-flight.mjs';
-  const image = new Image(), state = document.querySelector('#state'), canvas = document.querySelector('canvas');
+  const state = document.querySelector('#state'), canvas = document.querySelector('canvas');
   const format = document.querySelector('#format'), encoding = document.querySelector('#encoding'), save = document.querySelector('#save');
   try {
-    image.src = mapURL;
-    await image.decode();
     const renderer = createSolarRenderer(canvas);
-    renderer.setJupiter(image);
     const planet=document.querySelector('#planet'), clock=document.querySelector('#clock');
     for(const [id,f] of Object.entries(flights))planet.add(new Option(`${f.number} / ${id}`,id,false,id===defaultFlight));
     for(const [view,f] of Object.entries(posterFormats))format.add(new Option(`${f.label} · ${f.width} × ${f.height}`,view));
@@ -38,6 +35,8 @@
       save.hidden = true;
       const view = format.value, id=planet.value, seconds=Number(clock.value), ext=encoding.value;
       const {width:w,height:h} = posterFormats[view];
+      try{await renderer.loadMaps(id);}catch(e){if(current===generation)state.textContent=String(e);return;}
+      if(current!==generation)return;
       renderer.draw(id,w,h,seconds);
       const mime = `image/${ext}`;
       const blob = await new Promise(resolve => canvas.toBlob(resolve,mime,.95));

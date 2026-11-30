@@ -1,6 +1,7 @@
 import { flightFrame, flights, neptuneSystem } from './orbit-flight.mjs';
 import { granuleMap, sunFragment, prominenceMesh, prominenceVertex, prominenceFragment } from './orbit-sun.mjs';
 import { iceBankMap, neptuneFragment } from './orbit-neptune.mjs';
+import { marsFragment } from './orbit-mars.mjs';
 
 // All bodies share one camera, one distant light, and distances in planet radii.
 // Analytic ray intersections avoid polygon silhouettes even at very close range.
@@ -205,11 +206,15 @@ void main(){
 }`;
 
 export const mapURL = new URL('./solar/jupiter-cassini.v1.webp',import.meta.url).href;
+const maps={
+  jupiter:[mapURL],
+  mars:['mars-viking.v1.webp','mars-mola.v1.png'].map(file=>new URL(`./solar/${file}`,import.meta.url).href)
+};
 export function createSolarRenderer(canvas) {
   const gl=canvas.getContext('webgl',{alpha:false,depth:false,antialias:false,stencil:false,powerPreference:'low-power'});
   if(!gl) throw Error('WebGL unavailable');
   const programs=[], textures=[], buffers=[];
-  let quad, planets, neptune, star, threads, strands, elements, indexCount, spacing, active;
+  let quad, planets, neptune, mars, star, threads, strands, elements, indexCount, spacing, active;
   function dispose(){ textures.forEach(t=>gl.deleteTexture(t)); buffers.forEach(b=>gl.deleteBuffer(b)); programs.forEach(p=>gl.deleteProgram(p)); }
   function program(fragmentSource,names,vertexSource=vertex){
     const prog=gl.createProgram();
@@ -263,10 +268,12 @@ export function createSolarRenderer(canvas) {
         neptune=program(planetSpace+neptuneFragment,['sol','polar','solarRadius','directSun','weather','iceTip','iceHeight','cirrus']);
         const {size,pixels}=iceBankMap();texture(3);
         gl.texImage2D(gl.TEXTURE_2D,0,gl.LUMINANCE,size,size,0,gl.LUMINANCE,gl.UNSIGNED_BYTE,pixels);filter();
-      }else if(id!=='sun' && id!=='neptune' && !planets){
+      }else if(id==='mars' && !mars){
+        mars=program(planetSpace+marsFragment,['sol','polar','solarRadius','viking','mola','spin']);
+      }else if(id!=='sun' && id!=='neptune' && id!=='mars' && !planets){
         planets=program(fragment,['sol','moonA','moonB','polar','solarRadius','directSun','saturn','venus','photo']);
       }
-      const pass=id==='sun'?star:id==='neptune'?neptune:planets;
+      const pass=id==='sun'?star:id==='neptune'?neptune:id==='mars'?mars:planets;
       if(active!==pass){
         active=pass;gl.useProgram(pass.prog);gl.uniform1i(pass.loc.grain,1);
         gl.bindBuffer(gl.ARRAY_BUFFER,quad);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
@@ -275,6 +282,8 @@ export function createSolarRenderer(canvas) {
           gl.uniform1i(pass.loc.cirrus,3);
           gl.uniform2fv(pass.loc.iceTip,neptuneSystem.iceTip);
           gl.uniform1f(pass.loc.iceHeight,neptuneSystem.iceHeight);
+        }else if(pass===mars){
+          gl.uniform1i(pass.loc.viking,4);gl.uniform1i(pass.loc.mola,5);
         }else gl.uniform1i(pass.loc.photo,0);
       }
       return pass.loc;
@@ -288,18 +297,44 @@ export function createSolarRenderer(canvas) {
     }
     const limit=gl.getParameter(gl.MAX_TEXTURE_SIZE);
     const maxSide=Math.min(4096,gl.getParameter(gl.MAX_RENDERBUFFER_SIZE),...gl.getParameter(gl.MAX_VIEWPORT_DIMS));
-    return {dispose, maxSide, prepare, setJupiter(image){
+    function colourMap(image){
       let input=image;
       if(image.width>limit){
         input=document.createElement('canvas');input.width=limit;input.height=limit/2;
         input.getContext('2d').drawImage(image,0,0,input.width,input.height);
       }
-      gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,photo);
       gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);
       try{gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,input);}
       finally{gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);}
       gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);filter();
-    },draw(id,width,height,seconds){
+    }
+    const loading=new Map();
+    function loadMaps(id){
+      if(!maps[id])return;
+      if(!loading.has(id)){
+        let timer;
+        const deadline=new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('Map timed out')),8500);});
+        const images=maps[id].map(async src=>{const img=new Image();img.src=src;await img.decode();return img;});
+        const ready=Promise.race([Promise.all(images),deadline]).then(([image,relief])=>{
+          if(id==='jupiter'){
+            gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,photo);colourMap(image);
+          }else{
+            if(relief.width!==2048 || relief.height!==1536 || limit<relief.width)throw Error('Unsupported MOLA atlas');
+            texture(4);colourMap(image);texture(5);
+            gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL,gl.NONE);
+            try{gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,relief);}
+            finally{gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL,gl.BROWSER_DEFAULT_WEBGL);}
+            gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
+            gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+            gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
+            gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+          }
+        }).catch(e=>{loading.delete(id);throw e;}).finally(()=>clearTimeout(timer));
+        loading.set(id,ready);
+      }
+      return loading.get(id);
+    }
+    return {dispose,maxSide,prepare,loadMaps,draw(id,width,height,seconds){
       if(!Object.hasOwn(flights,id))throw Error('Unknown flight');
       if(canvas.width!==width || canvas.height!==height){canvas.width=width;canvas.height=height;}
       const loc=prepare(id), f=flightFrame(id,width/height,seconds);
@@ -309,8 +344,10 @@ export function createSolarRenderer(canvas) {
       }else{
         gl.uniform3fv(loc.sol,f.sun);
         gl.uniform1f(loc.polar,f.polar);gl.uniform1f(loc.solarRadius,f.sunRad);
-        gl.uniform1f(loc.directSun,f.sunlight);
-        if(id==='neptune'){
+        if(id!=='mars')gl.uniform1f(loc.directSun,f.sunlight);
+        if(id==='mars'){
+          gl.uniform2fv(loc.spin,f.spin);
+        }else if(id==='neptune'){
           gl.uniform2fv(loc.weather,f.weather);
         }else{
           if(f.moons.length){gl.uniform4fv(loc.moonA,f.moons[0]);gl.uniform4fv(loc.moonB,f.moons[1]);}
