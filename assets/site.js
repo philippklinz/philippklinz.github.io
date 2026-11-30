@@ -100,7 +100,7 @@
     panels.forEach(panel => {
       panel.setAttribute('role', 'tabpanel');
       panel.setAttribute('aria-labelledby', `tab-${panel.id}`);
-      panel.tabIndex = 0;
+      panel.querySelector('.file-body').tabIndex = 0;
     });
     selectSlide(slideFromURL());
     hero.classList.add('is-enhanced');
