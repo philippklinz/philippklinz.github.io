@@ -50,6 +50,8 @@ Set `philipp-klinz.net` as the custom domain in GitHub Pages and configure the d
 
 ## Design and assets
 
+Philipp Klinz reserves all rights to his own contributions to this version, including its code, design, writing and orbital artwork. The portrait is credited to Jolly Schwarz; separately licensed assets retain their respective terms.
+
 Cassette Orbit's layout, type and controls are defined in `assets/site.css`. The fold control sits at the right-hand edge of the caption. On roomy desktop screens the centre of the HUD is near the upper golden-section line. See [NOTICE.md](NOTICE.md) for licensing and asset provenance, and [docs/content-sources.md](docs/content-sources.md) for the supplied content and checked book links.
 
 The website self-hosts [LiberationFontsWeb](https://github.com/philippklinz/LiberationFontsWeb) at revision `991e89ba225875d100b5bc4048626e8b6ac93927`: Sans for the content and Mono for HUD labels. Latin and Latin Extended subsets cover the three selected languages. The font software keeps its SIL OFL 1.1 licence.

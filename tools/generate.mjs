@@ -134,18 +134,35 @@ function page(lang, nativeName) {
           ${strip(3)}<div class="file-body"><h2 id="interests-title">${esc(t.interests.title)}</h2><p class="interest-question">${esc(t.interests.question)}</p><p>${esc(t.interests.description)}</p></div>
         </section>
         <section id="imprint" class="hero-panel" aria-labelledby="imprint-title">
-          ${strip(4)}<div class="file-body legal-copy"><h2 id="imprint-title">${esc(t.legal.title)}</h2>
-            <p>${esc(t.legal.disclosure)}</p>
-            <p>${esc(t.legal.owner)}: Philipp Klinz<br>${esc(t.legal.residence)}: ${esc(t.legal.place)}<br>${esc(t.legal.email)}: <span data-email="${encodedEmail}">${esc(contact.user)} [at] ${esc(contact.host.replaceAll('.', ' [dot] '))}</span></p>
-            <p>${esc(t.legal.scope)}</p>
-            <p><a href="https://jollyschwarz.com/">${esc(t.ui.portraitCredit)}</a></p>
-            <h3 class="credits-title">${esc(t.credits.title)}</h3>
-            <ul class="credits-list">
-              <li><a href="https://github.com/philippklinz/LiberationFontsWeb">LiberationFontsWeb</a> (${esc(t.credits.fonts)}) · <a href="${prefix}assets/fonts/LICENSE">SIL Open Font License 1.1</a></li>
-              <li><a href="https://github.com/philippklinz/philippklinz.github.io">${esc(t.credits.site)}</a> · <a href="${prefix}LICENSE">GPL-2.0-only</a></li>
-            </ul>
-            <p><strong>${esc(t.credits.tools)}:</strong> <a href="https://github.com/nodejs/node/blob/main/LICENSE">Node.js</a>, <a href="https://docs.python.org/3/license.html">Python</a>, <a href="https://ffmpeg.org/legal.html">FFmpeg</a>, <a href="https://github.com/webmproject/libwebp/blob/main/COPYING">libwebp</a>.</p>
-            <p><a href="${prefix}NOTICE.md" hreflang="en">${esc(t.credits.notices)}</a></p>
+          ${strip(4)}<div class="file-body legal-copy">
+            <h2 id="imprint-title">${esc(t.legal.title)}</h2>
+            <p class="legal-disclosure">${esc(t.legal.disclosure)}</p>
+            <section class="legal-section">
+              <h3>${esc(t.legal.contact)}</h3>
+              <dl class="legal-fields">
+                <dt>${esc(t.legal.owner)}</dt><dd>Philipp Klinz</dd>
+                <dt>${esc(t.legal.residence)}</dt><dd>${esc(t.legal.place)}</dd>
+                <dt>${esc(t.legal.email)}</dt><dd data-email="${encodedEmail}">${esc(contact.user)} [at] ${esc(contact.host.replaceAll('.', ' [dot] '))}</dd>
+              </dl>
+              <p class="legal-scope">${esc(t.legal.scope)}</p>
+            </section>
+            <section class="legal-section">
+              <h3>${esc(t.credits.rights)}</h3>
+              <p><strong>© Philipp Klinz</strong></p>
+              <p>${esc(t.credits.reserved)}</p>
+            </section>
+            <section class="legal-section">
+              <h3>${esc(t.credits.photo)}</h3>
+              <p><a href="https://jollyschwarz.com/">${esc(t.ui.portraitCredit)}</a></p>
+            </section>
+            <section class="legal-section">
+              <h3>${esc(t.credits.fonts)}</h3>
+              <dl class="legal-fields">
+                <dt>${esc(t.credits.families)}</dt><dd>Liberation Sans Web<br>Liberation Mono Web</dd>
+                <dt>${esc(t.credits.project)}</dt><dd><a href="https://github.com/philippklinz/LiberationFontsWeb">LiberationFontsWeb</a></dd>
+                <dt>${esc(t.credits.licence)}</dt><dd><a href="https://openfontlicense.org/open-font-license-official-text/" hreflang="en">SIL Open Font License 1.1</a></dd>
+              </dl>
+            </section>
           </div>
         </section>
       </div>
