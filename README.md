@@ -2,7 +2,7 @@
 
 Personal website for **Philipp Klinz**, hosted through GitHub Pages. The canonical address is **https://philipp-klinz.net/**.
 
-**`cassette-orbit`** is a new composition based on `main`: a full-viewport close pass over a dark planet, sunlight grazing its right-hand limb. Two compact HUD modules sit on the night side. The index selects the profile, skills, books, interests or legal notice (05). The reading frame keeps its top edge when switching records. It grows down to fit the text until its bottom margin matches its top margin; longer text scrolls beneath the record label. A separate control HUD at the lower right contains the orbit and language selectors and a button to hide or show the entire dossier. The controls remain available with the dossier hidden. On narrow screens the index sits above the reading frame.
+**`cassette-orbit`** is a new composition based on `main`: a full-viewport close pass over a dark planet, sunlight grazing its right-hand limb. Two compact HUD modules sit on the night side. The index selects the profile, skills, books, interests or legal notice (05). The reading frame keeps its top edge when switching records and grows down to fit the text. On desktop its maximum height leaves equal top and bottom margins. On narrow screens the index sits above the reader, and the reader can extend to 1 rem above the lower control HUD. Longer text scrolls beneath the record label. The lower HUD contains the orbit and language selectors and a button to hide or show the dossier.
 
 ### Making the view
 

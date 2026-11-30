@@ -141,17 +141,21 @@
       panel.querySelector('.file-body').tabIndex = 0;
     });
     hero.classList.add('is-enhanced');
-    // The caption and (on narrow screens) wrapped index sit above the frame.
-    // Measure just that offset; CSS fits each record without moving its top.
+    // The stacked index and translated footer labels can wrap. Measure the
+    // surrounding controls; CSS fits the active record between them.
     const frame = hero.querySelector('.hero-panels');
-    const measureLead = () => {
+    const footer = document.querySelector('.footer');
+    const measureLayout = () => {
       const lead = frame.getBoundingClientRect().top - hero.getBoundingClientRect().top;
+      const footerHeight = footer.getBoundingClientRect().height;
       hero.style.setProperty('--reader-lead', `${lead}px`);
+      hero.style.setProperty('--footer-height', `${footerHeight}px`);
     };
-    const headerResize = new ResizeObserver(measureLead);
-    headerResize.observe(hero.querySelector('.hud-caption'));
-    headerResize.observe(tablist.parentElement);
-    measureLead();
+    const hudResize = new ResizeObserver(measureLayout);
+    hudResize.observe(hero.querySelector('.hud-caption'));
+    hudResize.observe(tablist.parentElement);
+    hudResize.observe(footer);
+    measureLayout();
     const restoreSlide = () => {
       selectSlide(slideFromURL());
       if (contentToggle) restoreVisibility();
