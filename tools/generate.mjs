@@ -133,7 +133,7 @@ function page(lang, nativeName) {
           }).join('\n')}</div></div>
         </section>
         <section id="interests" class="hero-panel" aria-labelledby="interests-title">
-          ${strip(3)}<div class="file-body"><h2 id="interests-title">${esc(t.interests.title)}</h2><p>${esc(t.interests.question)}</p><p>${esc(t.interests.description)}</p></div>
+          ${strip(3)}<div class="file-body"><h2 id="interests-title">${esc(t.interests.title)}</h2><p><strong>${esc(t.interests.question)}</strong></p><p>${esc(t.interests.description)}</p></div>
         </section>
         <section id="imprint" class="hero-panel" aria-labelledby="imprint-title">
           ${strip(4)}<div class="file-body legal-copy">
