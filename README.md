@@ -45,7 +45,7 @@ python3 tools/check_html.py
 
 Edit book editions in `content/books.json`; keep the title, language and destination together. The generator uses the English entry when an edition for the selected language is absent. A related book is not an equivalent translation: substitutions require the owner's choice.
 
-The browser loads CSS and JavaScript directly from `assets/`, with a shared version in the HTML URLs (e.g. `site.css?v=1`), including module imports. When publishing changed CSS or JavaScript, increment `assetVersion` in `site.config.json` and regenerate the pages. Language links preserve the selected scene, dossier record and visibility.
+The favicon, CSS and JavaScript load directly from `assets/`, with a shared version in the HTML URLs (e.g. `site.css?v=1`), including module imports. When changing any of these assets, increment `assetVersion` in `site.config.json` and regenerate the pages. Language links preserve the selected scene, dossier record and visibility.
 
 ## Publish
 

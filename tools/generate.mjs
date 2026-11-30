@@ -75,7 +75,7 @@ ${languages.map(([tag]) => `<link rel="alternate" hreflang="${tag}" href="${esc(
 <meta property="og:url" content="${esc(url)}">
 <meta property="og:image" content="${esc(baseURL + 'assets/philipp-klinz.jpg')}">
 <meta property="og:image:alt" content="${esc(t.ui.portrait)}">`}
-<link rel="icon" href="${prefix}assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="${prefix}assets/favicon.svg${assetQuery}" type="image/svg+xml" sizes="any">
 <link rel="preload" href="${prefix}assets/fonts/LiberationSansWeb-Regular.latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="${prefix}assets/fonts/LiberationSansWeb-Bold.latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${prefix}assets/fonts/fonts.css${assetQuery}">

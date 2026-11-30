@@ -1,1 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="9" fill="#0b1d23"/><path d="M18 46V18h13c14 0 14 18 0 18H18m19 10V18m0 14 12-14M37 32l13 14" fill="none" stroke="#49d9c6" stroke-width="4" stroke-linecap="square" stroke-linejoin="round"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
+  <title>PK</title>
+  <path fill="#151a1a" d="M0 0h32v26l-6 6H0z"/>
+  <path fill="#a5c8bd" d="M2 2h28v20H2z"/>
+  <g fill="#101918">
+    <path fill-rule="evenodd" d="M4 5h8l3 3v4l-3 3H8v4H4z M8 8v4h4V8z"/>
+    <path d="M17 5h4v5l3.5-5H29l-5.5 7 5.5 7h-4.5L21 14v5h-4z"/>
+  </g>
+  <path fill="#e4bd7c" d="m2 28 2-4h4l-2 4z m7 0 2-4h4l-2 4z m7 0 2-4h12l-4 4z"/>
+</svg>
