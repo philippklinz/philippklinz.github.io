@@ -185,6 +185,9 @@ function page(lang, nativeName, id) {
 </main>
 <footer class="footer">
   <div class="control-hud corners">
+    <button id="content-toggle" class="footer-trigger" type="button" hidden aria-controls="hud" aria-expanded="true" data-hide="${esc(t.controls.hide)}" data-show="${esc(t.controls.show)}">
+      ${controlLabel(t.controls.content)}<span class="control-value">${esc(t.controls.hide)}</span>
+    </button>
     <details id="orbit-picker" class="footer-menu" name="footer-menus">
       <summary class="footer-trigger" data-label="${esc(t.orbit.view)}" aria-label="${esc(t.orbit.view)}: ${esc(t.orbit[id])}">${readout(t.orbit.view, flights[id].number, t.orbit[id])}</summary>
       <nav class="footer-options" aria-label="${esc(t.orbit.view)}">${orbitLinks}</nav>
@@ -193,9 +196,6 @@ function page(lang, nativeName, id) {
       <summary class="footer-trigger" aria-label="${esc(t.ui.language)}: ${esc(nativeName)}">${readout(t.ui.language, lang, nativeName)}</summary>
       <nav class="footer-options" aria-label="${esc(t.ui.language)}">${languageLinks}</nav>
     </details>
-    <button id="content-toggle" class="footer-trigger" type="button" hidden aria-controls="hud" aria-expanded="true" data-hide="${esc(t.controls.hide)}" data-show="${esc(t.controls.show)}">
-      ${controlLabel(t.controls.content)}<span class="control-value">${esc(t.controls.hide)}</span>
-    </button>
   </div>
 </footer>
 <script src="${prefix + versionedAssets['assets/site.js']}" defer></script>

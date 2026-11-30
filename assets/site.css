@@ -164,7 +164,7 @@ summary::-webkit-details-marker { display: none; }
   margin: 0; padding: 3px; border: 0; appearance: none; background: transparent;
   color: var(--mo-text); font: inherit; text-align: start; cursor: pointer;
 }
-.control-hud > * + * { border-inline-start: 1px solid var(--mo-border); }
+.control-hud > :not(:last-child) { border-inline-end: 1px solid var(--mo-border); }
 .control-hud .module-label { margin: 0; padding-inline: .48rem; }
 .control-value {
   flex: 1; display: flex; align-items: center; justify-content: space-between; gap: .4rem;
