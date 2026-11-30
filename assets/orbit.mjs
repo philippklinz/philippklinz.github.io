@@ -6,14 +6,17 @@ function enterObservatory(canvas) {
   const menu=doc.querySelector('#orbit-picker'), trigger=menu.querySelector('summary');
   const choices=[...menu.querySelectorAll('[data-flight]')], meter=doc.querySelector('#orbit-progress');
   const scene=canvas.parentElement;
-  function sceneFromURL(){
-    const id=new URL(location.href).searchParams.get('scene');
-    return Object.hasOwn(flights,id)?id:defaultFlight;
-  }
   let current, ticket=0, renderer, mapPromise, mapped=false, lost=false;
-  let raf=0, timer=0, elapsed=0, lastFrame=null, playing=false;
+  let raf=0, timer=0, startAt=0, elapsed=0, lastFrame=null, playing=false;
   const wantsLive=()=>!reduced.matches && !navigator.connection?.saveData && !lost;
 
+  function loadRoute(){
+    const params=new URLSearchParams(location.search), sceneId=params.get('scene');
+    const id=Object.hasOwn(flights,sceneId)?sceneId:defaultFlight;
+    const value=params.get('t'), seconds=Number(value);
+    const start=/^\d+$/.test(value) && seconds<=3600?seconds:0;
+    if(id!==current || start!==startAt)load(id,start);
+  }
   function updateLabel(id) {
     const entry=choices.find(a=>a.dataset.flight===id);
     const name=entry.querySelector('.readout-value').textContent;
@@ -85,8 +88,8 @@ function enterObservatory(canvas) {
   }
   function frame(now) {
     if(!playing || doc.hidden || !wantsLive())return;
-    // Start at flight time zero after loading. Even a missed frame on a slow
-    // device must not skip from unlit footpoints straight to a mature flare.
+    // Loading time is not flight time. A missed frame on a slow device
+    // must not skip from unlit footpoints straight to a mature flare.
     if(lastFrame!==null){
       const dt=Math.max(0,now-lastFrame)/1000;
       elapsed+=current==='sun'?Math.min(.12,dt):dt;
@@ -99,9 +102,9 @@ function enterObservatory(canvas) {
     if(!playing || doc.hidden || !wantsLive())return;
     raf=requestAnimationFrame(frame);
   }
-  async function load(id) {
+  async function load(id,start=startAt) {
     const mine=++ticket;
-    stop();playing=false;elapsed=0;current=id;
+    stop();playing=false;startAt=start;elapsed=start;current=id;
     updateLabel(id);
     stage(0,'chart');
 
@@ -141,12 +144,9 @@ function enterObservatory(canvas) {
     event.preventDefault();menu.open=false;trigger.focus({preventScroll:true});
     const id=a.dataset.flight;if(id===current)return;
     try{history.pushState(null,'',a.href);}catch{location.assign(a.href);return;}
-    load(id);
+    loadRoute();
   });
-  window.addEventListener('popstate',()=>{
-    const id=sceneFromURL();
-    if(id!==current)load(id);
-  });
+  window.addEventListener('popstate',loadRoute);
   reduced.addEventListener('change',()=>load(current));
   doc.addEventListener('visibilitychange',resume);
   new ResizeObserver(()=>{if(playing && !doc.hidden)draw();}).observe(canvas);
@@ -155,7 +155,7 @@ function enterObservatory(canvas) {
   });
   canvas.addEventListener('webglcontextrestored',()=>{lost=false;load(current);});
   scene.classList.add('is-managed');
-  load(sceneFromURL());
+  loadRoute();
 }
 const sky=document.querySelector('#orbit-sky');
 if(sky)enterObservatory(sky);
