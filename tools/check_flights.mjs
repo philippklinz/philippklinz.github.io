@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {flightFrame,flights,clearance,posterTime,neptuneVeil} from '../assets/orbit-flight.mjs';
+import {flightFrame,flights,clearance,posterTime,neptuneSystem} from '../assets/orbit-flight.mjs';
 
 const dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0);
 function project(f,aspect,ray){
@@ -74,10 +74,11 @@ test('Venus: a moonless cloud limb bisects the disk; the whole Sun fits in both 
   }
 });
 test('Neptune: the visible high ice clears the shadow before the observer sees the solar disk',()=>{
-  const {height,offset,frame,drift}=neptuneVeil, {polar,sunrise}=flights.neptune;
-  const z=Math.sqrt((1+height)**2-offset**2);
-  const [x,y,w]=frame.slice(6).map((v,i)=>v*z+frame[3+i]*offset);
-  const iceAt=t=>[x*Math.cos(t*drift)+w*Math.sin(t*drift),y*polar,w*Math.cos(t*drift)-x*Math.sin(t*drift)];
+  const {iceHeight:height,iceTip:[lon,lat]}=neptuneSystem,{polar,sunrise}=flights.neptune;
+  const iceAt=t=>{
+    const [bulk,shear]=flightFrame('neptune',1,t).weather, l=lon+bulk+shear*Math.sin(lat)**2;
+    return [Math.sin(l)*Math.cos(lat),Math.sin(lat)*polar,Math.cos(l)*Math.cos(lat)].map(v=>v*(1+height));
+  };
   const t=sunrise-2, ice=iceAt(t);
   for(const aspect of [320/844,16/9]){
     const f=flightFrame('neptune',aspect,t), deck=ice.map(v=>v/(1+height));
@@ -89,6 +90,19 @@ test('Neptune: the visible high ice clears the shadow before the observer sees t
     assert(seg.t>Math.hypot(...delta) || seg.distance>0,'camera can see the ice');
     assert(depth>0 && Math.abs(px)<1 && Math.abs(py)<1);
   }
+});
+test('Neptune: star-locked sunrise while a prograde spacecraft overtakes the weather',()=>{
+  const {timeScale,radius}=neptuneSystem,shot=flights.neptune;
+  const start=flightFrame('neptune',16/9,0), t=18, after=flightFrame('neptune',16/9,t);
+  assert.deepEqual(after.basis,start.basis,'attitude must be inertial during sunrise');
+  assert(Math.abs((Math.hypot(...start.eye)-1)*radius-15354)<2);
+  const swept=Math.acos(dot(start.eye,after.eye)/shot.distance**2);
+  assert(Math.abs(2*Math.PI*t*timeScale/swept/3600-5.36)<.01,'physical orbital period in hours');
+  assert(after.eye[0]>start.eye[0],'eastward from the initial meridian');
+  assert(after.weather[0]>0 && after.weather[0]+after.weather[1]<swept);
+  const saturn=flightFrame('saturn',16/9,t);
+  assert.equal(after.lens,saturn.lens);
+  assert(Math.abs(after.sunRad/saturn.sunRad-.319)<.002);
 });
 test('at least one Galilean moon clears Jupiter and the image edge during sunrise',()=>{
   for(const aspect of [390/844,16/9]){

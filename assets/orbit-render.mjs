@@ -1,6 +1,6 @@
-import { flightFrame, flights, neptuneVeil } from './orbit-flight.mjs';
+import { flightFrame, flights, neptuneSystem } from './orbit-flight.mjs';
 import { granuleMap, sunFragment, prominenceMesh, prominenceVertex, prominenceFragment } from './orbit-sun.mjs';
-import { neptuneFragment } from './orbit-neptune.mjs';
+import { iceBankMap, neptuneFragment } from './orbit-neptune.mjs';
 
 // All bodies share one camera, one distant light, and distances in planet radii.
 // Analytic ray intersections avoid polygon silhouettes even at very close range.
@@ -260,7 +260,9 @@ export function createSolarRenderer(canvas) {
         gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,size,size,0,gl.RGB,gl.UNSIGNED_BYTE,pixels);filter();
         star=pass;
       }else if(id==='neptune' && !neptune){
-        neptune=program(planetSpace+neptuneFragment,['sol','polar','solarRadius','directSun','iceFrame','iceLayer','wind']);
+        neptune=program(planetSpace+neptuneFragment,['sol','polar','solarRadius','directSun','weather','iceTip','iceHeight','cirrus']);
+        const {size,pixels}=iceBankMap();texture(3);
+        gl.texImage2D(gl.TEXTURE_2D,0,gl.LUMINANCE,size,size,0,gl.LUMINANCE,gl.UNSIGNED_BYTE,pixels);filter();
       }else if(id!=='sun' && id!=='neptune' && !planets){
         planets=program(fragment,['sol','moonA','moonB','polar','solarRadius','directSun','saturn','venus','photo']);
       }
@@ -270,8 +272,9 @@ export function createSolarRenderer(canvas) {
         gl.bindBuffer(gl.ARRAY_BUFFER,quad);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
         if(pass===star)gl.uniform1i(pass.loc.cells,2);
         else if(pass===neptune){
-          gl.uniformMatrix3fv(pass.loc.iceFrame,false,neptuneVeil.frame);
-          gl.uniform2f(pass.loc.iceLayer,neptuneVeil.height,neptuneVeil.offset);
+          gl.uniform1i(pass.loc.cirrus,3);
+          gl.uniform2fv(pass.loc.iceTip,neptuneSystem.iceTip);
+          gl.uniform1f(pass.loc.iceHeight,neptuneSystem.iceHeight);
         }else gl.uniform1i(pass.loc.photo,0);
       }
       return pass.loc;
@@ -308,8 +311,7 @@ export function createSolarRenderer(canvas) {
         gl.uniform1f(loc.polar,f.polar);gl.uniform1f(loc.solarRadius,f.sunRad);
         gl.uniform1f(loc.directSun,f.sunlight);
         if(id==='neptune'){
-          const angle=seconds*neptuneVeil.drift;
-          gl.uniform2f(loc.wind,Math.cos(angle),Math.sin(angle));
+          gl.uniform2fv(loc.weather,f.weather);
         }else{
           if(f.moons.length){gl.uniform4fv(loc.moonA,f.moons[0]);gl.uniform4fv(loc.moonB,f.moons[1]);}
           gl.uniform1i(loc.venus,id==='venus'?1:0);gl.uniform1f(loc.saturn,id==='saturn'?1:0);

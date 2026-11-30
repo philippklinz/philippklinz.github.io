@@ -7,6 +7,13 @@ const dot = (a,b) => a.reduce((s,v,i)=>s+v*b[i],0);
 const blend = (a,b,x,y) => a.map((v,i)=>v*x+b[i]*y);
 const cross = (a,b) => [a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
 const solarOrbit=1.42, encounter=30; // solar radii; seconds of composed flight
+// Neptune: lengths in km, GM in km³/s², periods in physical seconds.
+// The same exposure clock drives the spacecraft, rotation and zonal winds.
+export const neptuneSystem={
+  radius:24764, gm:6835100, orbit:1.62, day:16.11*3600, timeScale:5,
+  iceHeight:50/24764, iceTip:[46.60*rad,.36*rad] // body-fixed lon/lat of a crest near dawn
+};
+const neptuneRate=neptuneSystem.timeScale*Math.sqrt(neptuneSystem.gm/(neptuneSystem.orbit*neptuneSystem.radius)**3);
 
 export const defaultFlight = 'saturn';
 export const flights = {
@@ -25,9 +32,9 @@ export const flights = {
     au:9.58, latitude:24, lens:.26, rate:.0029, sunrise:6.5, roll:.155,
     limbAngle:.25, edge:[.71,.665], pitch:[-.122,-.013],
     moons:[[20.27,.04273,160,15.945], [8.74,.01267,166,4.518]] }, // Titan, Rhea
-  neptune: { number:'08', distance:1.62, polar:24341/24764,
-    au:30.07, latitude:-17, lens:.155, rate:.00165, sunrise:11, roll:-1.17,
-    limbAngle:.28, limbOffset:[1.03,.67], pitch:[.132,.286], moons:[] }
+  neptune: { number:'08', posterVersion:2, distance:neptuneSystem.orbit, polar:24341/neptuneSystem.radius,
+    au:30.07, latitude:-17, lens:.26, rate:neptuneRate, sunrise:11, roll:-1.17,
+    limbAngle:.28, limbOffset:[.928,.64], pitch:[.110,.344], moons:[] }
 };
 export const posterFormats = {
   wide: {label:'Wide', width:2560, height:1440},
@@ -64,17 +71,6 @@ function sunriseDirection(f) {
 }
 const suns=Object.fromEntries(Object.entries(flights).filter(([,f])=>f.au).map(([id,f])=>[id,sunriseDirection(f)]));
 
-// At contact the sightline towards the Sun grazes the deck. Use that tangent
-// to locate a wind-swept cloud bank on the *near* (night) side of the horizon.
-function sunriseLimb(f,sun) {
-  const eye=axes(f,f.sunrise*f.rate).radial.map(v=>v*f.distance);
-  const {t}=clearance(eye,sun,f.polar);
-  const scaled=v=>unit([v[0],v[1]/f.polar,v[2]]);
-  const rim=scaled(blend(eye,sun,1,t)), along=scaled(sun);
-  return [...unit(cross(along,rim)),...along,...rim];
-}
-export const neptuneVeil={frame:sunriseLimb(flights.neptune,suns.neptune),height:.0042,offset:-.105,drift:.0023};
-
 // The active region starts at the apparent limb. Its radial axis intersects
 // the orbit ahead of the eye. Both the prominence and its ejecta use this one
 // surface-fixed coordinate system, including while the eye is inside it.
@@ -102,8 +98,17 @@ function sunFrame(aspect,seconds) {
 
 export function flightFrame(id, aspect, seconds) {
   if(id==='sun')return sunFrame(aspect,seconds);
-  const f=flights[id], {radial,tangent,north}=axes(f,seconds*f.rate);
-  const eye=radial.map(x=>x*f.distance), sun=suns[id];
+  const f=flights[id], phase=seconds*f.rate, orbit=axes(f,phase);
+  const eye=orbit.radial.map(x=>x*f.distance), sun=suns[id];
+  const neptune=id==='neptune';
+  let pointing=orbit;
+  if(neptune){
+    // Star lock for the opening, including both sides of solar contact. Later
+    // slew gently back to the limb to keep the planet in shot on the long orbit.
+    const contact=f.sunrise*f.rate, delta=Math.atan2(Math.sin(phase-contact),Math.cos(phase-contact));
+    pointing=axes(f,contact+delta*smooth(.048,.36,Math.abs(delta)));
+  }
+  const {radial,tangent,north}=pointing;
   const wide=Math.max(0,Math.min(1,(aspect-.60)/.95));
   const frameValue=([portrait,landscape])=>portrait+(landscape-portrait)*wide;
   // In Neptune's horizon-level shot the offset is measured in frame heights;
@@ -111,13 +116,13 @@ export function flightFrame(id, aspect, seconds) {
   const offset=f.limbOffset ? frameValue(f.limbOffset) : (frameValue(f.edge)*2-1)*aspect;
   // Track the limb with a gently banking camera, rather than panning a sky image.
   const yaw=Math.asin(1/f.distance)-Math.atan(offset*f.lens)
-    + .012*Math.sin(seconds*.039);
+    + (neptune?0:.012*Math.sin(seconds*.039));
   // On a portrait screen the dossier sits below the open sky: frame the
   // sunrise above it rather than hiding the event behind the reading panel.
   const pitch=frameValue(f.pitch);
   const forward=unit(blend(blend(radial,tangent,-Math.cos(yaw),Math.sin(yaw)),north,1,pitch));
   const right=unit(cross(forward,north)), up=cross(right,forward);
-  const roll=f.roll+.018*Math.sin(seconds*.031);
+  const roll=f.roll+(neptune?0:.018*Math.sin(seconds*.031));
   const basis=[...blend(right,up,Math.cos(roll),Math.sin(roll)),
     ...blend(up,right,Math.cos(roll),-Math.sin(roll)),...forward];
   const {distance,t}=clearance(eye,sun,f.polar);
@@ -129,6 +134,13 @@ export function flightFrame(id, aspect, seconds) {
     const phase=angle*rad+seconds*12*(2*Math.PI)/(period*86400);
     return [r*Math.sin(phase),0,r*Math.cos(phase),size];
   });
-  return { eye, basis, sun, moons, lens:f.lens, polar:f.polar, sunRad,
-    sunlight:(Math.acos(-x)+x*Math.sqrt(1-x*x))/Math.PI };
+  const frame={eye,basis,sun,moons,lens:f.lens,polar:f.polar,sunRad,
+    sunlight:(Math.acos(-x)+x*Math.sqrt(1-x*x))/Math.PI};
+  if(neptune){
+    const spin=seconds*neptuneSystem.timeScale*(2*Math.PI/neptuneSystem.day);
+    // Schematic zonal drift relative to bulk rotation: westward at the
+    // equator, turning eastward at high latitudes. Both layers move prograde.
+    frame.weather=[.87*spin,.24*spin]; // longitude advance = a + b sin²(latitude)
+  }
+  return frame;
 }

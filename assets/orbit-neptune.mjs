@@ -1,97 +1,150 @@
-// Camera, distant Sun, oblate-ray intersections and filtered noise come from
-// the same planet space as the other flybys. This pass needs no surface map.
-export const neptuneFragment=`
-uniform mat3 iceFrame;
-uniform vec2 iceLayer; // height above the deck, signed offset from the sunrise tangent
-uniform vec2 wind;     // rotation of the weather relative to the fixed sunlight
-
-vec3 weatherFrame(vec3 n){
-  return vec3(wind.x*n.x-wind.y*n.z,n.y,wind.y*n.x+wind.x*n.z);
+// Eight different patches of wind-combed ice. Bake column density once so
+// even the fine, foreshortened filaments can be mip-filtered at the limb.
+// The stamp is mapped in planet coordinates, not pasted onto the screen.
+const rows=8;
+export function iceBankMap(){
+  const size=1024, strip=size/rows, pixels=new Uint8Array(size*size);
+  let state=19489;
+  const random=()=>{state=(Math.imul(1664525,state)+1013904223)>>>0;return state/4294967296;};
+  const smooth=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);};
+  function variation(count){
+    const values=Array.from({length:count+1},()=>random()-.5);
+    return x=>{const t=x*count,i=Math.floor(t);return values[i]+(values[i+1]-values[i])*smooth(t-i);};
+  }
+  for(let bank=0;bank<rows;bank++){
+    const sweep=variation(5), shear=variation(11), opening=variation(4);
+    for(let j=0;j<12;j++){
+      const start=j===0?.025:.03+.51*random(), end=j===0?.90:.55+.41*random();
+      const offset=j===0?0:(random()-.5)*.51, width=.008+.017*random();
+      const curl=variation(9), fray=variation(48), knots=variation(17), breaks=variation(6);
+      for(let x=Math.floor(size*start);x<size*end;x++){
+        const u=(x+.5)/size, tip=smooth((u-start)/.11)*smooth((end-u)/.09);
+        const bend=.17*(sweep(u)-sweep(.78))+.062*(shear(u)-shear(.78));
+        const y0=(.50+bend+offset*(1.+.92*opening(u))+.047*(curl(u)-curl(.78))+.013*fray(u))*strip;
+        const w=strip*width*(.24+.76*tip)*(1.+.94*knots(u));
+        let humidity=smooth((breaks(u)+.27)*2.8);
+        if(j===0)humidity=Math.max(humidity,Math.exp(-((u-.78)**2)/.003));
+        const gain=tip*(.12+.88*humidity)*(.71+.68*knots(u)+.41*fray(u));
+        const lo=Math.max(0,Math.floor(y0-4*w)), hi=Math.min(strip-1,Math.ceil(y0+4*w));
+        for(let y=lo;y<=hi;y++){
+          const v=(y+.5-y0)/w;
+          const density=Math.min(1,gain*(.78*Math.exp(-1.4*v*v)+.22*Math.exp(-.22*(v+.7)*(v+.7))));
+          const k=(bank*strip+y)*size+x;pixels[k]+=(255-pixels[k])*density;
+        }
+      }
+    }
+  }
+  return {size,pixels};
 }
 
-vec3 cloudDeck(vec3 n,float mu){
-  vec3 fixedN=weatherFrame(n);
-  float lat=asin(clamp(n.y,-1.,1.)), lon=atan(fixedN.x,fixedN.z);
-  vec2 arc=fixedN.xz;
-  float swell=noise(7.*arc+vec2(3.,9.)*lat);
-  float belt=lat+.036*sin(3.*lon+lat)*cos(lat)+.050*swell;
+export const neptuneFragment=`
+uniform sampler2D cirrus;
+uniform vec2 weather, iceTip; // longitude advance at the equator + shear; crest lon/lat
+uniform float iceHeight;      // relative to the opaque cloud deck
+
+vec2 weatherUV(vec3 n){
+  return vec2(atan(n.x,n.z)-weather.x-weather.y*n.y*n.y,asin(clamp(n.y,-1.,1.)));
+}
+vec3 cloudDeck(vec2 uv){
+  vec2 arc=vec2(sin(uv.x),cos(uv.x))*cos(uv.y);
+  float swell=noise(7.*arc+vec2(3.,9.)*uv.y);
+  float belt=uv.y+.031*sin(3.*uv.x+uv.y)*cos(uv.y)+.043*swell;
   vec2 flow=vec2(dot(arc,vec2(12.,-8.)),33.*belt);
   float fold=noise(flow+vec2(2.*swell,0.));
-  vec2 shear=vec2(flow.x+1.9*fold,flow.y+1.6*fold+.67*swell);
-  float wisps=noise(shear*vec2(2.8,5.1));
-  float lace=noise(shear*vec2(5.9,14.)+vec2(3.1*wisps,2.*wisps+12.));
-  float grainlet=noise(shear*vec2(15.,36.)+3.*lace);
-  float filaments=.52*wisps+.30*lace+.18*grainlet;
-  float bands=.24*sin(15.*belt+.8*sin(6.*belt))+.09*sin(39.*belt-1.8)+.58*fold;
-  float pearl=smoothstep(.08,.42,.65*fold+.75*filaments);
-  vec3 iceBlue=mix(vec3(.25,.40,.59),vec3(.64,.81,.84),clamp(.49+bands,0.,1.));
-  float threads=smoothstep(.04,.38,.60*lace+.40*grainlet);
-  iceBlue=mix(iceBlue,vec3(.73,.83,.88),pearl*(.30+.48*threads));
-  float dusk=smoothstep(-.84,.055,mu);
-  return iceBlue*(.090+.33*dusk+.20*dusk*dusk+.61*sqrt(max(mu,0.)))
-       *mix(vec3(.53,.66,.85),vec3(.94,.985,1.),dusk)*(1.+.16*filaments);
+  vec2 shear=vec2(flow.x+1.6*fold,flow.y+1.35*fold+.67*swell);
+  float wisps=noise(shear*vec2(2.8,5.1)), lace=noise(shear*vec2(6.,14.)+2.5*wisps+12.);
+  float bands=.24*sin(15.*belt+.8*sin(6.*belt))+.09*sin(39.*belt-1.8)+.53*fold;
+  vec3 iceBlue=mix(vec3(.28,.44,.60),vec3(.64,.81,.84),clamp(.48+bands,0.,1.));
+  return mix(iceBlue,vec3(.71,.81,.86),.27*smoothstep(.04,.44,.65*fold+.51*wisps+.21*lace));
 }
 
-// Intersect a small, moving cloud volume rather than outlining a second
-// planet-sized shell. Both its trailing fibres and its vertical edges taper.
-vec3 methaneVeil(vec3 col,vec3 ray,vec3 scale,float deckDepth,float ground){
-  vec3 o=weatherFrame(eye*scale)*iceFrame, d=weatherFrame(ray*scale)*iceFrame;
-  vec3 inv=mix(vec3(-1.),vec3(1.),step(vec3(0.),d))/max(abs(d),vec3(.00001));
-  vec3 a=(vec3(-.14,iceLayer.y-.07,.972)-o)*inv, b=(vec3(.13,iceLayer.y+.07,1.008)-o)*inv;
-  vec3 lo=min(a,b),hi=max(a,b);
-  float enter=max(0.,max(lo.x,max(lo.y,lo.z))), leave=min(hi.x,min(hi.y,hi.z));
-  if(ground>=1.)leave=min(leave,deckDepth);
-  if(leave<=enter)return col;
-  vec3 light=normalize(weatherFrame(sol*scale)*iceFrame);
-  float ds=(leave-enter)/12., depth=enter+.5*ds, tau=0., litTau=0.;
-  vec3 q=o+depth*d;
-  for(int i=0;i<12;i++){
-    float r=length(q), x=q.x;
-    float envelope=1.-smoothstep(.016,.104,abs(x+.006));
-    float spine=iceLayer.y+.10*x+.005*sin(48.*x)-.60*x*x;
-    float v=(q.y-spine)/(.008+.014*envelope);
-    float wave=noise(vec2(72.*x-time*.012,v*1.8+12.));
-    float fibre=noise(vec2(153.*x,4.*v+wave));
-    float crest=.00125*sin(42.*x)+.00048*wave;
-    float z=(r-1.-iceLayer.x-crest-.00072*v)/(.00042+.00072*envelope);
-    float core=v-.8*wave, tail=v+1.32+.7*sin(31.*x)+.8*wave;
-    float ice=envelope*(exp(-1.7*core*core)+.72*exp(-4.*tail*tail))*
-              exp(-z*z)*(.76+.48*wave+.42*fibre);
-    // Distance of the light ray to the opaque deck, in unit-sphere space.
-    // High ice can see the Sun while both the lower deck and the eye cannot.
-    float mu=min(0.,dot(q,light));
-    float lit=smoothstep(-.00065,.00065,dot(q,q)-mu*mu-1.);
-    float density=ds*89.*ice*(depth>deckDepth?1.-ground:1.);
-    tau+=density;litTau+=lit*density;
-    q+=ds*d;depth+=ds;
+// Patch centres follow latitude, with uneven spacing, waves, open lanes and
+// staggered ends. Integral numbers of patches around each zone close the seam.
+float bank(vec2 uv){
+  float lon=uv.x-iceTip.x, lat=uv.y-iceTip.y;
+  float bowed=lat-.012*sin(3.*lon+3.*lat)-.0037*sin(8.*lon-5.*lat);
+  float zone=floor(bowed/.118+.5), seed=fract(zone*.618034);
+  float across=bowed/.118-zone+.5+.12*sin(2.4*zone);
+  float pieces=6.+floor(2.5*seed), along=lon*(pieces/(2.*pi))+.78+seed*1.7;
+  float stamp=mod(mod(floor(along),pieces)+3.*zone,${rows}.);
+  vec2 uv0=vec2(fract(along),clamp(across,0.,1.)), margins=min(uv0,1.-uv0);
+  float cover=texture2D(cirrus,vec2(uv0.x,(stamp+uv0.y)/${rows}.)).r;
+  return cover*smoothstep(0.,.023,min(margins.x,margins.y));
+}
+
+// Integrate *only* the thin ellipsoidal layer. In the foreground most rays
+// cross its thickness almost normally. Near the limb sample the longer chord,
+// including its far half if the opaque deck does not occult it.
+void iceChord(vec3 o,vec3 d,vec3 light,vec3 silver,float enter,float leave,float deckDepth,float ground,
+             inout vec4 ice){
+  float ds=(leave-enter)*.25;
+  for(int i=0;i<4;i++){
+    float t=enter+(float(i)+.5)*ds;
+    vec3 p=o+t*d;
+    float r=length(p);vec3 n=p/r;
+    float cover=bank(weatherUV(n));
+    float centre=.80+.25*cover;
+    float level=(r-1.)/iceHeight, z=(level-centre)/.21;
+    float edges=smoothstep(.58,.69,level)*(1.-smoothstep(1.10,1.30,level));
+    float mass=ds/iceHeight*2.4*cover*exp(-z*z)*edges*(t>deckDepth?1.-ground:1.);
+    // At altitude r the lower deck hides the Sun below this *local* horizon.
+    float mu=dot(n,light), horizon=mu+sqrt(max(0.,1.-1./(r*r)));
+    // At first light a grazing ray still crosses the haze above the main deck.
+    float grazing=r*r*(1.-min(0.,mu)*min(0.,mu))-1.;
+    float direct=smoothstep(-solarRadius,solarRadius,horizon)*(.27+.73*smoothstep(0.,1.6*iceHeight,grazing));
+    vec3 fill=mix(vec3(.092,.145,.206),vec3(.31,.39,.455),smoothstep(-.68,.04,mu));
+    float absorb=ice.a*(1.-exp(-mass));
+    ice.rgb+=absorb*mix(fill,silver,direct);ice.a-=absorb;
   }
-  vec3 ice=mix(vec3(.056,.097,.14),vec3(.88,.94,.98)*(.54+.49*exp(-3.5*length(ray-sol))),litTau/max(.00001,tau));
-  return mix(col,ice,1.-exp(-tau));
+}
+vec3 methaneIce(vec3 col,vec3 o,vec3 d,vec3 light,float impact,float along,float t,float ground){
+  float low=.58*iceHeight, high=1.30*iceHeight;
+  if(impact>=high || along<=0.)return col;
+  float dd=dot(d,d);
+  float outer=sqrt((high-impact)*(2.+high+impact)/dd);
+  float inner=sqrt(max(0.,(low-impact)*(2.+low+impact))/dd);
+  vec3 silver=vec3(.89,.94,.98)*(.44+.56*exp(-4.4*length(normalize(d)-light)));
+  vec4 ice=vec4(0.,0.,0.,1.);
+  iceChord(o,d,light,silver,along-outer,along-inner,t,ground,ice);
+  if(ground<1.)iceChord(o,d,light,silver,along+inner,along+outer,t,ground,ice);
+  return ice.rgb+ice.a*col;
 }
 void main(){
   vec2 screen=(2.*gl_FragCoord.xy-viewport)/viewport.y;
   vec3 ray=normalize(camera*vec3(screen*lens,1.)), scale=vec3(1.,1./polar,1.);
+  vec3 o=eye*scale,d=ray*scale,light=normalize(sol*scale);
   float t,h,along;planetRay(eye,ray,t,h,along);
   float pixel=2.*lens/viewport.y, aa=max(.00001,pixel*along);
-  float ground=along>0. ? 1.-smoothstep(-.55*aa,.55*aa,h) : 0.;
+  float ground=along>0.?1.-smoothstep(-.55*aa,.55*aa,h):0.;
   float sd=length(ray-sol), alt=max(h,0.);
-  vec3 axis=normalize(eye*scale), d=ray*scale, radial=d-axis*dot(d,axis);
-  float sunward=smoothstep(0.,.38,dot(radial,normalize(sol*scale))/max(.00001,length(radial)));
+  vec3 axis=normalize(o), radial=d-axis*dot(d,axis);
+  float sunward=smoothstep(0.,.38,dot(radial,light)/max(.00001,length(radial)));
   float scatter=sunward*(.18+.82*exp(-5.5*sd));
-  float air=.20*exp(-alt/.00135)+.033*exp(-alt/.005);
   vec3 rim=vec3(.50,.77,.91);
-  vec3 col=vec3(.009,.015,.025)+vec3(.68,.81,.96)*.71*starlight(ray,pixel)+rim*air*scatter;
-  float disk=1.-smoothstep(solarRadius-.5*pixel,solarRadius+.5*pixel,sd);
-  col=mix(col,vec3(1.,.972,.925),disk);
+  vec3 col=vec3(.009,.015,.025)+vec3(.68,.81,.96)*.71*starlight(ray,pixel)
+          +rim*(.20*exp(-alt/.00135)+.033*exp(-alt/.005))*scatter;
+
+  // Filter the measured, usually subpixel, disk over a pixel footprint.
+  // The PSF carries flux proportional to disk *area*, even when unresolved.
+  float px=pixel*pow(max(.1,dot(ray,camera[2])),1.5), r2=solarRadius*solarRadius;
+  float var=.23*px*px+.25*r2;
+  float core=.5*r2/var*exp(-.5*sd*sd/var);
+  float wing=exp(-sd/(3.5*solarRadius));
+  float point=1.-exp(-directSun*(9.5*core+.094*wing));
+  col=mix(col,vec3(1.,.98,.94),point);
   if(ground>0.){
-    vec3 n=normalize((eye+t*ray)*scale), normal=normalize(n*scale);
-    vec3 face=cloudDeck(n,dot(normal,sol));
+    vec3 n=normalize(o+t*d),normal=normalize(n*scale);
+    float mu=dot(normal,sol), dusk=smoothstep(-.84,.055,mu), shadow=1.;
+    if(mu>0.){
+      // Cast from the deck towards the Sun: ice shadows follow the illumination.
+      vec3 l=sol*scale;float b=dot(n,l);
+      float s=iceHeight*(2.+iceHeight)/(b+sqrt(b*b+dot(l,l)*iceHeight*(2.+iceHeight)));
+      shadow=exp(-.64*bank(weatherUV(normalize(n+s*l)))/max(.10,mu));
+    }
+    vec3 face=cloudDeck(weatherUV(n))*(.090+.33*dusk+.20*dusk*dusk+.61*sqrt(max(mu,0.))*shadow)
+             *mix(vec3(.53,.66,.85),vec3(.94,.985,1.),dusk);
     col=mix(col,mix(face,rim,.29*scatter*exp(310.*min(h,0.))),ground);
   }
-  if(along>0. && h<.009)col=methaneVeil(col,ray,scale,t,ground);
-  // At 30 AU the solar disk is often subpixel. The small optical point spread
-  // only appears when the Sun clears the deck; it never enlarges the disk.
-  float edge=max(0.,sd-solarRadius), focus=edge/max(.00062,.70*pixel);
-  col+=vec3(1.,.95,.83)*directSun*(.78*exp(-focus*focus)+.24*exp(-590.*edge)+.042*exp(-71.*edge));
+  col=methaneIce(col,o,d,light,h,along,t,ground);
   gl_FragColor=vec4(col+(hash(gl_FragCoord.xy)-.5)/255.,1.);
 }`;
