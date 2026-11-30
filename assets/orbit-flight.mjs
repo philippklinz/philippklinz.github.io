@@ -6,10 +6,10 @@ const unit = a => { const n=Math.hypot(...a); return a.map(x=>x/n); };
 const dot = (a,b) => a.reduce((s,v,i)=>s+v*b[i],0);
 const blend = (a,b,x,y) => a.map((v,i)=>v*x+b[i]*y);
 const cross = (a,b) => [a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
-const solarOrbit=1.25, encounter=30; // solar radii; seconds of composed flight
+const solarOrbit=1.42, encounter=30; // solar radii; seconds of composed flight
 
 export const flights = {
-  sun: { number:'00', distance:solarOrbit, latitude:8, lens:.32,
+  sun: { number:'00', distance:solarOrbit, latitude:8, lens:.36,
     rate:Math.acos(1/solarOrbit)/encounter, encounter },
   // For Venus the visible radius is the opaque cloud deck, not the rocky surface.
   venus: { number:'02', distance:1.62, polar:1,
@@ -25,8 +25,9 @@ export const flights = {
     limbAngle:.25, edge:[.71,.665], pitch:[-.122,-.013],
     moons:[[20.27,.04273,160,15.945], [8.74,.01267,166,4.518]] } // Titan, Rhea
 };
-export const solarAsset = (id,format) => `assets/solar/${id}-${format}.v1.webp`;
-export const posterTime = 18;
+export const solarAsset = (id,format) => `assets/solar/${id}-${format}.v${id==='sun'?2:1}.webp`;
+// The static solar view catches the first two jets, before their crowns meet.
+export const posterTime = id => id==='sun'?9:18;
 
 function axes(f,theta) {
   const l=f.latitude*rad, start=[0,Math.sin(l),Math.cos(l)], east=[1,0,0];
@@ -64,21 +65,20 @@ const field=[...across,...cross(site.radial,across),...site.radial];
 const smooth=(low,high,x)=>{const t=Math.max(0,Math.min(1,(x-low)/(high-low)));return t*t*(3-2*t);};
 function sunFrame(aspect,seconds) {
   const f=flights.sun, {radial,tangent}=axes(f,seconds*f.rate);
-  const wide=smooth(.60,1.55,aspect), dip=.82-.17*wide;
+  const wide=smooth(.60,1.55,aspect), dip=Math.acos(1/f.distance)+.15-.16*wide;
   const track=blend(tangent,radial,Math.cos(dip),-Math.sin(dip));
-  const forward=unit(blend(track,unit(cross(track,radial)),1,-(.13+.32*wide)*aspect*f.lens));
-  const right=unit(cross(forward,radial)), up=cross(right,forward), roll=-.31;
+  const forward=unit(blend(track,unit(cross(track,radial)),1,-(.12+.39*wide)*aspect*f.lens));
+  const right=unit(cross(forward,radial)), up=cross(right,forward), roll=-.16;
   const basis=[...blend(right,up,Math.cos(roll),Math.sin(roll)),
     ...blend(up,right,Math.cos(roll),-Math.sin(roll)),...forward];
-  const age=seconds%(2*Math.PI/f.rate), u=Math.max(0,(age-4)/(encounter-4));
-  // Accelerate from anchored feet, then coast outward at the release speed.
-  // The apex reaches exactly the eye's radius on the crossing, not just its pixel.
-  const lift=u<=1 ? u*u : 2*u-1;
-  const height=.014+(f.distance-1-.014)*lift;
-  const span=.052+.064*u, width=.0035+.016*u;
-  const emission=smooth(0,4,age)*(1-smooth(38,54,age))/(1+.55*u*u);
+  const age=seconds%(2*Math.PI/f.rate), u=Math.max(0,(age-2)/(encounter-2));
+  // Start *on* the surface, with zero height and zero radial velocity. Material
+  // advances separately from the two fixed feet; only later can it fill the crown.
+  const lift=u<=1 ? u*u*(1+1.6*(1-u)**2) : 2*u-1;
+  const height=(f.distance-1)*lift, span=.077, width=.012+.019*Math.min(u,1.6);
+  const emission=1-smooth(36,49,age);
   return {eye:radial.map(v=>v*f.distance),basis,lens:f.lens,
-    field,eruption:[height,span,width,emission],age};
+    field,eruption:[height,span,width,emission],fronts:[smooth(2,13,age),smooth(3.6,16,age)],age};
 }
 
 export function flightFrame(id, aspect, seconds) {

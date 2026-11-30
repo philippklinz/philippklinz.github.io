@@ -26,13 +26,26 @@ for(const [id,shot] of Object.entries(flights)){
     assert(Math.abs(degrees-apparentDiameter[id])<.002);
   });
 }
+test('Sun: each orbit starts at bare footpoints; separate jets rise before the crown fills',()=>{
+  const period=2*Math.PI/flights.sun.rate;
+  for(const t of [0,1.5,2,period+.25]){
+    const f=flightFrame('sun',1,t);
+    assert.equal(f.eruption[0],0);assert.deepEqual(f.fronts,[0,0]);
+  }
+  const first=flightFrame('sun',1,3), still=flightFrame('sun',1,posterTime('sun')), arch=flightFrame('sun',1,16);
+  assert(first.fronts[0]>0 && first.fronts[1]===0);
+  assert(still.fronts.every(v=>v>0 && v<.8),'the poster shows two incomplete jets');
+  assert.deepEqual(arch.fronts,[1,1]);
+  assert(first.eruption[0]<still.eruption[0] && still.eruption[0]<arch.eruption[0]);
+  assert.equal(first.eruption[1],arch.eruption[1],'feet must not slide apart as the crown rises');
+});
 test('Sun: the ejection lifts off a visible limb, crosses the orbit in 3D, and passes behind the camera',()=>{
   const {encounter,distance}=flights.sun;
   for(const aspect of [320/844,1080/1920,16/9,21/9]){
     const origin=flightFrame('sun',aspect,0), source=origin.field.slice(6);
     assert(Math.abs(dot(source,origin.eye)-1)<1e-9,'launch site must start on the horizon');
     let priorHeight=0;
-    for(const t of [5,posterTime,encounter-3,encounter,encounter+3]){
+    for(const t of [5,posterTime('sun'),18,encounter-3,encounter,encounter+3]){
       const f=flightFrame('sun',aspect,t),[height,,radius,emission]=f.eruption;
       assert(Math.abs(Math.hypot(...f.eye)-distance)<1e-9 && distance>1);
       assert.deepEqual(f.field,origin.field);
@@ -54,7 +67,7 @@ test('Venus: a moonless cloud limb bisects the disk; the whole Sun fits in both 
     const contact=flightFrame('venus',aspect,flights.venus.sunrise);
     assert.equal(contact.moons.length,0);
     assert(Math.abs(contact.sunlight-.5)<1e-6);
-    const f=flightFrame('venus',aspect,posterTime), [x,y,z]=project(f,aspect,f.sun);
+    const f=flightFrame('venus',aspect,posterTime('venus')), [x,y,z]=project(f,aspect,f.sun);
     const r=Math.tan(f.sunRad)/(z*f.lens);
     assert(z>0 && Math.abs(x)+r/aspect<1 && Math.abs(y)+r<1);
     assert.equal(f.sunlight,1);

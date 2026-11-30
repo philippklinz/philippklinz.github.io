@@ -1,5 +1,5 @@
 import { flightFrame, flights } from './orbit-flight.mjs';
-import { granuleMap, sunFragment } from './orbit-sun.mjs';
+import { granuleMap, sunFragment, prominenceMesh, prominenceVertex, prominenceFragment } from './orbit-sun.mjs';
 
 // All bodies share one camera, one distant light, and distances in planet radii.
 // Analytic ray intersections avoid polygon silhouettes even at very close range.
@@ -194,29 +194,31 @@ export const mapURL = new URL('./solar/jupiter-cassini.v1.webp',import.meta.url)
 export function createSolarRenderer(canvas) {
   const gl=canvas.getContext('webgl',{alpha:false,depth:false,antialias:false,stencil:false,powerPreference:'low-power'});
   if(!gl) throw Error('WebGL unavailable');
-  const programs=[], textures=[];
-  let buf, planets, star, active;
-  function dispose(){ textures.forEach(t=>gl.deleteTexture(t)); gl.deleteBuffer(buf??null); programs.forEach(p=>gl.deleteProgram(p)); }
-  function program(fragmentSource,names){
+  const programs=[], textures=[], buffers=[];
+  let quad, planets, star, threads, strands, elements, indexCount, spacing, active;
+  function dispose(){ textures.forEach(t=>gl.deleteTexture(t)); buffers.forEach(b=>gl.deleteBuffer(b)); programs.forEach(p=>gl.deleteProgram(p)); }
+  function program(fragmentSource,names,vertexSource=vertex){
     const prog=gl.createProgram();
     try{
-      for(const [type,src] of [[gl.VERTEX_SHADER,vertex],[gl.FRAGMENT_SHADER,fragmentSource]]){
+      for(const [type,src] of [[gl.VERTEX_SHADER,vertexSource],[gl.FRAGMENT_SHADER,fragmentSource]]){
         const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);
         if(!gl.getShaderParameter(s,gl.COMPILE_STATUS)){
           const log=gl.getShaderInfoLog(s);gl.deleteShader(s);throw Error(log);
         }
         gl.attachShader(prog,s);gl.deleteShader(s);
       }
-      gl.bindAttribLocation(prog,0,'point');gl.linkProgram(prog);
+      gl.bindAttribLocation(prog,0,'point');gl.bindAttribLocation(prog,1,'strand');gl.linkProgram(prog);
       if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(prog));
     }catch(e){gl.deleteProgram(prog);throw e;}
     programs.push(prog);
     return {prog,loc:Object.fromEntries(['viewport','eye','camera','lens','time','grain',...names].map(k=>[k,gl.getUniformLocation(prog,k)]))};
   }
   try {
-    buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);
-    gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
-    gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
+    function buffer(target,data){
+      const b=gl.createBuffer();buffers.push(b);gl.bindBuffer(target,b);gl.bufferData(target,data,gl.STATIC_DRAW);return b;
+    }
+    quad=buffer(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]));
+    gl.enableVertexAttribArray(0);
     function texture(slot){
       gl.activeTexture(gl.TEXTURE0+slot);const t=gl.createTexture();textures.push(t);gl.bindTexture(gl.TEXTURE_2D,t);return t;
     }
@@ -237,8 +239,11 @@ export function createSolarRenderer(canvas) {
     function prepare(id){
       if(id==='sun' && !star){
         const pass=program(sunFragment,['cells','field','eruption','age']);
+        threads=program(prominenceFragment,['field','eruption','age','fronts','spacing'],prominenceVertex);
+        const mesh=prominenceMesh();strands=buffer(gl.ARRAY_BUFFER,mesh.vertices);
+        elements=buffer(gl.ELEMENT_ARRAY_BUFFER,mesh.indices);indexCount=mesh.indices.length;spacing=mesh.spacing;
         const {size,pixels}=granuleMap();texture(2);
-        gl.texImage2D(gl.TEXTURE_2D,0,gl.LUMINANCE,size,size,0,gl.LUMINANCE,gl.UNSIGNED_BYTE,pixels);filter();
+        gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,size,size,0,gl.RGB,gl.UNSIGNED_BYTE,pixels);filter();
         star=pass;
       }else if(id!=='sun' && !planets){
         planets=program(fragment,['sol','moonA','moonB','polar','solarRadius','directSun','saturn','venus','photo']);
@@ -246,9 +251,17 @@ export function createSolarRenderer(canvas) {
       const pass=id==='sun'?star:planets;
       if(active!==pass){
         active=pass;gl.useProgram(pass.prog);gl.uniform1i(pass.loc.grain,1);
+        gl.bindBuffer(gl.ARRAY_BUFFER,quad);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
         if(pass===star)gl.uniform1i(pass.loc.cells,2);else gl.uniform1i(pass.loc.photo,0);
       }
       return pass.loc;
+    }
+    function cameraUniforms(loc,f,width,height){
+      gl.uniform2f(loc.viewport,width,height);gl.uniform1f(loc.lens,f.lens);
+      gl.uniform3fv(loc.eye,f.eye);gl.uniformMatrix3fv(loc.camera,false,f.basis);
+    }
+    function activeRegionUniforms(loc,f){
+      gl.uniformMatrix3fv(loc.field,false,f.field);gl.uniform4fv(loc.eruption,f.eruption);gl.uniform1f(loc.age,f.age);
     }
     const limit=gl.getParameter(gl.MAX_TEXTURE_SIZE);
     const maxSide=Math.min(4096,gl.getParameter(gl.MAX_RENDERBUFFER_SIZE),...gl.getParameter(gl.MAX_VIEWPORT_DIMS));
@@ -267,11 +280,9 @@ export function createSolarRenderer(canvas) {
       if(!Object.hasOwn(flights,id))throw Error('Unknown flight');
       if(canvas.width!==width || canvas.height!==height){canvas.width=width;canvas.height=height;}
       const loc=prepare(id), f=flightFrame(id,width/height,seconds);
-      gl.viewport(0,0,width,height);gl.uniform2f(loc.viewport,width,height);
-      gl.uniform3fv(loc.eye,f.eye);gl.uniformMatrix3fv(loc.camera,false,f.basis);
-      gl.uniform1f(loc.lens,f.lens);gl.uniform1f(loc.time,seconds);
+      gl.viewport(0,0,width,height);cameraUniforms(loc,f,width,height);gl.uniform1f(loc.time,seconds);
       if(id==='sun'){
-        gl.uniformMatrix3fv(loc.field,false,f.field);gl.uniform4fv(loc.eruption,f.eruption);gl.uniform1f(loc.age,f.age);
+        activeRegionUniforms(loc,f);
       }else{
         gl.uniform3fv(loc.sol,f.sun);
         if(f.moons.length){gl.uniform4fv(loc.moonA,f.moons[0]);gl.uniform4fv(loc.moonB,f.moons[1]);}
@@ -280,6 +291,19 @@ export function createSolarRenderer(canvas) {
         gl.uniform1f(loc.directSun,f.sunlight);gl.uniform1f(loc.saturn,id==='saturn'?1:0);
       }
       gl.drawArrays(gl.TRIANGLES,0,3);
+      if(id==='sun' && f.eruption[0]>0 && f.eruption[3]>0){
+        active=threads;gl.useProgram(threads.prog);
+        const l=threads.loc;cameraUniforms(l,f,width,height);activeRegionUniforms(l,f);
+        gl.uniform2fv(l.fronts,f.fronts);gl.uniform1f(l.spacing,spacing);
+        gl.bindBuffer(gl.ARRAY_BUFFER,strands);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,elements);
+        gl.vertexAttribPointer(0,3,gl.FLOAT,false,28,0);
+        gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,4,gl.FLOAT,false,28,12);
+        // Accumulate the light of overlapping threads without sorting them or
+        // blowing out every intersection to white. No off-screen render target.
+        gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_COLOR);
+        gl.drawElements(gl.TRIANGLES,indexCount,gl.UNSIGNED_SHORT,0);
+        gl.disable(gl.BLEND);gl.disableVertexAttribArray(1);
+      }
     }};
   }catch(e){dispose();throw e;}
 }

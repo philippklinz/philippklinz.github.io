@@ -26,7 +26,7 @@
     renderer.setJupiter(image);
     const planet=document.querySelector('#planet'), clock=document.querySelector('#clock');
     for(const [id,f] of Object.entries(flights))planet.add(new Option(`${f.number} / ${id}`,id,false,id==='jupiter'));
-    clock.value=posterTime;
+    clock.value=posterTime(planet.value);
     let generation=0;
     async function expose() {
       const current=++generation;
@@ -42,7 +42,8 @@
       save.hidden = false;
       state.textContent = `${id} · ${w} × ${h} · ${seconds}s`;
     }
-    for(const select of [planet,format,clock])select.addEventListener('change',expose);
+    planet.addEventListener('change',()=>{clock.value=posterTime(planet.value);expose();});
+    for(const select of [format,clock])select.addEventListener('change',expose);
     await expose();
   } catch (error) { state.textContent = String(error); }
 </script></html>

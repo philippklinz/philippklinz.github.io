@@ -11,7 +11,7 @@ function enterObservatory(canvas) {
     return Object.hasOwn(flights,id)?id:'jupiter';
   }
   let current, ticket=0, renderer, mapPromise, mapped=false, lost=false;
-  let raf=0, timer=0, elapsed=0, since=null, playing=false;
+  let raf=0, timer=0, elapsed=0, lastFrame=null, playing=false;
   const wantsLive=()=>!reduced.matches && !navigator.connection?.saveData && !lost;
 
   function updateLabel(id) {
@@ -71,27 +71,33 @@ function enterObservatory(canvas) {
   }
   function stop() {
     clearTimeout(timer);cancelAnimationFrame(raf);
-    if(since!==null)elapsed+=(performance.now()-since)/1000;
-    since=null;
+    lastFrame=null;
   }
-  function draw(now=performance.now()) {
+  function draw() {
     const w=canvas.clientWidth,h=canvas.clientHeight;
     if(!w || !h)return false;
-    // Native pixels through 4K; never lower the CSS resolution to chase a frame rate.
-    const scale=Math.min(devicePixelRatio||1,2,renderer.maxSide/Math.max(w,h),Math.sqrt(8294400/(w*h)));
-    renderer.draw(current,Math.max(1,Math.round(w*scale)),Math.max(1,Math.round(h*scale)),
-      elapsed+(since===null ? 0 : Math.max(0,now-since)/1000));
+    // Shade the moving granulation at CSS resolution on large displays; spend
+    // extra device pixels on smaller ones. Posters export at their full size.
+    const budget=current==='sun'?Math.min(8294400,Math.max(1280*720,w*h)):8294400;
+    const scale=Math.min(devicePixelRatio||1,2,renderer.maxSide/Math.max(w,h),Math.sqrt(budget/(w*h)));
+    renderer.draw(current,Math.max(1,Math.round(w*scale)),Math.max(1,Math.round(h*scale)),elapsed);
     return true;
   }
   function frame(now) {
     if(!playing || doc.hidden || !wantsLive())return;
-    draw(now);
+    // Start at flight time zero after loading. Even a missed frame on a slow
+    // device must not skip from unlit footpoints straight to a mature flare.
+    if(lastFrame!==null){
+      const dt=Math.max(0,now-lastFrame)/1000;
+      elapsed+=current==='sun'?Math.min(.12,dt):dt;
+    }
+    lastFrame=now;draw();
     timer=setTimeout(()=>{raf=requestAnimationFrame(frame);},33);
   }
   function resume() {
     stop();
     if(!playing || doc.hidden || !wantsLive())return;
-    since=performance.now();raf=requestAnimationFrame(frame);
+    raf=requestAnimationFrame(frame);
   }
   async function load(id) {
     const mine=++ticket;
