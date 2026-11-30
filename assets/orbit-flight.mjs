@@ -8,12 +8,18 @@ const blend = (a,b,x,y) => a.map((v,i)=>v*x+b[i]*y);
 const cross = (a,b) => [a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
 
 export const flights = {
+  // For Venus the visible radius is the opaque cloud deck, not the rocky surface.
+  venus: { page:'venus.html', number:'02', distance:1.62, polar:1,
+    au:.72333, latitude:9, lens:.235, rate:.0028, sunrise:6.5, roll:-.22,
+    limbAngle:.20, edge:[.65,.72], pitch:[-.076,.035], moons:[] },
   jupiter: { page:'index.html', number:'05', distance:1.94, polar:66854/71492,
     au:5.20, latitude:-12, lens:.235, rate:.0034, sunrise:5.5, roll:-.115,
+    limbAngle:-.30, edge:[.82,.74], pitch:[-.305,-.085],
     // Planetocentric orbital radius, physical radius, phase, period in days.
     moons:[[9.39,.02183,139,3.551], [14.97,.03685,147.5,7.155]] }, // Europa, Ganymede
   saturn: { page:'saturn.html', number:'06', distance:3.25, polar:54364/60268,
     au:9.58, latitude:24, lens:.26, rate:.0029, sunrise:6.5, roll:.155,
+    limbAngle:.25, edge:[.71,.665], pitch:[-.122,-.013],
     moons:[[20.27,.04273,160,15.945], [8.74,.01267,166,4.518]] } // Titan, Rhea
 };
 export const solarAsset = (id,format) => `assets/solar/${id}-${format}.v1.webp`;
@@ -33,11 +39,10 @@ export function clearance(eye,dir,polar) {
 }
 function sunriseDirection(f) {
   const {radial,tangent,north}=axes(f,f.sunrise*f.rate), eye=radial.map(x=>x*f.distance);
-  // From this inclined jovian orbit the fixed Sun is still within 3° of
-  // Jupiter's equatorial plane; Saturn's larger obliquity permits more tilt.
-  const vertical=f===flights.saturn ? .25 : -.30;
+  const vertical=f.limbAngle;
   const az=blend(tangent,north,Math.cos(vertical),Math.sin(vertical));
-  // Pick the tangent at first light once. The Sun is then fixed in space.
+  // The centre of the solar disk crosses the limb at f.sunrise. Its upper
+  // edge appears earlier. The light direction stays fixed throughout the shot.
   let lo=0, hi=Math.PI/2;
   for (let i=0;i<40;i++) {
     const mid=(lo+hi)/2, ray=blend(radial,az,-Math.cos(mid),Math.sin(mid));
@@ -51,25 +56,28 @@ export function flightFrame(id, aspect, seconds) {
   const f=flights[id], {radial,tangent,north}=axes(f,seconds*f.rate);
   const eye=radial.map(x=>x*f.distance), sun=suns[id];
   const wide=Math.max(0,Math.min(1,(aspect-.60)/.95));
-  const edge=(id==='jupiter' ? .82-.08*wide : .71-.045*wide);
+  const frameValue=([portrait,landscape])=>portrait+(landscape-portrait)*wide;
+  const edge=frameValue(f.edge);
   // Track the limb with a gently banking camera, rather than panning a sky image.
   const yaw=Math.asin(1/f.distance)-Math.atan((edge*2-1)*aspect*f.lens)
     + .012*Math.sin(seconds*.039);
   // On a portrait screen the dossier sits below the open sky: frame the
   // sunrise above it rather than hiding the event behind the reading panel.
-  const pitch=id==='jupiter' ? -.305+.22*wide : -.122+.109*wide;
+  const pitch=frameValue(f.pitch);
   const forward=unit(blend(blend(radial,tangent,-Math.cos(yaw),Math.sin(yaw)),north,1,pitch));
   const right=unit(cross(forward,north)), up=cross(right,forward);
   const roll=f.roll+.018*Math.sin(seconds*.031);
   const basis=[...blend(right,up,Math.cos(roll),Math.sin(roll)),
     ...blend(up,right,Math.cos(roll),-Math.sin(roll)),...forward];
   const {distance,t}=clearance(eye,sun,f.polar);
-  const sunRad=Math.atan(sunRadius/(AU*f.au));
-  const x=Math.max(0,Math.min(1,.5+distance/(2*Math.max(t,.001)*sunRad)));
+  const sunRad=Math.asin(sunRadius/(AU*f.au));
+  // Fraction of the disk above a locally straight horizon, for lens glare.
+  // The renderer occludes the disk itself ray by ray against the curved limb.
+  const x=Math.max(-1,Math.min(1,distance/(Math.max(t,.001)*sunRad)));
   const moons=f.moons.map(([r,size,angle,period])=>{
     const phase=angle*rad+seconds*12*(2*Math.PI)/(period*86400);
     return [r*Math.sin(phase),0,r*Math.cos(phase),size];
   });
   return { eye, basis, sun, moons, lens:f.lens, polar:f.polar, sunRad,
-    sunlight:x*x*(3-2*x) };
+    sunlight:(Math.acos(-x)+x*Math.sqrt(1-x*x))/Math.PI };
 }

@@ -34,8 +34,9 @@ class Page(HTMLParser):
         if tag in ('img', 'source') and 'srcset' in attrs:
             self.links.extend(candidate.strip().split()[0] for candidate in attrs['srcset'].split(','))
 
+routes = {'venus.html': 'venus', 'index.html': 'jupiter', 'saturn.html': 'saturn'}
 paths = {prefix + filename: lang for prefix, lang in [('', 'en'), ('de/', 'de'), ('pl/', 'pl')]
-         for filename in ['index.html', 'saturn.html']}
+         for filename in routes}
 paths['404.html'] = 'en'
 pages = {(ROOT / path).resolve(): Page(ROOT / path) for path in paths}
 for rel, lang in paths.items():
@@ -45,8 +46,8 @@ for rel, lang in paths.items():
     assert page.h1 == 1 and page.main == 1, (rel, 'landmarks')
     if rel != '404.html':
         assert page.skills == 10 and page.books == 3, (rel, 'content counts')
-        assert page.orbit == ('saturn' if path.name == 'saturn.html' else 'jupiter'), (rel, 'initial orbit')
-        assert set(page.choices) == {'jupiter', 'saturn'}, (rel, 'orbit links')
+        assert page.orbit == routes[path.name], (rel, 'initial orbit')
+        assert set(page.choices) == set(routes.values()), (rel, 'orbit links')
         for target_id, link in page.choices.items():
             static_target = pages[(path.parent / urlsplit(link).path).resolve()]
             assert static_target.orbit == target_id and static_target.lang == lang, (rel, link)
@@ -60,4 +61,4 @@ for rel, lang in paths.items():
         assert target.is_file(), (rel, 'missing target', link)
         if parts.fragment and target in pages:
             assert unquote(parts.fragment) in pages[target].ids, (rel, 'missing anchor', link)
-print('PASS: 6 complete orbital pages, multilingual 404, language-specific static view links, content, assets and anchors.')
+print(f'PASS: {len(pages)-1} complete orbital pages, multilingual 404, language-specific static view links, content, assets and anchors.')

@@ -9,14 +9,14 @@
   a { color: #ffe5ae; } label, a { margin-inline-end: 1rem; }
 </style>
 <h1>Orbital contact sheet</h1>
-<label>Orbit <select id="planet"><option>jupiter</option><option>saturn</option></select></label>
+<label>Orbit <select id="planet"></select></label>
 <label>Framing <select id="format"><option value="wide">Wide · 2560 × 1440</option><option value="tall">Tall · 1080 × 1920</option></select></label>
 <label>Flight time (s) <input id="clock" type="number" min="0" max="3600" value="18"></label>
 <a id="save" hidden>Save frame as WebP</a>
 <output id="state" role="status"></output><canvas></canvas>
 <script type="module">
   import { createSolarRenderer, mapURL } from '../assets/orbit-render.mjs';
-  import { solarAsset, posterTime } from '../assets/orbit-flight.mjs';
+  import { flights, solarAsset, posterTime } from '../assets/orbit-flight.mjs';
   const image = new Image(), state = document.querySelector('#state'), canvas = document.querySelector('canvas');
   const format = document.querySelector('#format'), save = document.querySelector('#save');
   try {
@@ -25,6 +25,7 @@
     const renderer = createSolarRenderer(canvas);
     renderer.setJupiter(image);
     const planet=document.querySelector('#planet'), clock=document.querySelector('#clock');
+    for(const [id,f] of Object.entries(flights))planet.add(new Option(`${f.number} / ${id}`,id,false,id==='jupiter'));
     clock.value=posterTime;
     let generation=0;
     async function expose() {

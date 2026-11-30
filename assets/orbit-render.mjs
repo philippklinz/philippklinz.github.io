@@ -10,6 +10,7 @@ uniform vec3 eye, sol;
 uniform mat3 camera;
 uniform vec4 moonA, moonB;
 uniform float lens, polar, solarRadius, directSun, saturn, time;
+uniform bool venus;
 uniform sampler2D photo, grain;
 const float pi=3.14159265359;
 const vec3 gold=vec3(1.,.709,.348);
@@ -87,18 +88,63 @@ void satellite(vec4 body,vec3 tint,vec3 ray,float pixel,inout vec3 col,inout flo
   vec3 rock=tint*(.13+bounce+1.08*max(0.,dot(n,sol))*light);
   col=mix(col,rock,mask); depth=t-z;
 }
+// In visible light Venus has a continuous ivory cloud deck. The stronger
+// contrasts familiar from UV images are not features of this exposure.
+vec3 venusClouds(vec3 n){
+  float lon=atan(n.x,n.z)+time*.00008, lat=asin(clamp(n.y,-1.,1.));
+  vec2 arc=vec2(cos(lon),sin(lon))*cos(lat);
+  float shear=lat+.23*sin(lon+1.4*lat)+.08*noise(arc*8.+lat);
+  vec2 flow=vec2(dot(arc,vec2(4.,2.)),shear*13.);
+  flow.y+=1.8*noise(flow)+.38*noise(flow*2.7+19.);
+  float vapour=.65*noise(flow*2.)+.24*noise(flow*5.+17.)+.11*noise(flow*14.);
+  return mix(vec3(.84,.81,.74),vec3(.99,.98,.94),.5+vapour);
+}
+vec3 venusView(vec3 ray,float t,float h,float ground,float sd,float disk){
+  // h is tangent altitude in cloud-deck radii (~6120 km). Use a thin
+  // exponential upper haze above the opaque clouds, not an orange sky dome.
+  float alt=max(h,0.);
+  float tau=3.*exp(-alt/.0011)+.09*exp(-alt/.0032);
+  vec3 through=exp(-tau*vec3(.82,1.,1.27));
+  float forwardScatter=exp(-3.7*sd);
+  vec3 tangentPoint=eye-dot(eye,ray)*ray;
+  float hazeLight=.06+.94*smoothstep(-.15,.045,dot(tangentPoint,sol));
+  vec3 pearl=mix(vec3(.37,.41,.46),vec3(1.,.91,.74),forwardScatter)*hazeLight;
+  vec3 col=vec3(.009,.012,.016)*through+pearl*(1.-exp(-tau));
+  // A cloud-exposed camera clips the white photosphere. Only attenuation
+  // along the grazing ray can reveal some of its natural limb darkening.
+  float r=min(1.,sd/solarRadius), muSun=sqrt(1.-r*r);
+  vec3 sun=vec3(1.,.99,.96)*(6.*(.4+.6*muSun))*through;
+  col+=disk*min(sun,vec3(1.));
+  if(ground>0.){
+    vec3 n=normalize(eye+t*ray);
+    float mu=dot(n,sol), dusk=exp(-10.*max(-mu,0.));
+    float light=.004+.18*dusk+.81*max(mu,0.);
+    vec3 deck=1.055*pow(venusClouds(n)*light,vec3(1./2.4))-.055;
+    float rim=exp(360.*min(h,0.))*(.50+.48*forwardScatter);
+    col=mix(col,mix(deck,pearl,rim),ground);
+  }
+  // Glare belongs to the camera, outside the geometric solar disk.
+  float edge=max(0.,sd-solarRadius);
+  return col+vec3(1.,.96,.87)*directSun*(.16*exp(-edge*270.)+.031*exp(-edge*42.));
+}
 void main(){
   vec2 screen=(2.*gl_FragCoord.xy-viewport)/viewport.y;
   vec3 ray=normalize(camera*vec3(screen*lens,1.));
   float pixel=2.*lens/viewport.y;
   float t,h,tanDist; planetRay(eye,ray,t,h,tanDist);
   float aa=max(.00001,pixel*tanDist), ground=tanDist>0. ? 1.-smoothstep(-aa*.6,aa*.6,h) : 0.;
-  float sd=length(ray-sol), key=exp(-sd*3.9);
+  float sd=length(ray-sol);
+  // ~0.737° across at Venus, ~0.102° at Jupiter, ~0.056° at Saturn.
+  float disk=1.-smoothstep(solarRadius-pixel*.48,solarRadius+pixel*.48,sd);
+  if(venus){
+    vec3 col=venusView(ray,t,h,ground,sd,disk);
+    gl_FragColor=vec4(col+(hash(gl_FragCoord.xy)-.5)/255.,1.);
+    return;
+  }
+  float key=exp(-sd*3.9);
   float air=exp(-max(0.,h)*120.)+.32*exp(-max(0.,h)*22.);
   vec3 col=vec3(.021,.024,.028)+vec3(.92,.94,1.)*starlight(ray,pixel);
   col+=gold*(.18+.31*key)*air;
-  // The physical solar disk spans ~0.10° from Jupiter and ~0.056° from Saturn.
-  float disk=1.-smoothstep(solarRadius-pixel*.48,solarRadius+pixel*.48,sd);
   col=mix(col,vec3(1.,.988,.90),disk);
   float depth=1.e5;
   satellite(moonA,vec3(.89,.78,.62),ray,pixel,col,depth);
@@ -161,7 +207,7 @@ export function createSolarRenderer(canvas) {
     gl.linkProgram(prog);
     if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(prog));
     gl.useProgram(prog);
-    const loc=Object.fromEntries(['viewport','eye','sol','camera','moonA','moonB','lens','polar','solarRadius','directSun','saturn','time','photo','grain']
+    const loc=Object.fromEntries(['viewport','eye','sol','camera','moonA','moonB','lens','polar','solarRadius','directSun','saturn','venus','time','photo','grain']
       .map(k=>[k,gl.getUniformLocation(prog,k)]));
     buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);
     gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
@@ -201,7 +247,8 @@ export function createSolarRenderer(canvas) {
       const f=flightFrame(id,width/height,seconds);
       gl.viewport(0,0,width,height);gl.uniform2f(loc.viewport,width,height);
       gl.uniform3fv(loc.eye,f.eye);gl.uniform3fv(loc.sol,f.sun);gl.uniformMatrix3fv(loc.camera,false,f.basis);
-      gl.uniform4fv(loc.moonA,f.moons[0]);gl.uniform4fv(loc.moonB,f.moons[1]);
+      if(f.moons.length){gl.uniform4fv(loc.moonA,f.moons[0]);gl.uniform4fv(loc.moonB,f.moons[1]);}
+      gl.uniform1i(loc.venus,id==='venus'?1:0);
       gl.uniform1f(loc.lens,f.lens);gl.uniform1f(loc.polar,f.polar);gl.uniform1f(loc.solarRadius,f.sunRad);
       gl.uniform1f(loc.directSun,f.sunlight);gl.uniform1f(loc.saturn,id==='saturn'?1:0);gl.uniform1f(loc.time,seconds);
       gl.drawArrays(gl.TRIANGLES,0,3);
