@@ -6,8 +6,6 @@ The owner requested a portrait credit linked to https://jollyschwarz.com/, with 
 
 An earlier version used Three.js for a subtle moving portrait. For Cassette Orbit the owner chose a static black-and-white photograph.
 
-The owner approved the portrait tooltip “Für den Tagespropheten hat’s nicht gereicht.”, translated into English and Polish using the localised newspaper names. It is presented as a native image title tooltip.
-
 ## Legal notice and contact
 
 The owner explicitly confirmed that the website has no commercial use and requested a small disclosure under § 25(5) of the Austrian Media Act, naming Philipp Klinz and Vienna's 17th district as the place of residence. The supplied contact mailbox uses the local part `webdiarrhea` (without a hyphen) at the site's domain. The address and mail link are assembled in JavaScript from an encoded value; a readable `[at]` / `[dot]` fallback remains available without scripts. This deters simple harvesting only, not crawlers that decode the value or execute JavaScript.
