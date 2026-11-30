@@ -114,12 +114,11 @@ export function createOrbit(canvas, image) {
   } catch (error) { dispose(); throw error; }
 }
 
-function start(canvas, control) {
+function start(canvas) {
   const preference = matchMedia('(prefers-reduced-motion: reduce)');
   if (navigator.connection?.saveData) return;
-  let paused = false, renderer, loading = false, unavailable = false;
+  let renderer, loading = false, unavailable = false;
   let timer = 0, frame = 0, elapsed = 0, last = 0;
-  try { paused = localStorage.getItem('pk-orbit-paused') === 'true'; } catch {}
   function draw() {
     if (!renderer || preference.matches || document.hidden) return;
     const w = canvas.clientWidth, h = canvas.clientHeight;
@@ -132,7 +131,7 @@ function start(canvas, control) {
     clearTimeout(timer); cancelAnimationFrame(frame); last = 0;
   }
   function tick(now) {
-    if (document.hidden || preference.matches || paused || unavailable) return;
+    if (document.hidden || preference.matches || unavailable) return;
     if (last) elapsed += Math.min((now-last)/1000,.5);
     last = now;
     draw();
@@ -140,36 +139,29 @@ function start(canvas, control) {
     timer = setTimeout(() => { frame = requestAnimationFrame(tick); }, 48);
   }
   function fail() {
-    unavailable = true; stop(); canvas.classList.remove('lit'); control.hidden = true;
+    unavailable = true; stop(); canvas.classList.remove('lit');
     renderer?.dispose(); renderer = undefined;
   }
   async function sync() {
     stop();
-    control.hidden = unavailable || preference.matches;
-    control.setAttribute('aria-pressed',String(paused));
     if (preference.matches) canvas.classList.remove('lit');
     if (unavailable || document.hidden || preference.matches) return;
-    if (!renderer && !paused && !loading) {
+    if (!renderer && !loading) {
       loading = true;
       try {
         const image = new Image();
         image.src = new URL('./orbit-weather.v1.webp',import.meta.url);
         await image.decode();
-        if (!paused && !preference.matches && !document.hidden && !unavailable) renderer = createOrbit(canvas,image);
+        if (!preference.matches && !document.hidden && !unavailable) renderer = createOrbit(canvas,image);
       } catch { fail(); }
       finally { loading = false; }
       return sync();
     }
     if (renderer) {
       draw();
-      if (!paused) frame = requestAnimationFrame(tick);
+      frame = requestAnimationFrame(tick);
     }
   }
-  control.addEventListener('click',() => {
-    paused = !paused;
-    try { localStorage.setItem('pk-orbit-paused',String(paused)); } catch {}
-    sync();
-  });
   canvas.addEventListener('webglcontextlost',fail);
   new ResizeObserver(draw).observe(canvas);
   preference.addEventListener('change',sync);
@@ -177,6 +169,6 @@ function start(canvas, control) {
   sync();
 }
 if (typeof document !== 'undefined') {
-  const canvas = document.querySelector('#orbit-sky'), control = document.querySelector('#orbit-still');
-  if (canvas && control) start(canvas,control);
+  const canvas = document.querySelector('#orbit-sky');
+  if (canvas) start(canvas);
 }

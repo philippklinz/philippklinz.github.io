@@ -63,7 +63,6 @@ const icons = [
   '<circle cx="12" cy="6" r="3"/><path d="M5 21v-4a7 7 0 0 1 14 0v4Z"/>'
 ];
 const globe = icon('<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/>');
-const frameIcon = icon('<path d="M4 9V4h5m6 0h5v5m0 6v5h-5M9 20H4v-5"/>');
 const pause = icon('<path d="M9 5v14M15 5v14"/>', 'pause-glyph');
 const play = icon('<path d="m8 5 10 7-10 7Z"/>', 'play-glyph');
 function head(lang, t, prefix, is404 = false) {
@@ -94,9 +93,10 @@ function page(lang, nativeName) {
   const t = catalogue[lang];
   const prefix = lang === 'en' ? './' : '../';
   const languageLinks = languages.map(([tag, name]) => `<a class="language-link" href="${prefix + route(tag)}?v=${pageVersion}" lang="${tag}" hreflang="${tag}"${tag === lang ? ' aria-current="page"' : ''}>${esc(name)}</a>`).join('\n');
-  const files = [['profile',t.header.profileTab],['skills',t.skills.label],['books',t.header.booksTab],['interests',t.header.interestsTab]];
-  const number = i => String(i+1).padStart(2,'0');
-  const strip = i => `<div class="module-label" aria-hidden="true"><span>${esc(files[i][1])}</span><span>PK–${number(i)}</span></div>`;
+  const files = [['profile',t.header.profileTab],['skills',t.skills.label],['books',t.header.booksTab],['interests',t.header.interestsTab],['imprint',t.legal.title]];
+  const digits = n => String(n).padStart(2,'0');
+  const count = digits(files.length);
+  const strip = i => `<div class="module-label" aria-hidden="true"><span>${esc(files[i][1])}</span><span>PK–${digits(i+1)}</span></div>`;
   const portrait = `<figure class="hero-portrait" data-living-portrait><img src="${prefix}assets/philipp-klinz.jpg" alt="${esc(t.ui.portrait)}" title="${esc(t.ui.portraitTooltip)}" width="1024" height="1024" decoding="async"><button class="portrait-toggle" type="button" hidden aria-label="${esc(t.ui.portraitPause)}" data-pause-label="${esc(t.ui.portraitPause)}" data-play-label="${esc(t.ui.portraitPlay)}">${pause}${play}</button></figure>`;
   return `<!doctype html>
 <html lang="${lang}" data-theme="dark">
@@ -109,19 +109,15 @@ function page(lang, nativeName) {
 </div>
 <header class="site-header shell">
   <a class="brand" href="#profile" aria-label="Philipp Klinz"><span class="brand-mark" aria-hidden="true">PK</span><span>philipp-klinz.net</span></a>
-  <div class="utility">
-    <button id="orbit-still" class="tool" type="button" hidden aria-pressed="false" aria-label="${esc(t.orbit.still)}" title="${esc(t.orbit.still)}">${pause}${play}</button>
-    <button id="orbit-only" class="tool" type="button" hidden aria-controls="hud" aria-pressed="false" aria-label="${esc(t.orbit.only)}" title="${esc(t.orbit.only)}">${frameIcon}<span class="tool-label">${esc(t.orbit.only)}</span></button>
-    <details class="languages"><summary class="tool" aria-label="${esc(t.ui.language)}: ${esc(nativeName)}">${globe}<span lang="${lang}">${esc(nativeName)}</span><span class="chevron" aria-hidden="true"></span></summary><nav class="language-options" aria-label="${esc(t.ui.language)}">${languageLinks}</nav></details>
-  </div>
+  <details class="languages"><summary class="tool" aria-label="${esc(t.ui.language)}: ${esc(nativeName)}">${globe}<span lang="${lang}">${esc(nativeName)}</span><span class="chevron" aria-hidden="true"></span></summary><nav class="language-options" aria-label="${esc(t.ui.language)}">${languageLinks}</nav></details>
 </header>
 <main id="main" tabindex="-1">
-  <section id="hud" class="hero" aria-label="${esc(t.header.tabsLabel)}">
-    <div class="hud-caption"><span class="tape-code" aria-hidden="true"></span>${esc(t.orbit.record)}<span class="caption-rule" aria-hidden="true"></span><span class="call-sign" aria-hidden="true">PK / 01–04</span></div>
-    <div class="hud-grid">
+  <details id="hud" class="hero" open>
+    <summary class="hud-caption" aria-controls="hud-files"><span class="tape-code" aria-hidden="true"></span>${esc(t.orbit.record)}<span class="fold-mark" aria-hidden="true"></span><span class="caption-rule" aria-hidden="true"></span><span class="call-sign" aria-hidden="true">PK / 01–${count}</span></summary>
+    <div id="hud-files" class="hud-grid">
       <div class="index-module corners">
-        <div class="module-label"><span>${esc(t.orbit.index)}</span><span aria-hidden="true">04</span></div>
-        <nav class="hero-tabs" aria-label="${esc(t.header.tabsLabel)}">${files.map(([id,label],i) => `<a id="tab-${id}" href="#${id}" data-slide="${id}"><span class="tab-number" aria-hidden="true">${number(i)}</span>${esc(label)}</a>`).join('\n')}</nav>
+        <div class="module-label"><span>${esc(t.orbit.index)}</span><span aria-hidden="true">${count}</span></div>
+        <nav class="hero-tabs" aria-label="${esc(t.header.tabsLabel)}">${files.map(([id,label],i) => `<a id="tab-${id}" href="#${id}" data-slide="${id}"><span class="tab-number" aria-hidden="true">${digits(i+1)}</span>${esc(label)}</a>`).join('\n')}</nav>
         <div class="index-scale" aria-hidden="true"></div>
       </div>
       <div class="hero-panels corners">
@@ -144,19 +140,19 @@ function page(lang, nativeName) {
         <section id="interests" class="hero-panel" aria-labelledby="interests-title">
           ${strip(3)}<div class="file-body"><h2 id="interests-title">${esc(t.interests.title)}</h2><p class="interest-question">${esc(t.interests.question)}</p><p>${esc(t.interests.description)}</p></div>
         </section>
+        <section id="imprint" class="hero-panel" aria-labelledby="imprint-title">
+          ${strip(4)}<div class="file-body legal-copy"><h2 id="imprint-title">${esc(t.legal.title)}</h2>
+            <p>${esc(t.legal.disclosure)}</p>
+            <p>${esc(t.legal.owner)}: Philipp Klinz<br>${esc(t.legal.residence)}: ${esc(t.legal.place)}<br>${esc(t.legal.email)}: <span data-email="${encodedEmail}">${esc(contact.user)} [at] ${esc(contact.host.replaceAll('.', ' [dot] '))}</span></p>
+            <p>${esc(t.legal.scope)}</p>
+            <p><a href="https://philippklinz.github.io/modern-objectivity-style/?lang=${lang}">${esc(t.ui.design)}</a><br><a href="https://jollyschwarz.com/">${esc(t.ui.portraitCredit)}</a></p>
+          </div>
+        </section>
       </div>
     </div>
-  </section>
+  </details>
 </main>
-<footer class="shell footer">
-  <details id="imprint" class="legal-notice"><summary>${esc(t.legal.title)}</summary><div class="legal-copy">
-    <p>${esc(t.legal.disclosure)}</p>
-    <p>${esc(t.legal.owner)}: Philipp Klinz<br>${esc(t.legal.residence)}: ${esc(t.legal.place)}<br>${esc(t.legal.email)}: <span data-email="${encodedEmail}">${esc(contact.user)} [at] ${esc(contact.host.replaceAll('.', ' [dot] '))}</span></p>
-    <p>${esc(t.legal.scope)}</p>
-    <p><a href="https://philippklinz.github.io/modern-objectivity-style/?lang=${lang}">${esc(t.ui.design)}</a><br><a href="https://jollyschwarz.com/">${esc(t.ui.portraitCredit)}</a></p>
-  </div></details>
-  <div class="scene-stamp" aria-hidden="true"><span class="register-cross"></span><span>${esc(t.orbit.view)}<br><b>01</b> / ${esc(t.orbit.limb)}</span><span class="stamp-scale"></span></div>
-</footer>
+<div class="shell footer" aria-hidden="true"><div class="scene-stamp"><span class="register-cross"></span><span>${esc(t.orbit.view)}<br><b>01</b> / ${esc(t.orbit.limb)}</span><span class="stamp-scale"></span></div></div>
 <script src="${prefix + versionedAssets['assets/site.js']}" defer></script>
 <script type="module" src="${prefix + versionedAssets['assets/orbit.mjs']}"></script>
 <script type="module" src="${prefix + versionedAssets['assets/portrait.mjs']}"></script>

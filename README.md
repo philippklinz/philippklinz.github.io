@@ -2,12 +2,12 @@
 
 Personal website for **Philipp Klinz**, hosted through GitHub Pages. The canonical address is **https://philipp-klinz.net/**.
 
-**`cassette-orbit`** is a new composition based on `main`: a full-viewport close pass over a dark planet, sunlight grazing its right-hand limb. Two compact HUD modules sit on the night side. The index selects the profile, skills, books or interests. The planet-only control hides the dossier; use the control again or press Escape to bring it back. On narrow screens the index moves above the content and the upper part of the view remains open.
+**`cassette-orbit`** is a new composition based on `main`: a full-viewport close pass over a dark planet, sunlight grazing its right-hand limb. Two compact HUD modules sit on the night side. The index selects the profile, skills, books, interests or legal notice (05). The reading frame keeps its dimensions as records change; longer records scroll inside it. The +/− in the dossier caption folds and unfolds the HUD in place. On narrow screens the index sits above the reading frame.
 
 ### Making the view
 
 - `assets/orbit.mjs` projects a sphere into a single WebGL draw call. The camera, light, coloured atmospheric falloff and slow differential cloud drift are defined there. The unoccupied sky to the right is reserved for the later station.
-- Local wide and portrait WebP stills are available immediately and before JavaScript. They remain the view with reduced motion, data saving (where reported), disabled JS, or unavailable WebGL. Freezing the orbit keeps the current frame; hidden tabs stop rendering. No renderer download or loading screen is needed to read the page.
+- Local wide and portrait WebP stills are available immediately and before JavaScript. They remain the view with reduced motion, data saving (where reported), disabled JS, or unavailable WebGL. Otherwise the orbit runs automatically while the page is visible, including when the dossier is folded.
 - The cloud texture is original, generated offline by `node tools/bake-weather.mjs` (art authoring only; requires FFmpeg with libwebp). To export matching stills, serve and open `tools/orbit-proof.html`, select each framing and save the resulting WebPs into `assets/`. Give changed image assets a new versioned name before publishing so older cached pages still have their original artwork.
 
 ## Languages
@@ -16,7 +16,7 @@ Personal website for **Philipp Klinz**, hosted through GitHub Pages. The canonic
 - German: `de/index.html`
 - Polish: `pl/index.html`
 
-Each version is a complete static HTML document. Reading, navigation and language selection work without JavaScript; all four panels are then shown in sequence. JavaScript enables the manual tabs and preserves the selected panel and current section when changing language. Tabs support arrow keys, Home and End, with no automatic rotation. The selected panel is recorded in the URL; orbit and portrait pause preferences are stored locally if the browser allows it. The site contains no analytics, cookies, remote translation service or external runtime service. Three.js (for the portrait) and all other assets are served locally.
+Each version is a complete static HTML document. Reading, navigation and language selection work without JavaScript; all five panels are then shown in sequence. JavaScript enables the manual tabs and preserves the selected panel and current section when changing language. Tabs support arrow keys, Home and End, with no automatic rotation. The selected panel is recorded in the URL; the portrait pause preference is stored locally if the browser allows it. The site contains no analytics, cookies, remote translation service or external runtime service. Three.js (for the portrait) and all other assets are served locally.
 
 The living portrait uses the original photograph on a shallow, hand-aligned mesh rather than a reconstructed full head. Its pause control is translated. It keeps the static image when reduced motion is requested or WebGL is unavailable, stops drawing while offscreen or the tab is hidden, and sleeps between gestures. `assets/portrait.mjs` contains the geometry weights and timing. The original JPEG remains untouched.
 

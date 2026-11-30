@@ -30,28 +30,15 @@
       link.href = destination.href;
     });
   };
-  const hero = document.querySelector('.hero');
+  const hero = document.querySelector('#hud');
   const tablist = hero?.querySelector('.hero-tabs');
   const tabs = tablist ? [...tablist.querySelectorAll('[data-slide]')] : [];
   const panels = hero ? [...hero.querySelectorAll('.hero-panel')] : [];
   const slideIds = tabs.map(tab => tab.dataset.slide);
-  const solo = document.querySelector('#orbit-only');
-  const setSolo = enabled => {
-    hero.hidden = enabled;
-    document.body.classList.toggle('orbit-view-only', enabled);
-    solo.setAttribute('aria-pressed', String(enabled));
-  };
-  if (hero && solo) {
-    solo.hidden = false;
-    solo.addEventListener('click', () => setSolo(!hero.hidden));
-    document.addEventListener('keydown', event => {
-      if (event.key === 'Escape' && hero.hidden && !event.defaultPrevented) {
-        setSolo(false);
-        solo.focus();
-      }
-    });
-    document.querySelector('.brand').addEventListener('click', () => setSolo(false));
-    document.querySelector('.skip-link').addEventListener('click', () => setSolo(false));
+  if (hero) {
+    const reveal = () => { hero.open = true; };
+    document.querySelector('.brand')?.addEventListener('click', reveal);
+    document.querySelector('.skip-link')?.addEventListener('click', reveal);
   }
   let activeSlide = 'profile';
   function slideFromURL() {
@@ -120,13 +107,14 @@
     selectSlide(slideFromURL());
     hero.classList.add('is-enhanced');
     const restoreSlide = () => {
-      if (solo && slideIds.includes(location.hash.slice(1))) setSolo(false);
+      if (slideIds.includes(location.hash.slice(1))) hero.open = true;
       selectSlide(slideFromURL());
     };
     window.addEventListener('hashchange', restoreSlide);
     window.addEventListener('popstate', restoreSlide);
+  } else {
+    updateLanguageLinks();
+    window.addEventListener('hashchange', updateLanguageLinks);
+    window.addEventListener('popstate', updateLanguageLinks);
   }
-  updateLanguageLinks();
-  window.addEventListener('hashchange', updateLanguageLinks);
-  window.addEventListener('popstate', updateLanguageLinks);
 })();
