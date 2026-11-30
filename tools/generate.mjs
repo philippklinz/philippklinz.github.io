@@ -147,8 +147,7 @@ function page(lang, nativeName) {
               </dl>
             </section>
             <section class="legal-section">
-              <h3>${esc(t.credits.rights)}</h3>
-              <p><strong>© Philipp Klinz</strong></p>
+              <h3>${esc(t.credits.rights)}&nbsp;©&nbsp;Philipp&nbsp;Klinz</h3>
               <p>${esc(t.credits.reserved)}</p>
             </section>
             <section class="legal-section sources">
