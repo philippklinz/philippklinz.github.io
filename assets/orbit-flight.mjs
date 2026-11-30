@@ -26,7 +26,11 @@ export const flights = {
     limbAngle:.25, edge:[.71,.665], pitch:[-.122,-.013],
     moons:[[20.27,.04273,160,15.945], [8.74,.01267,166,4.518]] } // Titan, Rhea
 };
-export const solarAsset = (id,format) => `assets/solar/${id}-${format}.v${flights[id].posterVersion??1}.webp`;
+export const posterFormats = {
+  wide: {label:'Wide', width:2560, height:1440},
+  tall: {label:'Tall', width:1080, height:1920}
+};
+export const solarAsset = (id,format,ext='webp') => `assets/solar/${id}-${format}.v${flights[id].posterVersion??1}.${ext}`;
 // The static solar view catches the first two jets, before their crowns meet.
 export const posterTime = id => id==='sun'?9:18;
 

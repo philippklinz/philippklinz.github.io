@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url';
 import { dirname } from 'node:path';
 import { createHash } from 'node:crypto';
 import { languages } from './languages.mjs';
-import { defaultFlight, flights, solarAsset } from '../assets/orbit-flight.mjs';
+import { defaultFlight, flights, posterFormats, solarAsset } from '../assets/orbit-flight.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const checkOnly = process.argv.includes('--check');
@@ -81,6 +81,23 @@ ${languages.map(([tag]) => `<link rel="alternate" hreflang="${tag}" href="${esc(
 <link rel="stylesheet" href="${prefix}assets/fonts/fonts.css${assetQuery}">
 <link rel="stylesheet" href="${prefix}assets/site.css${assetQuery}">`;
 }
+function orbitalDownloads(t,prefix) {
+  const formats = Object.entries(posterFormats);
+  const legend = formats.map(([,f])=>`<span>${f.label}: ${f.width} × ${f.height}</span>`).join(' · ');
+  const rows = Object.entries(flights).map(([id,{number}]) => {
+    const name = t.orbit[id];
+    const links = formats.map(([view,{label,width,height}]) => {
+      const description = `${label} – ${name}: ${t.downloads[view]} (${width} × ${height})`;
+      return `<a href="${prefix+solarAsset(id,view,'png')}" type="image/png" download="${id}-${view}-${width}x${height}.png" aria-label="${esc(description)}"><span lang="en">${label}</span></a>`;
+    }).join(' <span aria-hidden="true">|</span> ');
+    return `<dt><span class="file-meta">${number} /</span> ${esc(name)}</dt><dd>${links}</dd>`;
+  }).join('\n');
+  return `<section class="legal-section" aria-labelledby="downloads">
+              <h3 id="downloads">${esc(t.downloads.title)}</h3>
+              <p class="file-meta download-formats" lang="en">PNG · ${legend}</p>
+              <dl class="download-list">${rows}</dl>
+            </section>`;
+}
 function page(lang, nativeName) {
   const t = catalogue[lang];
   const prefix = lang === 'en' ? './' : '../';
@@ -89,7 +106,7 @@ function page(lang, nativeName) {
   const languageLinks = languages.map(([tag, name]) => `<a class="footer-choice language-link" href="${prefix + route(tag)}" lang="${tag}" hreflang="${tag}"${tag === lang ? ' aria-current="page"' : ''}><span aria-hidden="true"><b>${esc(tag)}</b> /</span>${esc(name)}</a>`).join('\n');
   // The fragment also selects a still in browsers without JavaScript.
   const orbitLinks = Object.entries(flights).map(([id,f])=>`<a class="footer-choice" data-flight="${id}" href="?scene=${id}#scene-${id}"><span aria-hidden="true"><b>${f.number}</b> /</span><span class="readout-value">${esc(t.orbit[id])}</span></a>`).join('\n');
-  const posters = Object.keys(flights).map(id=>`<picture id="scene-${id}"${id===defaultFlight?' class="is-default"':''}><source media="(orientation: portrait)" srcset="${prefix+solarAsset(id,'tall')}"><img src="${prefix+solarAsset(id,'wide')}" width="2560" height="1440" alt="" role="presentation" loading="lazy"></picture>`).join('\n  ');
+  const posters = Object.keys(flights).map(id=>`<picture id="scene-${id}"${id===defaultFlight?' class="is-default"':''}><source media="(orientation: portrait)" srcset="${prefix+solarAsset(id,'tall')}"><img src="${prefix+solarAsset(id,'wide')}" width="${posterFormats.wide.width}" height="${posterFormats.wide.height}" alt="" role="presentation" loading="lazy"></picture>`).join('\n  ');
   const controlLabel = label => `<span class="module-label">${esc(label)}</span>`;
   const readout = (label, code, value) => `${controlLabel(label)}<span class="control-value"><span><span class="readout-code"${code?'':' hidden'}><b>${esc(code)}</b> / </span><span class="readout-value">${esc(value)}</span></span><span class="chevron" aria-hidden="true"></span></span>`;
   const files = [['profile',t.header.profileTab],['skills',t.skills.label],['personal',t.header.personalTab],['imprint',t.legal.title]];
@@ -161,6 +178,7 @@ function page(lang, nativeName) {
                 <li>${esc(t.credits.orbitalImplementation)}</li>
               </ul>
             </section>
+            ${orbitalDownloads(t,prefix)}
           </div>
         </section>
       </div>

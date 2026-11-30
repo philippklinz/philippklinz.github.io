@@ -193,6 +193,8 @@ summary::-webkit-details-marker { display: none; }
 .legal-copy { container: imprint / inline-size; }
 .legal-fields { display: grid; }
 .legal-fields dt:not(:first-child) { margin-block-start: .5rem; }
+.download-formats span { display: inline-block; }
+.download-list { display: grid; grid-template-columns: fit-content(55%) minmax(0,1fr); gap: .375rem 1rem; align-items: baseline; }
 @container imprint (min-width: 21rem) {
   .legal-fields { grid-template-columns: fit-content(40%) minmax(0,1fr); gap: .375rem .75rem; align-items: baseline; }
   .legal-fields dt:not(:first-child) { margin-block-start: 0; }

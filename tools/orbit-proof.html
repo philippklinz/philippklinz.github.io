@@ -10,15 +10,16 @@
 </style>
 <h1>Orbital contact sheet</h1>
 <label>Orbit <select id="planet"></select></label>
-<label>Framing <select id="format"><option value="wide">Wide · 2560 × 1440</option><option value="tall">Tall · 1080 × 1920</option></select></label>
+<label>Framing <select id="format"></select></label>
 <label>Flight time (s) <input id="clock" type="number" min="0" max="3600" value="18"></label>
+<label>Export <select id="encoding"><option value="webp">WebP · site poster</option><option value="png">PNG · wallpaper</option></select></label>
 <a id="save" hidden>Save frame as WebP</a>
 <output id="state" role="status"></output><canvas></canvas>
 <script type="module">
   import { createSolarRenderer, mapURL } from '../assets/orbit-render.mjs';
-  import { defaultFlight, flights, solarAsset, posterTime } from '../assets/orbit-flight.mjs';
+  import { defaultFlight, flights, posterFormats, solarAsset, posterTime } from '../assets/orbit-flight.mjs';
   const image = new Image(), state = document.querySelector('#state'), canvas = document.querySelector('canvas');
-  const format = document.querySelector('#format'), save = document.querySelector('#save');
+  const format = document.querySelector('#format'), encoding = document.querySelector('#encoding'), save = document.querySelector('#save');
   try {
     image.src = mapURL;
     await image.decode();
@@ -26,24 +27,28 @@
     renderer.setJupiter(image);
     const planet=document.querySelector('#planet'), clock=document.querySelector('#clock');
     for(const [id,f] of Object.entries(flights))planet.add(new Option(`${f.number} / ${id}`,id,false,id===defaultFlight));
+    for(const [view,f] of Object.entries(posterFormats))format.add(new Option(`${f.label} · ${f.width} × ${f.height}`,view));
     clock.value=posterTime(planet.value);
     let generation=0;
     async function expose() {
       const current=++generation;
       save.hidden = true;
-      const view = format.value, id=planet.value, seconds=Number(clock.value);
-      const [w,h] = view === 'wide' ? [2560,1440] : [1080,1920];
+      const view = format.value, id=planet.value, seconds=Number(clock.value), ext=encoding.value;
+      const {width:w,height:h} = posterFormats[view];
       renderer.draw(id,w,h,seconds);
-      const blob = await new Promise(resolve => canvas.toBlob(resolve,'image/webp',.95));
-      if (current!==generation || !blob) return;
+      const mime = `image/${ext}`;
+      const blob = await new Promise(resolve => canvas.toBlob(resolve,mime,.95));
+      if (current!==generation) return;
+      if (blob?.type!==mime) { state.textContent=`Could not encode ${mime}`; return; }
       if (save.hasAttribute('href')) URL.revokeObjectURL(save.href);
       save.href = URL.createObjectURL(blob);
-      save.download = solarAsset(id,view).split('/').pop();
+      save.download = solarAsset(id,view,ext).split('/').pop();
+      save.textContent = `Save frame as ${ext==='png'?'PNG':'WebP'}`;
       save.hidden = false;
       state.textContent = `${id} · ${w} × ${h} · ${seconds}s`;
     }
     planet.addEventListener('change',()=>{clock.value=posterTime(planet.value);expose();});
-    for(const select of [format,clock])select.addEventListener('change',expose);
+    for(const select of [format,clock,encoding])select.addEventListener('change',expose);
     await expose();
   } catch (error) { state.textContent = String(error); }
 </script></html>

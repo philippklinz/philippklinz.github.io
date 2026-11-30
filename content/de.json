@@ -19,5 +19,6 @@
     {"title": "Daten- & Adresshandel", "items": ["Datenbasiertes Marketing", "Adressbeschaffung & Verarbeitung", "Segmentierung & Zielgruppenauswahl", "Datenqualität & Compliance"]}
   ]},
   "legal": {"title": "Impressum", "projectNotice": "Nicht-kommerzielle Website, kein Angebot, Projektanfragen nur über meinen Arbeitgeber.", "disclosure": "Offenlegung gemäß § 25 Abs. 5 MedienG.", "contact": "Medieninhaber und Kontakt", "owner": "Medieninhaber", "residence": "Wohnort", "place": "Wien, 17. Bezirk, Österreich", "email": "E-Mail"},
+  "downloads": {"title": "Orbitansichten zum Download", "wide": "PNG im Querformat herunterladen", "tall": "PNG im Hochformat herunterladen"},
   "books": {"title": "Drei Lieblingsbücher"}
 }
