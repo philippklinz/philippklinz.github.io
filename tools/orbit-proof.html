@@ -28,7 +28,10 @@
     const planet=document.querySelector('#planet'), clock=document.querySelector('#clock');
     for(const [id,f] of Object.entries(flights))planet.add(new Option(`${f.number} / ${id}`,id,false,id===defaultFlight));
     for(const [view,f] of Object.entries(posterFormats))format.add(new Option(`${f.label} · ${f.width} × ${f.height}`,view));
-    clock.value=posterTime(planet.value);
+    const query=new URLSearchParams(location.search), scene=query.get('scene');
+    if(Object.hasOwn(flights,scene))planet.value=scene;
+    clock.value=query.get('t')??'';
+    if(!clock.value || !clock.validity.valid)clock.value=posterTime(planet.value);
     let generation=0;
     async function expose() {
       const current=++generation;

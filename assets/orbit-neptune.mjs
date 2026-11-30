@@ -75,7 +75,7 @@ float bank(vec2 uv){
 // Integrate *only* the thin ellipsoidal layer. In the foreground most rays
 // cross its thickness almost normally. Near the limb sample the longer chord,
 // including its far half if the opaque deck does not occult it.
-void iceChord(vec3 o,vec3 d,vec3 light,vec3 silver,float enter,float leave,float deckDepth,float ground,
+void iceChord(vec3 o,vec3 d,vec3 light,float enter,float leave,float deckDepth,float ground,
              inout vec4 ice){
   float ds=(leave-enter)*.25;
   for(int i=0;i<4;i++){
@@ -93,8 +93,11 @@ void iceChord(vec3 o,vec3 d,vec3 light,vec3 silver,float enter,float leave,float
     float grazing=r*r*(1.-min(0.,mu)*min(0.,mu))-1.;
     float direct=smoothstep(-solarRadius,solarRadius,horizon)*(.27+.73*smoothstep(0.,1.6*iceHeight,grazing));
     vec3 fill=mix(vec3(.092,.145,.206),vec3(.31,.39,.455),smoothstep(-.68,.04,mu));
+    // Clouds scatter daylight back towards the observer even when the Sun is
+    // behind the camera. Their thin edges transmit the blue deck through ice.a.
+    vec3 sunlit=mix(vec3(.89,.94,.98),vec3(.965,.978,.99),smoothstep(0.,.45,mu));
     float absorb=ice.a*(1.-exp(-mass));
-    ice.rgb+=absorb*mix(fill,silver,direct);ice.a-=absorb;
+    ice.rgb+=absorb*mix(fill,sunlit,direct);ice.a-=absorb;
   }
 }
 vec3 methaneIce(vec3 col,vec3 o,vec3 d,vec3 light,float impact,float along,float t,float ground){
@@ -103,10 +106,9 @@ vec3 methaneIce(vec3 col,vec3 o,vec3 d,vec3 light,float impact,float along,float
   float dd=dot(d,d);
   float outer=sqrt((high-impact)*(2.+high+impact)/dd);
   float inner=sqrt(max(0.,(low-impact)*(2.+low+impact))/dd);
-  vec3 silver=vec3(.89,.94,.98)*(.44+.56*exp(-4.4*length(normalize(d)-light)));
   vec4 ice=vec4(0.,0.,0.,1.);
-  iceChord(o,d,light,silver,along-outer,along-inner,t,ground,ice);
-  if(ground<1.)iceChord(o,d,light,silver,along+inner,along+outer,t,ground,ice);
+  iceChord(o,d,light,along-outer,along-inner,t,ground,ice);
+  if(ground<1.)iceChord(o,d,light,along+inner,along+outer,t,ground,ice);
   return ice.rgb+ice.a*col;
 }
 void main(){
