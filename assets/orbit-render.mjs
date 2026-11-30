@@ -1,7 +1,7 @@
 import { flightFrame, flights, neptuneSystem } from './orbit-flight.mjs';
 import { granuleMap, sunFragment, prominenceMesh, prominenceVertex, prominenceFragment } from './orbit-sun.mjs';
 import { iceBankMap, neptuneFragment } from './orbit-neptune.mjs';
-import { marsFragment } from './orbit-mars.mjs';
+import { marsFragment, marsMeterFragment } from './orbit-mars.mjs';
 
 // All bodies share one camera, one distant light, and distances in planet radii.
 // Analytic ray intersections avoid polygon silhouettes even at very close range.
@@ -37,6 +37,11 @@ float starlight(vec3 ray,float pixel){
   float s=hash(cell+22.);
   float radius=max(pixel*104.*.80,.037);
   return step(.78,s)*(.08+.50*pow(hash(cell-8.),3.))*exp(-dot(fract(p)-centre,fract(p)-centre)/(radius*radius));
+}
+// A single camera exposure for the entire star field, including off-screen Sun.
+vec3 exposedStars(vec3 ray,float pixel,float lightAtEye,vec3 daylight){
+  vec3 gain=mix(2.8*vec3(.84,.90,1.),daylight,sqrt(clamp(lightAtEye,0.,1.)));
+  return gain*starlight(ray,pixel);
 }
 `;
 const fragment = planetSpace + `
@@ -106,7 +111,7 @@ vec3 venusClouds(vec3 n){
   float vapour=.65*noise(flow*2.)+.24*noise(flow*5.+17.)+.11*noise(flow*14.);
   return mix(vec3(.84,.81,.74),vec3(.99,.98,.94),.5+vapour);
 }
-vec3 venusView(vec3 ray,float t,float h,float ground,float sd,float disk){
+vec3 venusView(vec3 ray,float pixel,float t,float h,float ground,float sd,float disk){
   // h is tangent altitude in cloud-deck radii (~6120 km). Use a thin
   // exponential upper haze above the opaque clouds, not an orange sky dome.
   float alt=max(h,0.);
@@ -116,7 +121,8 @@ vec3 venusView(vec3 ray,float t,float h,float ground,float sd,float disk){
   vec3 tangentPoint=eye-dot(eye,ray)*ray;
   float hazeLight=.06+.94*smoothstep(-.15,.045,dot(tangentPoint,sol));
   vec3 pearl=mix(vec3(.37,.41,.46),vec3(1.,.91,.74),forwardScatter)*hazeLight;
-  vec3 col=vec3(.009,.012,.016)*through+pearl*(1.-exp(-tau));
+  vec3 sky=vec3(.009,.012,.016)+exposedStars(ray,pixel,directSun,vec3(0.));
+  vec3 col=sky*through+pearl*(1.-exp(-tau));
   // A cloud-exposed camera clips the white photosphere. Only attenuation
   // along the grazing ray can reveal some of its natural limb darkening.
   float r=min(1.,sd/solarRadius), muSun=sqrt(1.-r*r);
@@ -152,14 +158,22 @@ void main(){
   // ~0.737° across at Venus, ~0.102° at Jupiter, ~0.056° at Saturn.
   float disk=1.-smoothstep(solarRadius-pixel*.48,solarRadius+pixel*.48,sd);
   if(venus){
-    vec3 col=venusView(ray,t,h,ground,sd,disk);
+    vec3 col=venusView(ray,pixel,t,h,ground,sd,disk);
     gl_FragColor=vec4(col+(hash(gl_FragCoord.xy)-.5)/255.,1.);
     return;
   }
   float key=exp(-sd*3.9);
   float air=exp(-max(0.,h)*120.)+.32*exp(-max(0.,h)*22.);
   float rimLight=saturn>.5 ? saturnRimLight(ray) : 1.;
-  vec3 col=vec3(.021,.024,.028)+vec3(.92,.94,1.)*starlight(ray,pixel);
+  // Both the lens glare and the star exposure see the light through the rings.
+  float transmitted=directSun;
+  if(saturn>.5 && abs(sol.y)>.001){
+    float tr=-eye.y/sol.y;
+    if(tr>0.)transmitted*=exp(-ringDensity(length(eye.xz+tr*sol.xz),.001)/abs(sol.y));
+  }
+  // The sunlit Jupiter shot uses the faint stellar signal of the original Mars shot.
+  vec3 daylight=saturn>.5 ? .78*vec3(.92,.94,1.) : .62*vec3(.78,.85,.98);
+  vec3 col=vec3(.021,.024,.028)+exposedStars(ray,pixel,transmitted,daylight);
   col+=gold*(.18+.31*key)*air*rimLight;
   col=mix(col,vec3(1.,.988,.90),disk);
   float depth=1.e5;
@@ -194,12 +208,6 @@ void main(){
       }
     }
   }
-  // Optical bloom grows with the unocculted disk rather than shining through the globe.
-  float transmitted=directSun;
-  if(saturn>.5 && abs(sol.y)>.001){
-    float tr=-eye.y/sol.y;
-    if(tr>0.)transmitted*=exp(-ringDensity(length(eye.xz+tr*sol.xz),.001)/abs(sol.y));
-  }
   col+=vec3(1.,.814,.553)*transmitted*(.64*exp(-sd*520.)+.23*exp(-sd*105.)+.052*exp(-sd*21.));
   col+=(hash(gl_FragCoord.xy)-.5)/255.;
   gl_FragColor=vec4(col,1.);
@@ -214,8 +222,11 @@ export function createSolarRenderer(canvas) {
   const gl=canvas.getContext('webgl',{alpha:false,depth:false,antialias:false,stencil:false,powerPreference:'low-power'});
   if(!gl) throw Error('WebGL unavailable');
   const programs=[], textures=[], buffers=[];
-  let quad, planets, neptune, mars, star, threads, strands, elements, indexCount, spacing, active;
-  function dispose(){ textures.forEach(t=>gl.deleteTexture(t)); buffers.forEach(b=>gl.deleteBuffer(b)); programs.forEach(p=>gl.deleteProgram(p)); }
+  let quad, planets, neptune, mars, marsMeter, meterTarget, star, threads, strands, elements, indexCount, spacing, active;
+  function dispose(){
+    if(meterTarget)gl.deleteFramebuffer(meterTarget);
+    textures.forEach(t=>gl.deleteTexture(t));buffers.forEach(b=>gl.deleteBuffer(b));programs.forEach(p=>gl.deleteProgram(p));
+  }
   function program(fragmentSource,names,vertexSource=vertex){
     const prog=gl.createProgram();
     try{
@@ -269,7 +280,19 @@ export function createSolarRenderer(canvas) {
         const {size,pixels}=iceBankMap();texture(3);
         gl.texImage2D(gl.TEXTURE_2D,0,gl.LUMINANCE,size,size,0,gl.LUMINANCE,gl.UNSIGNED_BYTE,pixels);filter();
       }else if(id==='mars' && !mars){
-        mars=program(planetSpace+marsFragment,['sol','polar','solarRadius','viking','mola','spin']);
+        const pass=program(planetSpace+marsFragment,['sol','polar','solarRadius','viking','mola','spin','starMeter']);
+        marsMeter=program(planetSpace+marsMeterFragment,['sol','polar','solarRadius','mola','spin']);
+        const tex=texture(6);
+        gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
+        gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);
+        gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);
+        meterTarget=gl.createFramebuffer();if(!meterTarget)throw Error('Mars exposure meter unavailable');
+        gl.bindFramebuffer(gl.FRAMEBUFFER,meterTarget);
+        gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,tex,0);
+        const complete=gl.checkFramebufferStatus(gl.FRAMEBUFFER)===gl.FRAMEBUFFER_COMPLETE;
+        gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+        if(!complete)throw Error('Mars exposure meter unavailable');
+        mars=pass;
       }else if(id!=='sun' && id!=='neptune' && id!=='mars' && !planets){
         planets=program(fragment,['sol','moonA','moonB','polar','solarRadius','directSun','saturn','venus','photo']);
       }
@@ -283,7 +306,7 @@ export function createSolarRenderer(canvas) {
           gl.uniform2fv(pass.loc.iceTip,neptuneSystem.iceTip);
           gl.uniform1f(pass.loc.iceHeight,neptuneSystem.iceHeight);
         }else if(pass===mars){
-          gl.uniform1i(pass.loc.viking,4);gl.uniform1i(pass.loc.mola,5);
+          gl.uniform1i(pass.loc.viking,4);gl.uniform1i(pass.loc.mola,5);gl.uniform1i(pass.loc.starMeter,6);
         }else gl.uniform1i(pass.loc.photo,0);
       }
       return pass.loc;
@@ -291,6 +314,16 @@ export function createSolarRenderer(canvas) {
     function cameraUniforms(loc,f,width,height){
       gl.uniform2f(loc.viewport,width,height);gl.uniform1f(loc.lens,f.lens);
       gl.uniform3fv(loc.eye,f.eye);gl.uniformMatrix3fv(loc.camera,false,f.basis);
+    }
+    // Measure the ray from the spacecraft to the Sun once per Mars frame.
+    // The full-resolution pass samples one texel; no CPU readback or history.
+    function meterMars(f){
+      const l=marsMeter.loc;gl.useProgram(marsMeter.prog);
+      gl.bindFramebuffer(gl.FRAMEBUFFER,meterTarget);gl.viewport(0,0,1,1);
+      gl.uniform3fv(l.eye,f.eye);gl.uniform3fv(l.sol,f.sun);gl.uniform2fv(l.spin,f.spin);
+      gl.uniform1f(l.polar,f.polar);gl.uniform1f(l.solarRadius,f.sunRad);gl.uniform1i(l.mola,5);
+      gl.drawArrays(gl.TRIANGLES,0,3);
+      gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.useProgram(mars.prog);
     }
     function activeRegionUniforms(loc,f){
       gl.uniformMatrix3fv(loc.field,false,f.field);gl.uniform4fv(loc.eruption,f.eruption);gl.uniform1f(loc.age,f.age);
@@ -338,6 +371,7 @@ export function createSolarRenderer(canvas) {
       if(!Object.hasOwn(flights,id))throw Error('Unknown flight');
       if(canvas.width!==width || canvas.height!==height){canvas.width=width;canvas.height=height;}
       const loc=prepare(id), f=flightFrame(id,width/height,seconds);
+      if(id==='mars')meterMars(f);
       gl.viewport(0,0,width,height);cameraUniforms(loc,f,width,height);gl.uniform1f(loc.time,seconds);
       if(id==='sun'){
         activeRegionUniforms(loc,f);

@@ -1,8 +1,8 @@
 // Viking reflectance and MOLA geometry stay in the same rotating body frame.
 // The atlas layout and the two equinoctial terrain skylines are baked by
 // tools/mars_relief.mjs; the Sun, camera and terrain intersections remain live.
-export const marsFragment=`
-uniform sampler2D viking,mola;
+const marsTerrain=`
+uniform sampler2D mola;
 uniform vec2 spin; // cos,sin of the planet's advance since solar contact
 const float metres=3396190.;
 vec3 body(vec3 p){return vec3(spin.x*p.x-spin.y*p.z,p.y,spin.y*p.x+spin.x*p.z);}
@@ -54,6 +54,32 @@ float marsHit(vec3 o,vec3 d,vec3 scale,float h,float mid,float aa,out float hit)
   }
   return 1.-smoothstep(-aa,aa,best);
 }
+`;
+export const marsMeterFragment=marsTerrain+`
+void main(){
+  vec3 o=body(eye),s=body(sol),scale=vec3(1.,1./polar,1.);
+  float t,h,mid;planetRay(o,s,t,h,mid);
+  float margin=length(o*scale)*solarRadius,light=1.;
+  if(mid>0. && h<.0066+margin){
+    light=0.;
+    if(h>-.0026-margin){
+      // The first exposed arc washes out the stars. Sample around the disk,
+      // not just its centre: the occulting ridge can slope across its face.
+      vec3 up=normalize((o+mid*s)*scale*scale),side=normalize(cross(s,up));
+      for(int i=0;i<8;i++){
+        float a=float(i)*(.25*pi);
+        vec3 rim=normalize(s+.93*solarRadius*(cos(a)*up+sin(a)*side));
+        float rh,rm,hit;planetRay(o,rim,t,rh,rm);
+        light=max(light,1.-marsHit(o,rim,scale,rh,rm,.07*solarRadius*rm,hit));
+        if(light>=1.)break;
+      }
+    }
+  }
+  gl_FragColor=vec4(vec3(light),1.);
+}`;
+
+export const marsFragment=marsTerrain+`
+uniform sampler2D viking,starMeter;
 void main(){
   vec2 screen=(2.*gl_FragCoord.xy-viewport)/viewport.y;
   vec3 ray=normalize(camera*vec3(screen*lens,1.));
@@ -68,7 +94,7 @@ void main(){
   // Dust catches ochre light along the tangent. Forward scattering gives
   // the immediate neighbourhood of the Sun a cooler, almost pearl core.
   vec3 air=mix(vec3(.86,.47,.222),vec3(.72,.79,.86),.83*exp(-17.*sd));
-  vec3 sky=vec3(.009,.013,.020)+vec3(.78,.85,.98)*.62*starlight(ray,pixel);
+  vec3 sky=vec3(.009,.013,.020)+exposedStars(ray,pixel,texture2D(starMeter,vec2(.5)).r,vec3(0.));
   vec3 col=mix(sky,air,haze);
   float disk=1.-smoothstep(solarRadius-.5*pixel,solarRadius+.5*pixel,sd);
   col+=disk*vec3(1.,.992,.96)*exp(-.20*tau);

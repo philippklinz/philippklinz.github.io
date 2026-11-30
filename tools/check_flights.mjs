@@ -143,3 +143,13 @@ test('at least one Galilean moon clears Jupiter and the image edge during sunris
     }));
   }
 });
+test('Jupiter: the off-screen Sun passes behind Europa as seen from the camera',()=>{
+  const a=16/9,at=t=>flightFrame('jupiter',a,t);
+  const eclipse=at(173),[x,y,z]=project(eclipse,a,eclipse.sun);
+  assert(z<=0 || Math.abs(x)>1 || Math.abs(y)>1,'Sun outside the shot');
+  assert(clearance(eclipse.eye,eclipse.sun,eclipse.polar).distance>0,'planet itself clears the Sun');
+  assert.equal(at(165).sunlight,1);
+  assert(at(170).sunlight>0 && at(170).sunlight<1,'partial eclipse');
+  assert.equal(eclipse.sunlight,0);
+  assert.equal(at(180).sunlight,1);
+});

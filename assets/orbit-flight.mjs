@@ -25,14 +25,14 @@ export const flights = {
   venus: { number:'02', distance:1.62, polar:1,
     au:.72333, latitude:9, lens:.235, rate:.0028, sunrise:6.5, roll:-.22,
     limbAngle:.20, edge:[.65,.72], pitch:[-.076,.035], moons:[] },
-  mars: { number:'04', distance:1.17, polar:3376.2/marsSystem.radius, au:1.52368, lens:.151,
+  mars: { number:'04', posterVersion:2, distance:1.17, polar:3376.2/marsSystem.radius, au:1.52368, lens:.151,
     rate:Math.sqrt(marsSystem.gm/(1.17*marsSystem.radius)**3), sunrise:10, moons:[] },
-  jupiter: { number:'05', distance:1.94, polar:66854/71492,
+  jupiter: { number:'05', posterVersion:2, distance:1.94, polar:66854/71492,
     au:5.20, latitude:-12, lens:.235, rate:.0034, sunrise:5.5, roll:-.115,
     limbAngle:-.30, edge:[.82,.74], pitch:[-.305,-.085],
     // Planetocentric orbital radius, physical radius, phase, period in days.
     moons:[[9.39,.02183,139,3.551], [14.97,.03685,147.5,7.155]] }, // Europa, Ganymede
-  saturn: { number:'06', posterVersion:3, distance:3.25, polar:54364/60268,
+  saturn: { number:'06', posterVersion:4, distance:3.25, polar:54364/60268,
     au:9.58, latitude:24, lens:.26, rate:.0029, sunrise:6.5, roll:.155,
     limbAngle:.25, edge:[.71,.665], pitch:[-.122,-.013],
     moons:[[20.27,.04273,160,15.945], [8.74,.01267,166,4.518]] }, // Titan, Rhea
@@ -59,6 +59,22 @@ export function clearance(eye,dir,polar) {
   const o=[eye[0],eye[1]/polar,eye[2]], d=[dir[0],dir[1]/polar,dir[2]];
   const t=Math.max(0,-dot(o,d)/dot(d,d));
   return { distance:Math.hypot(...blend(o,d,1,t))-1, t };
+}
+// Fraction of a small solar disk above a straight edge, in units of disk radius.
+function diskAbove(x){
+  x=Math.max(-1,Math.min(1,x));
+  return (Math.acos(-x)+x*Math.sqrt(1-x*x))/Math.PI;
+}
+function moonTransmission(eye,sun,sunRad,[x,y,z,r]){
+  const delta=[x-eye[0],y-eye[1],z-eye[2]],along=dot(delta,sun);
+  if(along<=0)return 1;
+  const separation=Math.hypot(...blend(delta,sun,1,-along)),solar=along*Math.tan(sunRad);
+  if(separation>=r+solar)return 1;
+  const k=r/solar;
+  if(separation<=Math.abs(r-solar))return 1-Math.min(1,k*k);
+  // Partial overlap: subtract the two circular segments cut by the common chord.
+  const b=separation/solar,edge=(b*b+1-k*k)/(2*b);
+  return Math.max(0,diskAbove(edge)-k*k*diskAbove((edge-b)/k));
 }
 function sunriseDirection(f) {
   const {radial,tangent,north}=axes(f,f.sunrise*f.rate), eye=radial.map(x=>x*f.distance);
@@ -117,9 +133,8 @@ function marsFrame(aspect,seconds){
   const forward=unit(blend(blend(look,r,1,-(2*anchorX-1)*aspect*lens),u,1,-(1-2*anchorY)*lens));
   const right=unit(cross(forward,u)),up=cross(right,forward);
   const {distance,t}=clearance(eye,sun,f.polar),sunRad=Math.asin(sunRadius/(AU*f.au));
-  const x=Math.max(-1,Math.min(1,distance/(Math.max(t,.001)*sunRad)));
   return {eye,basis:[...right,...up,...forward],sun,lens,sunRad,polar:f.polar,moons:f.moons,
-    spin:[Math.cos(spin),Math.sin(spin)],sunlight:(Math.acos(-x)+x*Math.sqrt(1-x*x))/Math.PI};
+    spin:[Math.cos(spin),Math.sin(spin)],sunlight:diskAbove(distance/(Math.max(t,.001)*sunRad))};
 }
 function sunFrame(aspect,seconds) {
   const f=flights.sun, {radial,tangent}=axes(f,seconds*f.rate);
@@ -171,15 +186,13 @@ export function flightFrame(id, aspect, seconds) {
     ...blend(up,right,Math.cos(roll),-Math.sin(roll)),...forward];
   const {distance,t}=clearance(eye,sun,f.polar);
   const sunRad=Math.asin(sunRadius/(AU*f.au));
-  // Fraction of the disk above a locally straight horizon, for lens glare.
-  // The renderer occludes the disk itself ray by ray against the curved limb.
-  const x=Math.max(-1,Math.min(1,distance/(Math.max(t,.001)*sunRad)));
   const moons=f.moons.map(([r,size,angle,period])=>{
     const phase=angle*rad+seconds*12*(2*Math.PI)/(period*86400);
     return [r*Math.sin(phase),0,r*Math.cos(phase),size];
   });
-  const frame={eye,basis,sun,moons,lens:f.lens,polar:f.polar,sunRad,
-    sunlight:(Math.acos(-x)+x*Math.sqrt(1-x*x))/Math.PI};
+  let sunlight=diskAbove(distance/(Math.max(t,.001)*sunRad));
+  for(const moon of moons)if(sunlight>0)sunlight*=moonTransmission(eye,sun,sunRad,moon);
+  const frame={eye,basis,sun,moons,lens:f.lens,polar:f.polar,sunRad,sunlight};
   if(neptune){
     const spin=seconds*neptuneSystem.timeScale*(2*Math.PI/neptuneSystem.day);
     // Schematic zonal drift relative to bulk rotation: westward at the

@@ -126,7 +126,7 @@ void main(){
   float sunward=smoothstep(0.,.38,dot(radial,light)/max(.00001,length(radial)));
   float scatter=sunward*(.18+.82*exp(-5.5*sd));
   vec3 rim=vec3(.50,.77,.91);
-  vec3 col=vec3(.009,.015,.025)+vec3(.68,.81,.96)*.71*starlight(ray,pixel)
+  vec3 col=vec3(.009,.015,.025)+exposedStars(ray,pixel,directSun,vec3(.68,.81,.96)*.71)
           +rim*(.20*exp(-alt/.00135)+.033*exp(-alt/.005))*scatter;
 
   // Filter the measured, usually subpixel, disk over a pixel footprint.
