@@ -143,15 +143,17 @@ summary::-webkit-details-marker { display: none; }
   scrollbar-gutter: stable; scrollbar-color: #9d998a #222627;
 }
 .file-body:focus-visible { outline-offset: -3px; }
-.identity { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; gap: .75rem; }
+.identity { display: grid; grid-template-columns: minmax(0,1fr) min(25%,6rem); align-items: stretch; gap: .75rem; }
 .hero-kicker, .book-author {
   margin: 0 0 .36rem; color: var(--instrument); font: .74rem/1.4 var(--mo-mono); letter-spacing: .045em;
 }
 .identity h1 { margin: 0; font-size: clamp(1.8rem, 2.9vw, 2.75rem); line-height: 1.03; }
 .profile-role { color: var(--mo-text-strong); font-weight: 700; font-size: .98rem; line-height: 1.33; margin: .55rem 0 0; }
 .hero-portrait {
-  display: block; width: clamp(3.5rem,5.4vw,5rem); height: auto; aspect-ratio: 1;
-  object-fit: cover; filter: grayscale(1); border: 1px solid var(--mo-border);
+  /* Let the text size the row; inset the frame to the greeting and role's ink edges. */
+  contain: size; display: block; width: 100%; height: auto; min-height: 0; aspect-ratio: auto;
+  margin-block: .14rem .12rem; object-fit: cover; object-position: 67% top;
+  filter: grayscale(1); border: 1px solid var(--mo-border);
 }
 .file-body > p { margin: 0; line-height: 1.5; }
 .file-body .profile-copy { margin-top: .95rem; padding-top: .85rem; border-top: 1px solid #777b6a70; }
