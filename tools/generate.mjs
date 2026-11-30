@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url';
 import { dirname } from 'node:path';
 import { createHash } from 'node:crypto';
 import { languages } from './languages.mjs';
-import { flights, solarAsset } from '../assets/orbit-flight.mjs';
+import { defaultFlight, flights, solarAsset } from '../assets/orbit-flight.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const checkOnly = process.argv.includes('--check');
@@ -89,7 +89,7 @@ function page(lang, nativeName) {
   const languageLinks = languages.map(([tag, name]) => `<a class="footer-choice language-link" href="${prefix + route(tag)}" lang="${tag}" hreflang="${tag}"${tag === lang ? ' aria-current="page"' : ''}><span aria-hidden="true"><b>${esc(tag)}</b> /</span>${esc(name)}</a>`).join('\n');
   // The fragment also selects a still in browsers without JavaScript.
   const orbitLinks = Object.entries(flights).map(([id,f])=>`<a class="footer-choice" data-flight="${id}" href="?scene=${id}#scene-${id}"><span aria-hidden="true"><b>${f.number}</b> /</span><span class="readout-value">${esc(t.orbit[id])}</span></a>`).join('\n');
-  const posters = Object.keys(flights).map(id=>`<picture id="scene-${id}"><source media="(orientation: portrait)" srcset="${prefix+solarAsset(id,'tall')}"><img src="${prefix+solarAsset(id,'wide')}" width="2560" height="1440" alt="" role="presentation" loading="lazy"></picture>`).join('\n  ');
+  const posters = Object.keys(flights).map(id=>`<picture id="scene-${id}"${id===defaultFlight?' class="is-default"':''}><source media="(orientation: portrait)" srcset="${prefix+solarAsset(id,'tall')}"><img src="${prefix+solarAsset(id,'wide')}" width="2560" height="1440" alt="" role="presentation" loading="lazy"></picture>`).join('\n  ');
   const controlLabel = label => `<span class="module-label">${esc(label)}</span>`;
   const readout = (label, code, value) => `${controlLabel(label)}<span class="control-value"><span><span class="readout-code"${code?'':' hidden'}><b>${esc(code)}</b> / </span><span class="readout-value">${esc(value)}</span></span><span class="chevron" aria-hidden="true"></span></span>`;
   const files = [['profile',t.header.profileTab],['skills',t.skills.label],['personal',t.header.personalTab],['imprint',t.legal.title]];

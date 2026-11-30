@@ -36,7 +36,7 @@ class Page(HTMLParser):
 paths = {'index.html': 'en', 'de/index.html': 'de', 'pl/index.html': 'pl', '404.html': 'en'}
 pages = {(ROOT / path).resolve(): Page(ROOT / path) for path in paths}
 scenes = set(pages[ROOT / 'index.html'].choices)
-assert 'jupiter' in scenes, 'missing default scene'
+assert 'saturn' in scenes, 'missing default scene'
 public_html = {file for folder in {file.parent for file in pages} for file in folder.glob('*.html')}
 assert public_html == set(pages), ('unexpected public pages', public_html ^ set(pages))
 for rel, lang in paths.items():

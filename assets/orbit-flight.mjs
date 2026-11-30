@@ -8,6 +8,7 @@ const blend = (a,b,x,y) => a.map((v,i)=>v*x+b[i]*y);
 const cross = (a,b) => [a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
 const solarOrbit=1.42, encounter=30; // solar radii; seconds of composed flight
 
+export const defaultFlight = 'saturn';
 export const flights = {
   sun: { number:'00', distance:solarOrbit, latitude:8, lens:.36,
     rate:Math.acos(1/solarOrbit)/encounter, encounter },

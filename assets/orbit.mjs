@@ -1,4 +1,4 @@
-import { flights } from './orbit-flight.mjs';
+import { defaultFlight, flights } from './orbit-flight.mjs';
 import { createSolarRenderer, mapURL } from './orbit-render.mjs';
 
 function enterObservatory(canvas) {
@@ -8,7 +8,7 @@ function enterObservatory(canvas) {
   const scene=canvas.parentElement;
   function sceneFromURL(){
     const id=new URL(location.href).searchParams.get('scene');
-    return Object.hasOwn(flights,id)?id:'jupiter';
+    return Object.hasOwn(flights,id)?id:defaultFlight;
   }
   let current, ticket=0, renderer, mapPromise, mapped=false, lost=false;
   let raf=0, timer=0, elapsed=0, lastFrame=null, playing=false;

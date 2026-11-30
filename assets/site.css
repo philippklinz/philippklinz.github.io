@@ -46,7 +46,7 @@ button, summary, a { touch-action: manipulation; }
 .orbit-scene picture { display: none; }
 .orbit-scene picture.is-current,
 html:not(.orbit-boot) .orbit-scene:not(.is-managed) picture:target,
-html:not(.orbit-boot) .orbit-scene:not(.is-managed, :has(picture:target)) #scene-jupiter { display: block; }
+html:not(.orbit-boot) .orbit-scene:not(.is-managed, :has(picture:target)) picture.is-default { display: block; }
 #orbit-sky { opacity: 0; }
 #orbit-sky.lit { opacity: 1; }
 .skip-link {
