@@ -29,10 +29,13 @@ a:hover { color: var(--mo-accent-active); }
 button, summary, a { touch-action: manipulation; }
 ::selection { color: #161710; background: var(--mo-accent); }
 .orbit-body {
+  --controls-bottom: max(clamp(.75rem, 3.4svh, 2.2rem), env(safe-area-inset-bottom));
+  --control-height: 3.25rem;
   position: relative; isolation: isolate; min-height: 100vh; min-height: 100svh;
-  display: grid; grid-template-rows: 1fr auto;
+  display: grid; grid-template-rows: 1fr;
   /* Sky above the dossier is part of the composition. */
   padding-block-start: clamp(4.3rem, 2.5rem + 5.6svh, 6.5rem);
+  padding-block-end: calc(var(--controls-bottom) + var(--control-height) + 1.25rem);
 }
 .orbit-scene, .orbit-scene picture, .orbit-scene img, #orbit-sky {
   position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none;
@@ -41,13 +44,12 @@ button, summary, a { touch-action: manipulation; }
 .orbit-scene img { object-fit: cover; object-position: 72% center; }
 #orbit-sky { opacity: 0; transition: opacity .22s ease-out; }
 #orbit-sky.lit { opacity: 1; }
-.shell { margin-inline: var(--gutter); }
 .skip-link {
   position: fixed; z-index: 10; top: .75rem; left: var(--gutter);
   padding: .6rem 1rem; background: var(--mo-bg); transform: translateY(-180%);
 }
 .skip-link:focus { transform: none; }
-.footer-trigger, .hud-caption { list-style: none; }
+.footer-trigger { list-style: none; }
 summary::-webkit-details-marker { display: none; }
 
 /* The two compact modules share a baseline, not a surrounding dashboard. */
@@ -58,22 +60,16 @@ summary::-webkit-details-marker { display: none; }
   --caption-gap: .5rem;
   margin-left: clamp(1rem, 8.5vw, 13rem); width: min(42rem, 55.2vw); min-width: 0;
 }
-.hud-caption, .module-label, .hero-tabs, .footer-readout {
+.hud-caption, .module-label, .hero-tabs, .control-hud {
   font-family: var(--mo-mono); font-variant-numeric: tabular-nums;
 }
 .hud-caption {
   display: flex; align-items: center; gap: .65rem; margin-bottom: var(--caption-gap);
-  width: 100%; min-height: var(--caption-height); cursor: pointer;
+  width: 100%; min-height: var(--caption-height);
   font-size: .83rem; font-weight: 700; letter-spacing: .06em; white-space: nowrap; color: var(--mo-text-strong);
 }
-.fold-mark {
-  display: grid; place-items: center; flex: none; width: 1.3rem; height: 1.3rem; margin-inline-start: auto;
-  border: 1px solid var(--mo-border); color: var(--mo-accent); background: var(--mo-bg);
-  font: 1rem/1 var(--mo-mono); letter-spacing: 0;
-}
-.fold-mark::before { content: "+"; }
-.hero[open] > .hud-caption .fold-mark::before { content: "−"; }
-.hud-caption:is(:hover,:focus-visible) .fold-mark { border-color: var(--mo-accent); }
+/* Keep the dossier's layout and reading positions while observing the orbit. */
+.hero[inert] { visibility: hidden; }
 .tape-code {
   width: 1.6rem; height: .68rem; display: block;
   background: repeating-linear-gradient(110deg, var(--mo-accent) 0 3px,transparent 3px 6px);
@@ -154,29 +150,36 @@ summary::-webkit-details-marker { display: none; }
 .file-body { overflow-wrap: anywhere; }
 
 .footer {
-  position: relative; z-index: 2; display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center;
-  gap: .75rem; padding-block: 1rem clamp(1rem,3.4vh,2.2rem);
+  position: fixed; z-index: 2; inset-block-end: var(--controls-bottom);
+  inset-inline-end: max(var(--gutter), env(safe-area-inset-right));
+  inline-size: max-content; max-inline-size: calc(100% - var(--gutter) - var(--gutter));
 }
-.footer::before {
-  /* One soft exposure mask for both readouts when Saturn's ice crosses them. */
-  content: ""; position: absolute; z-index: -1; pointer-events: none;
-  inset-inline-end: -.55rem; inset-block: 1rem clamp(1rem,3.4vh,2.2rem);
-  width: min(16.5rem,100%); background: rgb(7 10 11 / .88); filter: blur(7px);
+.control-hud {
+  display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0,7.75rem);
+  background: rgb(14 18 18 / .96);
 }
-.footer-readout { text-shadow: 0 1px 2px #060808; }
-.footer-readout {
-  display: flex; align-items: center; gap: .65rem; color: #ccc7b3; text-align: start;
-  font-size: .62rem; line-height: 1.55; text-transform: uppercase; letter-spacing: .12em;
+.footer-trigger {
+  display: flex; flex-direction: column; align-items: stretch;
+  inline-size: 100%; min-inline-size: 0; min-block-size: var(--control-height);
+  margin: 0; padding: 3px; border: 0; appearance: none; background: transparent;
+  color: var(--mo-text); font: inherit; text-align: start; cursor: pointer;
 }
-.footer-readout b, .footer-choice b { color: var(--mo-accent); }
-.stamp-scale { height: 1.4rem; width: .4rem; border-inline-end: 1px solid; background: repeating-linear-gradient(0deg,currentColor 0 1px,transparent 1px 5px); }
-.footer-menu { position: relative; }
-.footer-trigger { min-block-size: 2.75rem; cursor: pointer; }
-.footer-trigger:is(:hover,:focus-visible), .footer-menu[open] > .footer-trigger { color: var(--mo-accent-active); }
-.chevron { width: .39rem; height: .39rem; border: solid var(--mo-accent); border-width: 1px 1px 0 0; transform: rotate(-45deg); }
+.control-hud > * + * { border-inline-start: 1px solid var(--mo-border); }
+.control-hud .module-label { margin: 0; padding-inline: .48rem; }
+.control-value {
+  flex: 1; display: flex; align-items: center; justify-content: space-between; gap: .4rem;
+  padding: .32rem .48rem; font: .74rem/1.3 var(--mo-mono); text-transform: uppercase;
+  letter-spacing: .035em; white-space: nowrap;
+}
+.control-value b, .footer-choice b { color: var(--mo-accent); }
+#content-toggle .module-label { background: var(--instrument); }
+.footer-menu { position: relative; min-inline-size: 0; }
+.footer-trigger:is(:hover,:focus-visible) .control-value, .footer-menu[open] .control-value { background: #303532; color: var(--mo-accent-active); }
+.footer-trigger:focus-visible { outline-offset: -2px; }
+.chevron { flex: none; width: .39rem; height: .39rem; border: solid var(--mo-accent); border-width: 1px 1px 0 0; transform: rotate(-45deg); }
 .footer-menu[open] .chevron { transform: rotate(135deg); }
 .footer-options {
-  position: absolute; inset-inline-end: 0; inset-block-end: 100%; min-width: 9.5rem;
+  position: absolute; inset-inline-end: 0; inset-block-end: calc(100% + 3px); min-width: 9.5rem;
   padding: .2rem; border: 1px solid var(--mo-border); background: var(--mo-bg);
 }
 .footer-choice {
@@ -230,8 +233,6 @@ summary::-webkit-details-marker { display: none; }
   /* Half the extra bottom padding lifts the HUD's centre from 50% toward 38.2%.
      Ease off on short screens to keep the reading area in view. */
   #main { padding-block: 1rem calc(1rem + clamp(0px, 60svh - 18rem, 23.6svh)); }
-  /* Reserve the open footprint so the disclosure stays under the pointer. */
-  .hero.is-enhanced { min-block-size: calc(var(--caption-height) + var(--caption-gap) + var(--file-height)); }
 }
 @media (min-width: 761px) and (max-width: 1120px) {
   .hero { width: 62vw; margin-left: var(--gutter); }
@@ -250,6 +251,10 @@ summary::-webkit-details-marker { display: none; }
 }
 @media (max-width: 430px) {
   #orbit-picker .footer-options { inset-inline: 0 auto; }
+  .control-hud { grid-auto-columns: max-content; }
+  .control-hud .module-label { padding-inline: .25rem; font-size: .62rem; letter-spacing: .045em; }
+  .control-value { justify-content: flex-start; gap: .3rem; padding-inline: .25rem; font-size: .68rem; letter-spacing: 0; }
+  #content-toggle .control-value { min-inline-size: 10ch; }
   .hud-caption { gap: .45rem; }
   .caption-rule { display: none; }
   .hero-tabs { grid-template-columns: repeat(2,minmax(0,1fr)); }
@@ -261,6 +266,8 @@ summary::-webkit-details-marker { display: none; }
   .hero-tabs a { font-size: .76rem; }
 }
 @media (max-width: 345px) {
+  .footer-trigger { padding-inline: 2px; }
+  .control-hud .module-label, .control-value { padding-inline: .125rem; }
   .hero-tabs a { gap: .25rem; padding-inline: .25rem; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -270,7 +277,7 @@ summary::-webkit-details-marker { display: none; }
 @media print {
   :root, :root[data-theme] { color-scheme: light; --mo-bg: white; --mo-text: #111; --mo-text-strong: #111; --mo-accent: #222; --mo-muted: #333; --instrument: #333; }
   .orbit-body, #main, .hud-grid, .hero-panel[hidden] { display: block !important; }
-  #hud::details-content { display: block; content-visibility: visible; }
+  .hero[inert] { visibility: visible; }
   .orbit-scene, .skip-link, .index-module, .corners::before, .corners::after, .hud-caption, .module-label, .footer, #orbit-loader { display: none; }
   .orbit-body, #main { padding: 0; }
   .hero, .hero.is-enhanced { width: 100%; min-block-size: 0; margin: 0; }

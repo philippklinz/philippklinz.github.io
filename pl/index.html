@@ -21,7 +21,7 @@
 <link rel="preload" href="../assets/fonts/LiberationSansWeb-Regular.latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../assets/fonts/LiberationSansWeb-Bold.latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.be65b97a3ba437cf.css"></head>
+<link rel="stylesheet" href="../assets/site.b64dbc73533523f1.css"></head>
 <body id="top" class="orbit-body" data-orbit="jupiter" data-orbit-file="index.html">
 <a class="skip-link" href="#main">Przejdź do treści</a>
 <dialog id="orbit-loader" aria-labelledby="load-title" data-chart="Wczytywanie mapy nieba" data-optics="Ustawianie optyki" data-contact="Kontakt wzrokowy" data-still="Podgląd statyczny gotowy">
@@ -37,9 +37,9 @@
   <canvas id="orbit-sky"></canvas>
 </div>
 <main id="main" tabindex="-1">
-  <details id="hud" class="hero" open>
-    <summary class="hud-caption" aria-controls="hud-files"><span class="tape-code" aria-hidden="true"></span>philipp-klinz.net<span class="caption-rule" aria-hidden="true"></span><span class="call-sign" aria-hidden="true">PK / 01–05</span><span class="fold-mark" aria-hidden="true"></span></summary>
-    <div id="hud-files" class="hud-grid">
+  <div id="hud" class="hero">
+    <div class="hud-caption"><span class="tape-code" aria-hidden="true"></span>philipp-klinz.net<span class="caption-rule" aria-hidden="true"></span><span class="call-sign" aria-hidden="true">PK / 01–05</span></div>
+    <div class="hud-grid">
       <div class="index-module corners">
         <div class="module-label"><span>Indeks</span><span aria-hidden="true">05</span></div>
         <nav class="hero-tabs" aria-label="O Philippie Klinzu"><a id="tab-profile" href="#profile" data-slide="profile"><span class="tab-number" aria-hidden="true">01</span>Profil</a>
@@ -108,23 +108,27 @@
         </section>
       </div>
     </div>
-  </details>
+  </div>
 </main>
-<footer class="shell footer">
-  <details id="orbit-picker" class="footer-menu" name="footer-menus">
-    <summary class="footer-readout footer-trigger" data-label="Widok z orbity" aria-label="Widok z orbity: Jowisz"><span>Widok z orbity<br><b>01</b> / <span class="readout-value">Jowisz</span></span><span class="chevron" aria-hidden="true"></span></summary>
-    <nav class="footer-options" aria-label="Widok z orbity"><a class="footer-choice" data-flight="jupiter" href="../pl/index.html?v=9dfca455da2b2e83" aria-current="page"><span aria-hidden="true"><b>01</b> /</span><span class="readout-value">Jowisz</span></a>
-<a class="footer-choice" data-flight="saturn" href="../pl/saturn.html?v=9dfca455da2b2e83"><span aria-hidden="true"><b>02</b> /</span><span class="readout-value">Saturn</span></a></nav>
-  </details>
-  <span class="stamp-scale" aria-hidden="true"></span>
-  <details class="footer-menu languages" name="footer-menus">
-    <summary class="footer-readout footer-trigger" aria-label="Język: Polski"><span>Język<br><b>pl</b> / <span class="readout-value">Polski</span></span><span class="chevron" aria-hidden="true"></span></summary>
-    <nav class="footer-options" aria-label="Język"><a class="footer-choice language-link" href="../index.html?v=9dfca455da2b2e83" lang="en" hreflang="en"><span aria-hidden="true"><b>en</b> /</span>English</a>
-<a class="footer-choice language-link" href="../de/index.html?v=9dfca455da2b2e83" lang="de" hreflang="de"><span aria-hidden="true"><b>de</b> /</span>Deutsch</a>
-<a class="footer-choice language-link" href="../pl/index.html?v=9dfca455da2b2e83" lang="pl" hreflang="pl" aria-current="page"><span aria-hidden="true"><b>pl</b> /</span>Polski</a></nav>
-  </details>
+<footer class="footer">
+  <div class="control-hud corners">
+    <details id="orbit-picker" class="footer-menu" name="footer-menus">
+      <summary class="footer-trigger" data-label="Widok z orbity" aria-label="Widok z orbity: Jowisz"><span class="module-label">Widok z orbity</span><span class="control-value"><span><b>01</b> / <span class="readout-value">Jowisz</span></span><span class="chevron" aria-hidden="true"></span></span></summary>
+      <nav class="footer-options" aria-label="Widok z orbity"><a class="footer-choice" data-flight="jupiter" href="../pl/index.html?v=b4c2be831aa04bc4" aria-current="page"><span aria-hidden="true"><b>01</b> /</span><span class="readout-value">Jowisz</span></a>
+<a class="footer-choice" data-flight="saturn" href="../pl/saturn.html?v=b4c2be831aa04bc4"><span aria-hidden="true"><b>02</b> /</span><span class="readout-value">Saturn</span></a></nav>
+    </details>
+    <details class="footer-menu languages" name="footer-menus">
+      <summary class="footer-trigger" aria-label="Język: Polski"><span class="module-label">Język</span><span class="control-value"><span><b>pl</b> / <span class="readout-value">Polski</span></span><span class="chevron" aria-hidden="true"></span></span></summary>
+      <nav class="footer-options" aria-label="Język"><a class="footer-choice language-link" href="../index.html?v=b4c2be831aa04bc4" lang="en" hreflang="en"><span aria-hidden="true"><b>en</b> /</span>English</a>
+<a class="footer-choice language-link" href="../de/index.html?v=b4c2be831aa04bc4" lang="de" hreflang="de"><span aria-hidden="true"><b>de</b> /</span>Deutsch</a>
+<a class="footer-choice language-link" href="../pl/index.html?v=b4c2be831aa04bc4" lang="pl" hreflang="pl" aria-current="page"><span aria-hidden="true"><b>pl</b> /</span>Polski</a></nav>
+    </details>
+    <button id="content-toggle" class="footer-trigger" type="button" hidden aria-controls="hud" aria-expanded="true" data-hide="Ukryj" data-show="Pokaż">
+      <span class="module-label">Treść</span><span class="control-value">Ukryj</span>
+    </button>
+  </div>
 </footer>
-<script src="../assets/site.5edda11256de9c01.js" defer></script>
+<script src="../assets/site.225912006ee6d283.js" defer></script>
 <script type="module" src="../assets/orbit.851876b01873e807.mjs"></script>
 </body>
 </html>

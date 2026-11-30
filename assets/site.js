@@ -39,10 +39,46 @@
   const tabs = tablist ? [...tablist.querySelectorAll('[data-slide]')] : [];
   const panels = hero ? [...hero.querySelectorAll('.hero-panel')] : [];
   const slideIds = tabs.map(tab => tab.dataset.slide);
-  if (hero) {
-    document.querySelector('.skip-link')?.addEventListener('click', () => { hero.open = true; });
-  }
+  const contentToggle = document.querySelector('#content-toggle');
   let activeSlide = 'profile';
+  const readingArea = () => panels.find(panel => panel.id === activeSlide)?.querySelector('.file-body');
+  function setContentVisible(visible) {
+    if (!visible && hero.contains(document.activeElement)) contentToggle.focus({preventScroll:true});
+    hero.toggleAttribute('inert', !visible);
+    contentToggle.setAttribute('aria-expanded', String(visible));
+    contentToggle.querySelector('.control-value').textContent = visible ? contentToggle.dataset.hide : contentToggle.dataset.show;
+  }
+  function changeVisibility(visible) {
+    const url = new URL(location.href);
+    const offset = Math.round(readingArea()?.scrollTop || 0);
+    url.searchParams.delete('hud');
+    url.searchParams.delete('hud-y');
+    if (!visible) {
+      url.searchParams.set('hud', 'off');
+      if (offset > 0) url.searchParams.set('hud-y', String(offset));
+    }
+    setContentVisible(visible);
+    try { history.replaceState(history.state, '', url); } catch (_) {}
+    updateRouteLinks();
+  }
+  function restoreVisibility() {
+    const params = new URLSearchParams(location.search);
+    const visible = params.get('hud') !== 'off';
+    setContentVisible(visible);
+    // A language switch loads a new document; restore the hidden record there too.
+    const offset = Number(params.get('hud-y'));
+    const body = readingArea();
+    if (!visible && body && Number.isSafeInteger(offset) && offset > 0) body.scrollTop = offset;
+  }
+  if (hero && contentToggle) {
+    contentToggle.hidden = false;
+    contentToggle.addEventListener('click', () => changeVisibility(hero.hasAttribute('inert')));
+    document.querySelector('.skip-link')?.addEventListener('click', event => {
+      event.preventDefault();
+      if (hero.hasAttribute('inert')) changeVisibility(true);
+      document.querySelector('#main').focus();
+    });
+  }
   function slideFromURL() {
     const url = new URL(location.href);
     const anchor = url.hash.slice(1);
@@ -106,12 +142,12 @@
       panel.setAttribute('aria-labelledby', `tab-${panel.id}`);
       panel.querySelector('.file-body').tabIndex = 0;
     });
-    selectSlide(slideFromURL());
     hero.classList.add('is-enhanced');
     const restoreSlide = () => {
-      if (slideIds.includes(location.hash.slice(1))) hero.open = true;
       selectSlide(slideFromURL());
+      if (contentToggle) restoreVisibility();
     };
+    restoreSlide();
     window.addEventListener('hashchange', restoreSlide);
     window.addEventListener('popstate', restoreSlide);
   } else {

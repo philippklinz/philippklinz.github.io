@@ -98,7 +98,8 @@ function page(lang, nativeName, id) {
   const prefix = lang === 'en' ? './' : '../';
   const languageLinks = languages.map(([tag, name]) => `<a class="footer-choice language-link" href="${prefix + route(tag,id)}?v=${pageVersion}" lang="${tag}" hreflang="${tag}"${tag === lang ? ' aria-current="page"' : ''}><span aria-hidden="true"><b>${esc(tag)}</b> /</span>${esc(name)}</a>`).join('\n');
   const orbitLinks = Object.entries(flights).map(([key,f])=>`<a class="footer-choice" data-flight="${key}" href="${prefix + route(lang,key)}?v=${pageVersion}"${key===id?' aria-current="page"':''}><span aria-hidden="true"><b>${f.number}</b> /</span><span class="readout-value">${esc(t.orbit[key])}</span></a>`).join('\n');
-  const readout = (label, code, value) => `<span>${esc(label)}<br><b>${esc(code)}</b> / <span class="readout-value">${esc(value)}</span></span>`;
+  const controlLabel = label => `<span class="module-label">${esc(label)}</span>`;
+  const readout = (label, code, value) => `${controlLabel(label)}<span class="control-value"><span><b>${esc(code)}</b> / <span class="readout-value">${esc(value)}</span></span><span class="chevron" aria-hidden="true"></span></span>`;
   const files = [['profile',t.header.profileTab],['skills',t.skills.label],['books',t.header.booksTab],['interests',t.header.interestsTab],['imprint',t.legal.title]];
   const digits = n => String(n).padStart(2,'0');
   const count = digits(files.length);
@@ -121,9 +122,9 @@ function page(lang, nativeName, id) {
   <canvas id="orbit-sky"></canvas>
 </div>
 <main id="main" tabindex="-1">
-  <details id="hud" class="hero" open>
-    <summary class="hud-caption" aria-controls="hud-files"><span class="tape-code" aria-hidden="true"></span>${esc(siteHost)}<span class="caption-rule" aria-hidden="true"></span><span class="call-sign" aria-hidden="true">PK / 01–${count}</span><span class="fold-mark" aria-hidden="true"></span></summary>
-    <div id="hud-files" class="hud-grid">
+  <div id="hud" class="hero">
+    <div class="hud-caption"><span class="tape-code" aria-hidden="true"></span>${esc(siteHost)}<span class="caption-rule" aria-hidden="true"></span><span class="call-sign" aria-hidden="true">PK / 01–${count}</span></div>
+    <div class="hud-grid">
       <div class="index-module corners">
         <div class="module-label"><span>${esc(t.orbit.index)}</span><span aria-hidden="true">${count}</span></div>
         <nav class="hero-tabs" aria-label="${esc(t.header.tabsLabel)}">${files.map(([id,label],i) => `<a id="tab-${id}" href="#${id}" data-slide="${id}"><span class="tab-number" aria-hidden="true">${digits(i+1)}</span>${esc(label)}</a>`).join('\n')}</nav>
@@ -180,18 +181,22 @@ function page(lang, nativeName, id) {
         </section>
       </div>
     </div>
-  </details>
+  </div>
 </main>
-<footer class="shell footer">
-  <details id="orbit-picker" class="footer-menu" name="footer-menus">
-    <summary class="footer-readout footer-trigger" data-label="${esc(t.orbit.view)}" aria-label="${esc(t.orbit.view)}: ${esc(t.orbit[id])}">${readout(t.orbit.view, flights[id].number, t.orbit[id])}<span class="chevron" aria-hidden="true"></span></summary>
-    <nav class="footer-options" aria-label="${esc(t.orbit.view)}">${orbitLinks}</nav>
-  </details>
-  <span class="stamp-scale" aria-hidden="true"></span>
-  <details class="footer-menu languages" name="footer-menus">
-    <summary class="footer-readout footer-trigger" aria-label="${esc(t.ui.language)}: ${esc(nativeName)}">${readout(t.ui.language, lang, nativeName)}<span class="chevron" aria-hidden="true"></span></summary>
-    <nav class="footer-options" aria-label="${esc(t.ui.language)}">${languageLinks}</nav>
-  </details>
+<footer class="footer">
+  <div class="control-hud corners">
+    <details id="orbit-picker" class="footer-menu" name="footer-menus">
+      <summary class="footer-trigger" data-label="${esc(t.orbit.view)}" aria-label="${esc(t.orbit.view)}: ${esc(t.orbit[id])}">${readout(t.orbit.view, flights[id].number, t.orbit[id])}</summary>
+      <nav class="footer-options" aria-label="${esc(t.orbit.view)}">${orbitLinks}</nav>
+    </details>
+    <details class="footer-menu languages" name="footer-menus">
+      <summary class="footer-trigger" aria-label="${esc(t.ui.language)}: ${esc(nativeName)}">${readout(t.ui.language, lang, nativeName)}</summary>
+      <nav class="footer-options" aria-label="${esc(t.ui.language)}">${languageLinks}</nav>
+    </details>
+    <button id="content-toggle" class="footer-trigger" type="button" hidden aria-controls="hud" aria-expanded="true" data-hide="${esc(t.controls.hide)}" data-show="${esc(t.controls.show)}">
+      ${controlLabel(t.controls.content)}<span class="control-value">${esc(t.controls.hide)}</span>
+    </button>
+  </div>
 </footer>
 <script src="${prefix + versionedAssets['assets/site.js']}" defer></script>
 <script type="module" src="${prefix + versionedAssets['assets/orbit.mjs']}"></script>
