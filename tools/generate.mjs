@@ -8,7 +8,7 @@ const root = fileURLToPath(new URL('../', import.meta.url));
 const checkOnly = process.argv.includes('--check');
 const hash = content => createHash('sha256').update(content).digest('hex').slice(0, 16);
 // Keep each published asset filename immutable so cached HTML stays compatible.
-const assetFiles = ['assets/site.css', 'assets/site.js', 'assets/orbit-flight.mjs', 'assets/orbit-render.mjs', 'assets/orbit.mjs'];
+const assetFiles = ['assets/site.css', 'assets/site.js', 'assets/orbit-flight.mjs', 'assets/orbit-sun.mjs', 'assets/orbit-render.mjs', 'assets/orbit.mjs'];
 const versionedAssets = {};
 for (const path of assetFiles) {
   let content = await readFile(root + path, 'utf8');

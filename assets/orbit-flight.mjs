@@ -6,8 +6,11 @@ const unit = a => { const n=Math.hypot(...a); return a.map(x=>x/n); };
 const dot = (a,b) => a.reduce((s,v,i)=>s+v*b[i],0);
 const blend = (a,b,x,y) => a.map((v,i)=>v*x+b[i]*y);
 const cross = (a,b) => [a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const solarOrbit=1.25, encounter=30; // solar radii; seconds of composed flight
 
 export const flights = {
+  sun: { page:'sun.html', number:'00', distance:solarOrbit, latitude:8, lens:.32,
+    rate:Math.acos(1/solarOrbit)/encounter, encounter },
   // For Venus the visible radius is the opaque cloud deck, not the rocky surface.
   venus: { page:'venus.html', number:'02', distance:1.62, polar:1,
     au:.72333, latitude:9, lens:.235, rate:.0028, sunrise:6.5, roll:-.22,
@@ -50,9 +53,36 @@ function sunriseDirection(f) {
   }
   return blend(radial,az,-Math.cos(hi),Math.sin(hi));
 }
-const suns=Object.fromEntries(Object.entries(flights).map(([id,f])=>[id,sunriseDirection(f)]));
+const suns=Object.fromEntries(Object.entries(flights).filter(([,f])=>f.au).map(([id,f])=>[id,sunriseDirection(f)]));
+
+// The active region starts at the apparent limb. Its radial axis intersects
+// the orbit ahead of the eye. Both the prominence and its ejecta use this one
+// surface-fixed coordinate system, including while the eye is inside it.
+const site=axes(flights.sun,flights.sun.rate*encounter);
+const across=unit(blend(site.north,site.tangent,1,.28));
+const field=[...across,...cross(site.radial,across),...site.radial];
+const smooth=(low,high,x)=>{const t=Math.max(0,Math.min(1,(x-low)/(high-low)));return t*t*(3-2*t);};
+function sunFrame(aspect,seconds) {
+  const f=flights.sun, {radial,tangent}=axes(f,seconds*f.rate);
+  const wide=smooth(.60,1.55,aspect), dip=.82-.17*wide;
+  const track=blend(tangent,radial,Math.cos(dip),-Math.sin(dip));
+  const forward=unit(blend(track,unit(cross(track,radial)),1,-(.13+.32*wide)*aspect*f.lens));
+  const right=unit(cross(forward,radial)), up=cross(right,forward), roll=-.31;
+  const basis=[...blend(right,up,Math.cos(roll),Math.sin(roll)),
+    ...blend(up,right,Math.cos(roll),-Math.sin(roll)),...forward];
+  const age=seconds%(2*Math.PI/f.rate), u=Math.max(0,(age-4)/(encounter-4));
+  // Accelerate from anchored feet, then coast outward at the release speed.
+  // The apex reaches exactly the eye's radius on the crossing, not just its pixel.
+  const lift=u<=1 ? u*u : 2*u-1;
+  const height=.014+(f.distance-1-.014)*lift;
+  const span=.052+.064*u, width=.0035+.016*u;
+  const emission=smooth(0,4,age)*(1-smooth(38,54,age))/(1+.55*u*u);
+  return {eye:radial.map(v=>v*f.distance),basis,lens:f.lens,
+    field,eruption:[height,span,width,emission],age};
+}
 
 export function flightFrame(id, aspect, seconds) {
+  if(id==='sun')return sunFrame(aspect,seconds);
   const f=flights[id], {radial,tangent,north}=axes(f,seconds*f.rate);
   const eye=radial.map(x=>x*f.distance), sun=suns[id];
   const wide=Math.max(0,Math.min(1,(aspect-.60)/.95));

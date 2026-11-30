@@ -66,6 +66,7 @@ function enterObservatory(canvas) {
         if(mine!==ticket)return false;
         renderer=createSolarRenderer(canvas);
       }
+      renderer.prepare(id);
       if(id==='jupiter' && !mapped){
         const map=await getMap();
         if(mine!==ticket || !map)return false;

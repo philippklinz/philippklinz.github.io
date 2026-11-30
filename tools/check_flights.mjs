@@ -9,6 +9,7 @@ function project(f,aspect,ray){
   return [dot(ray,right)/(z*f.lens*aspect),dot(ray,up)/(z*f.lens),z];
 }
 for(const [id,shot] of Object.entries(flights)){
+  if(id==='sun')continue;
   test(`${id}: a fixed distant Sun rises across a real limb in the opening shot`,()=>{
     const first=flightFrame(id,1,0), after=flightFrame(id,1,shot.sunrise+4);
     assert.equal(first.sunlight,0);assert.equal(after.sunlight,1);
@@ -25,6 +26,29 @@ for(const [id,shot] of Object.entries(flights)){
     assert(Math.abs(degrees-apparentDiameter[id])<.002);
   });
 }
+test('Sun: the ejection lifts off a visible limb, crosses the orbit in 3D, and passes behind the camera',()=>{
+  const {encounter,distance}=flights.sun;
+  for(const aspect of [320/844,1080/1920,16/9,21/9]){
+    const origin=flightFrame('sun',aspect,0), source=origin.field.slice(6);
+    assert(Math.abs(dot(source,origin.eye)-1)<1e-9,'launch site must start on the horizon');
+    let priorHeight=0;
+    for(const t of [5,posterTime,encounter-3,encounter,encounter+3]){
+      const f=flightFrame('sun',aspect,t),[height,,radius,emission]=f.eruption;
+      assert(Math.abs(Math.hypot(...f.eye)-distance)<1e-9 && distance>1);
+      assert.deepEqual(f.field,origin.field);
+      assert(height>priorHeight && emission>0);priorHeight=height;
+      const delta=source.map((v,i)=>(1+height)*v-f.eye[i]), gap=Math.hypot(...delta);
+      if(t===encounter){assert(gap<radius*.01,'camera must be inside the expanding tube');continue;}
+      assert(gap>2*radius);
+      const ray=delta.map(v=>v/gap),[x,y,z]=project(f,aspect,ray);
+      if(t<encounter){
+        assert(z>0 && Math.abs(x)<1 && Math.abs(y)<1,'approaching ejecta must stay in frame');
+        const near=Math.min(gap,Math.max(0,-dot(f.eye,ray)));
+        assert(Math.hypot(...f.eye.map((v,i)=>v+near*ray[i]))>1,'photosphere must not hide the apex');
+      }else assert(z<0,'crossed material must fall behind the camera');
+    }
+  }
+});
 test('Venus: a moonless cloud limb bisects the disk; the whole Sun fits in both posters',()=>{
   for(const aspect of [1080/1920,2560/1440]){
     const contact=flightFrame('venus',aspect,flights.venus.sunrise);

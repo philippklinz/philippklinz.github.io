@@ -34,7 +34,7 @@ class Page(HTMLParser):
         if tag in ('img', 'source') and 'srcset' in attrs:
             self.links.extend(candidate.strip().split()[0] for candidate in attrs['srcset'].split(','))
 
-routes = {'venus.html': 'venus', 'index.html': 'jupiter', 'saturn.html': 'saturn'}
+routes = {'sun.html': 'sun', 'venus.html': 'venus', 'index.html': 'jupiter', 'saturn.html': 'saturn'}
 paths = {prefix + filename: lang for prefix, lang in [('', 'en'), ('de/', 'de'), ('pl/', 'pl')]
          for filename in routes}
 paths['404.html'] = 'en'
