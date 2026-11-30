@@ -22,7 +22,7 @@ The owner subsequently supplied a profile reference and approved its title, “S
 
 ## Interests
 
-The owner provided the question “Wie entwickeln wir die Welt von morgen?” and named mathematics, physics, anthropology and computer science. The approved German sentence is “Ich beschäftige mich mit Mathematik, Physik, Anthropologie und Informatik.” These form the third header panel, translated into English and Polish.
+The owner provided the question “Wie entwickeln wir die Welt von morgen?” and specified the interests in this order: computer science, physics, astronomy and anthropology. The interests panel uses this order in all three languages.
 
 ## Favourite books
 
