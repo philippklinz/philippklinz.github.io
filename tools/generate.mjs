@@ -165,9 +165,8 @@ function page(lang, nativeName, id) {
               <ul>
                 <li><a href="https://jollyschwarz.com/">${esc(t.ui.portraitCredit)}</a></li>
                 <li><a href="https://github.com/philippklinz/LiberationFontsWeb">LiberationFontsWeb</a></li>
-                <li><a href="https://www.khronos.org/webgl/">WebGL</a></li>
+                <li><a href="https://github.com/mrdoob/three.js/tree/r180">Three.js</a> (${esc(t.credits.earlierPortrait)})</li>
                 <li><a href="https://science.nasa.gov/photojournal/cassinis-best-maps-of-jupiter-cylindrical-map/" title="${esc(t.credits.jupiterMap)} · PIA07782">Cassini · NASA/JPL/Space Science Institute</a></li>
-                <li><a href="https://developers.google.com/speed/webp">WebP</a></li>
               </ul>
             </section>
           </div>
