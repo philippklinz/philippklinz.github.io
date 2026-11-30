@@ -36,9 +36,7 @@
   const panels = hero ? [...hero.querySelectorAll('.hero-panel')] : [];
   const slideIds = tabs.map(tab => tab.dataset.slide);
   if (hero) {
-    const reveal = () => { hero.open = true; };
-    document.querySelector('.brand')?.addEventListener('click', reveal);
-    document.querySelector('.skip-link')?.addEventListener('click', reveal);
+    document.querySelector('.skip-link')?.addEventListener('click', () => { hero.open = true; });
   }
   let activeSlide = 'profile';
   function slideFromURL() {

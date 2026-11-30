@@ -41,19 +41,11 @@ button, summary, a { touch-action: manipulation; }
 .skip-link:focus { transform: none; }
 .site-header {
   position: relative; z-index: 2; padding-block: clamp(.9rem, 2.8vh, 2rem);
-  display: flex; justify-content: space-between; align-items: center; gap: .6rem;
-}
-.brand, .tool {
-  display: inline-flex; align-items: center; color: var(--mo-text); text-decoration: none;
-  font: .75rem/1.25 var(--mo-mono); letter-spacing: .035em;
-}
-.brand { gap: .7rem; font-weight: 700; }
-.brand-mark {
-  display: grid; place-items: center; width: 2rem; height: 1.5rem;
-  background: var(--mo-text); color: var(--rail-ink); font-size: 1rem; letter-spacing: -.1em;
-  clip-path: polygon(0 0,100% 0,100% 68%,78% 100%,0 100%);
+  display: flex; justify-content: flex-end; align-items: center;
 }
 .tool {
+  display: inline-flex; align-items: center; color: var(--mo-text); text-decoration: none;
+  font: .75rem/1.25 var(--mo-mono); letter-spacing: .035em;
   gap: .5rem; min-height: 2.5rem; padding: .48rem .72rem;
   border: 1px solid #777b6a66; background: #101211d9; cursor: pointer;
 }
@@ -87,7 +79,7 @@ summary::-webkit-details-marker { display: none; }
 .hud-caption {
   display: flex; align-items: center; gap: .65rem; margin-bottom: var(--caption-gap);
   width: fit-content; min-height: var(--caption-height); cursor: pointer;
-  font-size: .83rem; font-weight: 700; letter-spacing: .19em; text-transform: uppercase; color: var(--mo-text-strong);
+  font-size: .83rem; font-weight: 700; letter-spacing: .06em; white-space: nowrap; color: var(--mo-text-strong);
 }
 .fold-mark {
   display: grid; place-items: center; width: 1.3rem; height: 1.3rem;
@@ -199,7 +191,6 @@ summary::-webkit-details-marker { display: none; }
 @media (max-width: 760px) {
   .orbit-body { --gutter: clamp(.8rem, 4vw, 1.55rem); }
   .site-header { align-self: start; }
-  .brand { gap: .4rem; }
   .tool { min-height: 2.55rem; padding-inline: .55rem; }
   #main { align-content: start; padding: clamp(5.5rem, 26svh, 18rem) var(--gutter) 1rem; }
   .hero { width: min(100%, 33rem); margin: 0; --file-height: clamp(14rem, 40svh, 21rem); --caption-height: 2.5rem; }
@@ -212,13 +203,14 @@ summary::-webkit-details-marker { display: none; }
   .hud-caption { text-shadow: 0 1px 4px #000; }
 }
 @media (max-width: 430px) {
+  .hud-caption { gap: .45rem; }
+  .caption-rule { display: none; }
   .hero-tabs { grid-template-columns: repeat(2,minmax(0,1fr)); }
   .hero-tabs a, .hero-tabs a:nth-last-child(-n+2) { grid-column: auto; }
   .hero-tabs a:last-child { grid-column: 1 / -1; }
   #main { padding-top: clamp(5.5rem, 22svh, 12rem); }
 }
 @media (max-width: 400px) {
-  .brand { font-size: .7rem; }
   .languages svg { display: none; }
   .hero-tabs a { font-size: .76rem; }
 }

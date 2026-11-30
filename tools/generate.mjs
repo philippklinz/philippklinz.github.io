@@ -17,6 +17,7 @@ for (const path of assetFiles) {
 }
 const config = JSON.parse(await readFile(root + 'site.config.json', 'utf8'));
 const baseURL = config.siteURL.replace(/\/$/, '') + '/';
+const siteHost = new URL(baseURL).hostname;
 const source = JSON.parse(await readFile(root + 'locales/en.json', 'utf8'));
 const provenance = JSON.parse(await readFile(root + 'locales/provenance.json', 'utf8'));
 const revision = createHash('sha256').update(JSON.stringify(source)).digest('hex');
@@ -108,12 +109,11 @@ function page(lang, nativeName) {
   <canvas id="orbit-sky"></canvas>
 </div>
 <header class="site-header shell">
-  <a class="brand" href="#profile" aria-label="Philipp Klinz"><span class="brand-mark" aria-hidden="true">PK</span><span>philipp-klinz.net</span></a>
   <details class="languages"><summary class="tool" aria-label="${esc(t.ui.language)}: ${esc(nativeName)}">${globe}<span lang="${lang}">${esc(nativeName)}</span><span class="chevron" aria-hidden="true"></span></summary><nav class="language-options" aria-label="${esc(t.ui.language)}">${languageLinks}</nav></details>
 </header>
 <main id="main" tabindex="-1">
   <details id="hud" class="hero" open>
-    <summary class="hud-caption" aria-controls="hud-files"><span class="tape-code" aria-hidden="true"></span>${esc(t.orbit.record)}<span class="fold-mark" aria-hidden="true"></span><span class="caption-rule" aria-hidden="true"></span><span class="call-sign" aria-hidden="true">PK / 01–${count}</span></summary>
+    <summary class="hud-caption" aria-controls="hud-files"><span class="tape-code" aria-hidden="true"></span>${esc(siteHost)}<span class="fold-mark" aria-hidden="true"></span><span class="caption-rule" aria-hidden="true"></span><span class="call-sign" aria-hidden="true">PK / 01–${count}</span></summary>
     <div id="hud-files" class="hud-grid">
       <div class="index-module corners">
         <div class="module-label"><span>${esc(t.orbit.index)}</span><span aria-hidden="true">${count}</span></div>
