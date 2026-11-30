@@ -120,6 +120,7 @@ function page(lang, nativeName) {
           ${strip(0)}<div class="file-body">
             <div class="identity"><div><p class="file-meta">${esc(t.header.greeting)}</p><h1 id="name">Philipp Klinz</h1><p>${esc(t.header.role)}</p></div><img class="hero-portrait" src="${prefix}assets/philipp-klinz.jpg" alt="${esc(t.ui.portrait)}" width="1024" height="1024" decoding="async"></div>
             <p class="profile-copy">${esc(t.header.description)}</p>
+            <p>${esc(t.header.invitation)}</p>
           </div>
         </section>
         <section id="skills" class="hero-panel" aria-labelledby="skills-title">
