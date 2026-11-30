@@ -160,29 +160,21 @@ function page(lang, nativeName, id) {
                 <dt>${esc(t.legal.residence)}</dt><dd>${esc(t.legal.place)}</dd>
                 <dt>${esc(t.legal.email)}</dt><dd data-email="${encodedEmail}">${esc(contact.user)} [at] ${esc(contact.host.replaceAll('.', ' [dot] '))}</dd>
               </dl>
-              <p class="legal-scope">${esc(t.legal.scope)}</p>
             </section>
             <section class="legal-section">
               <h3>${esc(t.credits.rights)}</h3>
               <p><strong>© Philipp Klinz</strong></p>
               <p>${esc(t.credits.reserved)}</p>
             </section>
-            <section class="legal-section">
-              <h3>${esc(t.credits.photo)}</h3>
-              <p><a href="https://jollyschwarz.com/">${esc(t.ui.portraitCredit)}</a></p>
-            </section>
-            <section class="legal-section">
-              <h3>${esc(t.credits.jupiterMap)}</h3>
-              <p><a href="https://science.nasa.gov/photojournal/cassinis-best-maps-of-jupiter-cylindrical-map/">Cassini · PIA07782</a></p>
-              <p>NASA/JPL/Space Science Institute</p>
-            </section>
-            <section class="legal-section">
-              <h3>${esc(t.credits.fonts)}</h3>
-              <dl class="legal-fields">
-                <dt>${esc(t.credits.families)}</dt><dd>Liberation Sans Web<br>Liberation Mono Web</dd>
-                <dt>${esc(t.credits.project)}</dt><dd><a href="https://github.com/philippklinz/LiberationFontsWeb">LiberationFontsWeb</a></dd>
-                <dt>${esc(t.credits.licence)}</dt><dd><a href="https://openfontlicense.org/open-font-license-official-text/" hreflang="en">SIL Open Font License 1.1</a></dd>
-              </dl>
+            <section class="legal-section sources">
+              <h3 lang="en">SOURCES</h3>
+              <ul>
+                <li><a href="https://jollyschwarz.com/">${esc(t.ui.portraitCredit)}</a></li>
+                <li><a href="https://github.com/philippklinz/LiberationFontsWeb">LiberationFontsWeb</a></li>
+                <li><a href="https://www.khronos.org/webgl/">WebGL</a></li>
+                <li><a href="https://science.nasa.gov/photojournal/cassinis-best-maps-of-jupiter-cylindrical-map/" title="${esc(t.credits.jupiterMap)} · PIA07782">Cassini · NASA/JPL/Space Science Institute</a></li>
+                <li><a href="https://developers.google.com/speed/webp">WebP</a></li>
+              </ul>
             </section>
           </div>
         </section>

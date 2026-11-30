@@ -14,7 +14,7 @@ The owner explicitly confirmed that the website has no commercial use and reques
 
 Checked on 2026-11-24: [§ 25 MedienG](https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=10000719&Paragraf=25), [WKO guidance](https://www.wko.at/internetrecht/informationspflichten-nach-dem-mediengesetz-fuer-websites), and [oesterreich.gv.at guidance](https://www.oesterreich.gv.at/de/themen/onlinesicherheit_internet_und_neue_medien/internet_und_handy___sicher_durch_die_digitale_welt/Seite.1720902). The small disclosure covers personal presentation; commercial use can trigger further requirements under the ECG. The WKO defines residence here as the municipality, distinct from a full postal address.
 
-The owner also explicitly stated that project enquiries must go exclusively through their employer. The legal notice identifies the website as private and non-commercial and repeats this restriction in all three languages. No employer name or contact was supplied or invented.
+The owner handles project enquiries through their employer. At the owner's request the public legal notice omits this explanatory sentence.
 
 ## Skills and profile
 
