@@ -22,6 +22,12 @@ float halfChord(float h,float radius,float dd){
   return sqrt(max(0.,(radius-h)*(2.+radius+h)/dd));
 }
 float gapAt(vec3 p,vec3 scale){return (length(p*scale)-1.)-elevation(p);}
+float dustDepth(float h,float mid){
+  if(mid<=0.)return 0.;
+  float alt=max(h,0.);
+  return 2.6*exp(-alt/.0032)+.44*exp(-alt/.0066);
+}
+float directThrough(float tau){return exp(-.20*tau);}
 
 // Intersect the actual height field, including terrain *above* the smooth
 // limb. Only grazing rays need to search for a crest along a curved horizon.
@@ -59,23 +65,28 @@ export const marsMeterFragment=marsTerrain+`
 void main(){
   vec3 o=body(eye),s=body(sol),scale=vec3(1.,1./polar,1.);
   float t,h,mid;planetRay(o,s,t,h,mid);
-  float margin=length(o*scale)*solarRadius,light=1.;
+  // R: fraction of the photosphere in sight. G: direct flux after dust.
+  float margin=length(o*scale)*solarRadius;
+  vec2 light=vec2(1.,directThrough(dustDepth(h,mid)));
   if(mid>0. && h<.0066+margin){
-    light=0.;
+    light=vec2(0.);
     if(h>-.0026-margin){
-      // The first exposed arc washes out the stars. Sample around the disk,
-      // not just its centre: the occulting ridge can slope across its face.
+      // Equal-area samples across the disk, fixed between frames. Filter
+      // each small footprint at the ridge instead of counting hard hits.
       vec3 up=normalize((o+mid*s)*scale*scale),side=normalize(cross(s,up));
-      for(int i=0;i<8;i++){
-        float a=float(i)*(.25*pi);
-        vec3 rim=normalize(s+.93*solarRadius*(cos(a)*up+sin(a)*side));
-        float rh,rm,hit;planetRay(o,rim,t,rh,rm);
-        light=max(light,1.-marsHit(o,rim,scale,rh,rm,.07*solarRadius*rm,hit));
-        if(light>=1.)break;
+      const int samples=40;
+      for(int i=0;i<samples;i++){
+        float r=sqrt((float(i)+.5)/float(samples)),a=float(i)*2.39996323;
+        vec3 dir=normalize(s+solarRadius*r*(cos(a)*up+sin(a)*side));
+        float rh,rm,hit;planetRay(o,dir,t,rh,rm);
+        float footprint=solarRadius*rm*min(inversesqrt(float(samples)),1.-r);
+        float open=1.-marsHit(o,dir,scale,rh,rm,footprint,hit);
+        light+=open*vec2(1.,directThrough(dustDepth(rh,rm)));
       }
+      light/=float(samples);
     }
   }
-  gl_FragColor=vec4(vec3(light),1.);
+  gl_FragColor=vec4(light,0.,1.);
 }`;
 
 export const marsFragment=marsTerrain+`
@@ -88,17 +99,21 @@ void main(){
   float pixel=2.*lens/viewport.y,sd=length(ray-sol),hit;
   float land=marsHit(o,d,scale,h,mid,max(.000006,.56*pixel*mid),hit);
   vec3 tangent=normalize(o+mid*d);
-  float sunward=smoothstep(-.18,.08,dot(tangent,light)),alt=max(h,0.);
-  float tau=2.6*exp(-alt/.0032)+.44*exp(-alt/.0066);
+  float sunward=smoothstep(-.18,.08,dot(tangent,light)),tau=dustDepth(h,mid);
   float haze=(1.-exp(-tau))*sunward;
   // Dust catches ochre light along the tangent. Forward scattering gives
   // the immediate neighbourhood of the Sun a cooler, almost pearl core.
   vec3 air=mix(vec3(.86,.47,.222),vec3(.72,.79,.86),.83*exp(-17.*sd));
-  vec3 sky=vec3(.009,.013,.020)+exposedStars(ray,pixel,texture2D(starMeter,vec2(.5)).r,vec3(0.));
+  vec2 meter=texture2D(starMeter,vec2(.5)).rg;
+  vec3 sky=vec3(.009,.013,.020)+exposedStars(ray,pixel,meter.r,vec3(0.));
   vec3 col=mix(sky,air,haze);
   float disk=1.-smoothstep(solarRadius-.5*pixel,solarRadius+.5*pixel,sd);
-  col+=disk*vec3(1.,.992,.96)*exp(-.20*tau);
-  col+=air*.13*exp(-max(0.,sd-solarRadius)*160.)*exp(-tau*.72);
+  col+=disk*vec3(1.,.992,.96)*directThrough(tau);
+  float edge=max(0.,sd/solarRadius-1.); // apparent solar radii outside the disk
+  // A cool forward-scattering aureole in the dusty limb; a tighter pearl
+  // bloom around the disk from light that actually reaches the optics.
+  col+=vec3(.44,.69,1.)*(.36*haze*meter.r*exp(-edge/6.));
+  col+=vec3(.79,.90,1.)*meter.g*(.46*exp(-edge/.95)+.14*exp(-edge/3.8)+.035*exp(-edge/10.));
   if(land>0.){
     vec3 p=o+hit*d,n=normalize(p*scale*scale);
     vec2 ll=lonLat(p),uv=atlas(ll);
