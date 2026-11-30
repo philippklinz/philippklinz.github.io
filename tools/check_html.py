@@ -24,10 +24,12 @@ class Page(HTMLParser):
         if tag == 'article' and attrs.get('class') == 'skill': self.skills += 1
         if tag == 'article' and attrs.get('class') == 'book': self.books += 1
         if tag == 'img':
-            assert attrs.get('alt'), (self.path, 'missing image alt')
+            assert 'alt' in attrs and (attrs['alt'] or attrs.get('role') == 'presentation'), (self.path, 'missing image alt')
             assert attrs.get('width') and attrs.get('height'), (self.path, 'missing image dimensions')
         for key in ('href', 'src'):
             if key in attrs: self.links.append(attrs[key])
+        if tag in ('img', 'source') and 'srcset' in attrs:
+            self.links.extend(candidate.strip().split()[0] for candidate in attrs['srcset'].split(','))
 
 paths = {'index.html': 'en', 'de/index.html': 'de', 'pl/index.html': 'pl', '404.html': 'en'}
 pages = {(ROOT / path).resolve(): Page(ROOT / path) for path in paths}

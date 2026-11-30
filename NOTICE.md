@@ -8,6 +8,10 @@ Upstream: https://github.com/philippklinz/modern-objectivity-style
 
 Pinned revision: `4301cfc75e7732550bc9d078cee5edeae49ce8d6`.
 
+## Orbital view
+
+The cloud field (`tools/bake-weather.mjs`), illumination and haze (`assets/orbit.mjs`), generated weather map and two first-frame posters are original procedural website artwork, distributed with the website source under GPL-2.0-only. No game screenshot, model, logo or texture is embedded in the scene.
+
 ## Portrait
 
 `assets/philipp-klinz.jpg` is the unmodified `jupp-.jpg` supplied by the site owner for this personal website. The owner identified the photographer as [Jolly Schwarz](https://jollyschwarz.com/). No separate reuse licence has been supplied. This image is **not included in the website source-code licence**. Publication here does not grant permission to reuse it elsewhere.

@@ -8,18 +8,6 @@
     link.textContent = address;
     element.replaceChildren(link);
   });
-  const root = document.documentElement;
-  const theme = document.querySelector('#theme');
-  if (theme) {
-    theme.hidden = false;
-    theme.setAttribute('aria-pressed', String(root.dataset.theme === 'dark'));
-    theme.addEventListener('click', () => {
-      const dark = root.dataset.theme !== 'dark';
-      root.dataset.theme = dark ? 'dark' : 'light';
-      theme.setAttribute('aria-pressed', String(dark));
-      try { localStorage.setItem('pk-theme', dark ? 'dark' : 'light'); } catch (_) {}
-    });
-  }
   const menu = document.querySelector('.languages');
   if (!menu) return;
   menu.addEventListener('keydown', event => {
@@ -47,6 +35,24 @@
   const tabs = tablist ? [...tablist.querySelectorAll('[data-slide]')] : [];
   const panels = hero ? [...hero.querySelectorAll('.hero-panel')] : [];
   const slideIds = tabs.map(tab => tab.dataset.slide);
+  const solo = document.querySelector('#orbit-only');
+  const setSolo = enabled => {
+    hero.hidden = enabled;
+    document.body.classList.toggle('orbit-view-only', enabled);
+    solo.setAttribute('aria-pressed', String(enabled));
+  };
+  if (hero && solo) {
+    solo.hidden = false;
+    solo.addEventListener('click', () => setSolo(!hero.hidden));
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && hero.hidden && !event.defaultPrevented) {
+        setSolo(false);
+        solo.focus();
+      }
+    });
+    document.querySelector('.brand').addEventListener('click', () => setSolo(false));
+    document.querySelector('.skip-link').addEventListener('click', () => setSolo(false));
+  }
   let activeSlide = 'profile';
   function slideFromURL() {
     const url = new URL(location.href);
@@ -59,9 +65,7 @@
     activeSlide = slideIds.includes(id) ? id : 'profile';
     panels.forEach(panel => {
       const active = panel.id === activeSlide;
-      panel.classList.toggle('is-active', active);
-      panel.setAttribute('aria-hidden', String(!active));
-      panel.inert = !active;
+      panel.hidden = !active;
     });
     tabs.forEach(tab => {
       const active = tab.dataset.slide === activeSlide;
@@ -77,8 +81,12 @@
     }
     updateLanguageLinks();
   }
-  if (tabs.length === 3 && panels.length === 3) {
+  if (tabs.length && tabs.length === panels.length && slideIds.every(id => panels.some(panel => panel.id === id))) {
     tablist.setAttribute('role', 'tablist');
+    const stacked = matchMedia('(max-width: 760px)');
+    const orient = () => tablist.setAttribute('aria-orientation', stacked.matches ? 'horizontal' : 'vertical');
+    stacked.addEventListener('change', orient);
+    orient();
     tabs.forEach(tab => {
       tab.setAttribute('role', 'tab');
       tab.setAttribute('aria-controls', tab.dataset.slide);
@@ -94,8 +102,8 @@
           return;
         }
         let index = tabs.indexOf(tab);
-        if (event.key === 'ArrowRight') index = (index + 1) % tabs.length;
-        else if (event.key === 'ArrowLeft') index = (index + tabs.length - 1) % tabs.length;
+        if (event.key === 'ArrowRight' || (!stacked.matches && event.key === 'ArrowDown')) index = (index + 1) % tabs.length;
+        else if (event.key === 'ArrowLeft' || (!stacked.matches && event.key === 'ArrowUp')) index = (index + tabs.length - 1) % tabs.length;
         else if (event.key === 'Home') index = 0;
         else if (event.key === 'End') index = tabs.length - 1;
         else return;
@@ -111,7 +119,10 @@
     });
     selectSlide(slideFromURL());
     hero.classList.add('is-enhanced');
-    const restoreSlide = () => selectSlide(slideFromURL());
+    const restoreSlide = () => {
+      if (solo && slideIds.includes(location.hash.slice(1))) setSolo(false);
+      selectSlide(slideFromURL());
+    };
     window.addEventListener('hashchange', restoreSlide);
     window.addEventListener('popstate', restoreSlide);
   }
