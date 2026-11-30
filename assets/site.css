@@ -146,7 +146,8 @@ summary::-webkit-details-marker { display: none; }
    inside a book heading; the underline identifies the action. */
 .file-body, .file-body a { font: 1rem/1.5 var(--mo-font); }
 .file-body :is(h1, h2) { font-size: 1.5rem; line-height: 1.25; font-weight: 700; color: var(--mo-text-strong); }
-.file-body :is(h3, dt, strong) { font-size: inherit; font-weight: 700; color: var(--file-subhead); }
+.file-body :is(h3, strong) { font-size: inherit; font-weight: 700; color: var(--file-subhead); }
+.file-meta { font-family: var(--mo-mono); color: var(--instrument); }
 
 .file-body { padding: clamp(.95rem, 1.5vw, 1.4rem); overflow-wrap: anywhere; }
 .file-body :where(h1, h2, h3, p, dl, dd, ul) { margin: 0; }

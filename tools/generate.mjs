@@ -117,7 +117,7 @@ function page(lang, nativeName) {
       <div class="hero-panels corners">
         <section id="profile" class="hero-panel" aria-labelledby="name">
           ${strip(0)}<div class="file-body">
-            <div class="identity"><div><p>${esc(t.header.greeting)}</p><h1 id="name">Philipp Klinz</h1><p>${esc(t.header.role)}</p></div><img class="hero-portrait" src="${prefix}assets/philipp-klinz.jpg" alt="${esc(t.ui.portrait)}" width="1024" height="1024" decoding="async"></div>
+            <div class="identity"><div><p class="file-meta">${esc(t.header.greeting)}</p><h1 id="name">Philipp Klinz</h1><p>${esc(t.header.role)}</p></div><img class="hero-portrait" src="${prefix}assets/philipp-klinz.jpg" alt="${esc(t.ui.portrait)}" width="1024" height="1024" decoding="async"></div>
             <p class="profile-copy">${esc(t.header.description)}</p>
           </div>
         </section>
@@ -128,7 +128,7 @@ function page(lang, nativeName) {
         <section id="books" class="hero-panel" aria-labelledby="books-title">
           ${strip(2)}<div class="file-body"><h2 id="books-title">${esc(t.books.title)}</h2><div class="book-list">${books.map(book => {
             const edition = book.editions[lang] ?? book.editions.en;
-            return `<article class="book"><p>${esc(book.author)}</p><h3 lang="${edition.language}"><a href="${esc(edition.url)}" hreflang="${edition.language}" rel="external" aria-label="${esc(edition.title)} · ${esc(edition.shop)}">${esc(edition.title)}</a></h3></article>`;
+            return `<article class="book"><p class="file-meta">${esc(book.author)}</p><h3 lang="${edition.language}"><a href="${esc(edition.url)}" hreflang="${edition.language}" rel="external" aria-label="${esc(edition.title)} · ${esc(edition.shop)}">${esc(edition.title)}</a></h3></article>`;
           }).join('\n')}</div></div>
         </section>
         <section id="interests" class="hero-panel" aria-labelledby="interests-title">
@@ -141,9 +141,9 @@ function page(lang, nativeName) {
             <section class="legal-section">
               <h3>${esc(t.legal.contact)}</h3>
               <dl class="legal-fields">
-                <dt>${esc(t.legal.owner)}</dt><dd>Philipp Klinz</dd>
-                <dt>${esc(t.legal.residence)}</dt><dd>${esc(t.legal.place)}</dd>
-                <dt>${esc(t.legal.email)}</dt><dd data-email="${encodedEmail}">${esc(contact.user)} [at] ${esc(contact.host.replaceAll('.', ' [dot] '))}</dd>
+                <dt class="file-meta">${esc(t.legal.owner)}</dt><dd>Philipp Klinz</dd>
+                <dt class="file-meta">${esc(t.legal.residence)}</dt><dd>${esc(t.legal.place)}</dd>
+                <dt class="file-meta">${esc(t.legal.email)}</dt><dd data-email="${encodedEmail}">${esc(contact.user)} [at] ${esc(contact.host.replaceAll('.', ' [dot] '))}</dd>
               </dl>
             </section>
             <section class="legal-section">
