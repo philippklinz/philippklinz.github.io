@@ -126,7 +126,7 @@ function page(lang, nativeName, id) {
       <div class="hero-panels corners">
         <section id="profile" class="hero-panel" aria-labelledby="name">
           ${strip(0)}<div class="file-body">
-            <div class="identity"><div><p class="hero-kicker">${esc(t.header.greeting)}</p><h1 id="name">Philipp Klinz</h1><p class="profile-role">${esc(t.header.role)}</p></div><img class="hero-portrait" src="${prefix}assets/philipp-klinz.jpg" alt="${esc(t.ui.portrait)}" width="1024" height="1024" decoding="async"></div>
+            <div class="identity"><div><p>${esc(t.header.greeting)}</p><h1 id="name">Philipp Klinz</h1><p>${esc(t.header.role)}</p></div><img class="hero-portrait" src="${prefix}assets/philipp-klinz.jpg" alt="${esc(t.ui.portrait)}" width="1024" height="1024" decoding="async"></div>
             <p class="profile-copy">${esc(t.header.description)}</p>
           </div>
         </section>
@@ -137,16 +137,16 @@ function page(lang, nativeName, id) {
         <section id="books" class="hero-panel" aria-labelledby="books-title">
           ${strip(2)}<div class="file-body"><h2 id="books-title">${esc(t.books.title)}</h2><div class="book-list">${books.map(book => {
             const edition = book.editions[lang] ?? book.editions.en;
-            return `<article class="book"><p class="book-author">${esc(book.author)}</p><h3 lang="${edition.language}"><a href="${esc(edition.url)}" hreflang="${edition.language}" rel="external" aria-label="${esc(edition.title)} · ${esc(edition.shop)}">${esc(edition.title)}</a></h3></article>`;
+            return `<article class="book"><p>${esc(book.author)}</p><h3 lang="${edition.language}"><a href="${esc(edition.url)}" hreflang="${edition.language}" rel="external" aria-label="${esc(edition.title)} · ${esc(edition.shop)}">${esc(edition.title)}</a></h3></article>`;
           }).join('\n')}</div></div>
         </section>
         <section id="interests" class="hero-panel" aria-labelledby="interests-title">
-          ${strip(3)}<div class="file-body"><h2 id="interests-title">${esc(t.interests.title)}</h2><p class="interest-question">${esc(t.interests.question)}</p><p>${esc(t.interests.description)}</p></div>
+          ${strip(3)}<div class="file-body"><h2 id="interests-title">${esc(t.interests.title)}</h2><p>${esc(t.interests.question)}</p><p>${esc(t.interests.description)}</p></div>
         </section>
         <section id="imprint" class="hero-panel" aria-labelledby="imprint-title">
           ${strip(4)}<div class="file-body legal-copy">
             <h2 id="imprint-title">${esc(t.legal.title)}</h2>
-            <p class="legal-disclosure">${esc(t.legal.disclosure)}</p>
+            <p>${esc(t.legal.disclosure)}</p>
             <section class="legal-section">
               <h3>${esc(t.legal.contact)}</h3>
               <dl class="legal-fields">
