@@ -1,4 +1,4 @@
-import { readFile, writeFile, mkdir } from 'node:fs/promises';
+import { readFile, readdir, writeFile, mkdir } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { dirname } from 'node:path';
 import { createHash } from 'node:crypto';
@@ -7,6 +7,13 @@ import { flights, solarAsset } from '../assets/orbit-flight.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const checkOnly = process.argv.includes('--check');
+const modules = (await readdir(root + 'assets')).filter(name => name.endsWith('.mjs')).sort().map(name => `assets/${name}`);
+const assetURLs = Object.fromEntries(await Promise.all(
+  ['assets/site.css', 'assets/fonts/fonts.css', 'assets/site.js', ...modules].map(async path => {
+    const hash = createHash('sha256').update(await readFile(root + path)).digest('hex').slice(0, 12);
+    return [path, `${path}?cachebuster=${hash}`];
+  })
+));
 const config = JSON.parse(await readFile(root + 'site.config.json', 'utf8'));
 const baseURL = config.siteURL.replace(/\/$/, '') + '/';
 const siteHost = new URL(baseURL).hostname;
@@ -74,12 +81,14 @@ ${languages.map(([tag]) => `<link rel="alternate" hreflang="${tag}" href="${esc(
 <link rel="icon" href="${prefix}assets/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="${prefix}assets/fonts/LiberationSansWeb-Regular.latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="${prefix}assets/fonts/LiberationSansWeb-Bold.latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="${prefix}assets/fonts/fonts.css">
-<link rel="stylesheet" href="${prefix}assets/site.css">`;
+<link rel="stylesheet" href="${prefix + assetURLs['assets/fonts/fonts.css']}">
+<link rel="stylesheet" href="${prefix + assetURLs['assets/site.css']}">`;
 }
 function page(lang, nativeName) {
   const t = catalogue[lang];
   const prefix = lang === 'en' ? './' : '../';
+  // A module's query isn't inherited by its relative imports. Map them in the HTML, too.
+  const imports = Object.fromEntries(modules.map(path => [prefix + path, prefix + assetURLs[path]]));
   const languageLinks = languages.map(([tag, name]) => `<a class="footer-choice language-link" href="${prefix + route(tag)}" lang="${tag}" hreflang="${tag}"${tag === lang ? ' aria-current="page"' : ''}><span aria-hidden="true"><b>${esc(tag)}</b> /</span>${esc(name)}</a>`).join('\n');
   // The fragment also selects a still in browsers without JavaScript.
   const orbitLinks = Object.entries(flights).map(([id,f])=>`<a class="footer-choice" data-flight="${id}" href="?scene=${id}#scene-${id}"><span aria-hidden="true"><b>${f.number}</b> /</span><span class="readout-value">${esc(t.orbit[id])}</span></a>`).join('\n');
@@ -176,8 +185,9 @@ function page(lang, nativeName) {
     </details>
   </div>
 </footer>
-<script src="${prefix}assets/site.js" defer></script>
-<script type="module" src="${prefix}assets/orbit.mjs"></script>
+<script type="importmap">${JSON.stringify({ imports })}</script>
+<script src="${prefix + assetURLs['assets/site.js']}" defer></script>
+<script type="module" src="${prefix + assetURLs['assets/orbit.mjs']}"></script>
 </body>
 </html>
 `;

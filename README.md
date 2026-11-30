@@ -45,7 +45,7 @@ python3 tools/check_html.py
 
 Edit book editions in `content/books.json`; keep the title, language and destination together. The generator uses the English entry when an edition for the selected language is absent. A related book is not an equivalent translation: substitutions require the owner's choice.
 
-The browser loads the CSS and JavaScript source files directly from `assets/`. Language links preserve the selected scene, dossier record and visibility.
+The browser loads CSS and JavaScript directly from `assets/`. The generator adds `?cachebuster=<content hash>` to their URLs in the HTML, including module imports via an import map. Regenerate the pages after editing CSS or JavaScript. Language links preserve the selected scene, dossier record and visibility.
 
 ## Publish
 
