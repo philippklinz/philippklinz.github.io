@@ -25,6 +25,8 @@ Each version is a complete static HTML document. Reading, navigation and languag
 
 The profile shows Jolly Schwarz's original photograph as a static greyscale image. Only the orbital background uses WebGL.
 
+Shared links use the profile's sunrise invitation in the linked page's language. All three pages include the preview directly in their HTML and point to the same 1200×630 JPEG, `assets/solar/sun-flare-share.v1.jpg`. It shows the Sun at 15 s: render at 3600×1440, crop 1920×1008 from (1680, 432), then downscale and encode at quality 0.83. The plasma loop stays visible in a square centre crop.
+
 The owner explicitly limited this website to these three languages. Book titles and links follow the chosen edition in `content/books.json`, with matching language attributes. The owner prefers an English edition when no Polish edition is available. All surrounding text and accessibility labels are translated. German and Polish translations are AI-assisted; independent language review is pending.
 
 ## Edit and check

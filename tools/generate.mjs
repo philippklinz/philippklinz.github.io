@@ -60,21 +60,33 @@ const icons = [
 ];
 function head(lang, t, prefix, is404 = false) {
   const url = baseURL + (lang === 'en' ? '' : `${lang}/`);
+  const description = esc(is404 ? t.ui.notFoundText : t.header.invitation);
+  const shareImage = esc(baseURL + 'assets/solar/sun-flare-share.v1.jpg');
   return `<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0c0d0e">
 <title>${esc(is404 ? t.ui.notFound + ' — Philipp Klinz' : t.meta.title)}</title>
-<meta name="description" content="${esc(t.meta.description)}">
+<meta name="description" content="${description}">
 ${is404 ? '<meta name="robots" content="noindex">' : `<link rel="canonical" href="${esc(url)}">
 ${languages.map(([tag]) => `<link rel="alternate" hreflang="${tag}" href="${esc(baseURL + (tag === 'en' ? '' : tag + '/'))}">`).join('\n')}
 <link rel="alternate" hreflang="x-default" href="${esc(baseURL)}">
 <meta property="og:type" content="website">
+<meta property="og:site_name" content="Philipp Klinz">
+${languages.map(([tag,,locale]) => `<meta property="og:locale${tag===lang?'':':alternate'}" content="${locale}">`).join('\n')}
 <meta property="og:title" content="${esc(t.meta.title)}">
-<meta property="og:description" content="${esc(t.meta.description)}">
+<meta property="og:description" content="${description}">
 <meta property="og:url" content="${esc(url)}">
-<meta property="og:image" content="${esc(baseURL + 'assets/philipp-klinz.jpg')}">
-<meta property="og:image:alt" content="${esc(t.ui.portrait)}">`}
+<meta property="og:image" content="${shareImage}">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="${esc(t.meta.shareImageAlt)}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="${esc(t.meta.title)}">
+<meta name="twitter:description" content="${description}">
+<meta name="twitter:image" content="${shareImage}">
+<meta name="twitter:image:alt" content="${esc(t.meta.shareImageAlt)}">`}
 <link rel="icon" href="${prefix}assets/favicon.svg${assetQuery}" type="image/svg+xml" sizes="any">
 <link rel="preload" href="${prefix}assets/fonts/LiberationSansWeb-Regular.latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="${prefix}assets/fonts/LiberationSansWeb-Bold.latin.woff2" as="font" type="font/woff2" crossorigin>
