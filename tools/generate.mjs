@@ -92,7 +92,7 @@ function page(lang, nativeName) {
   const posters = Object.keys(flights).map(id=>`<picture id="scene-${id}"><source media="(orientation: portrait)" srcset="${prefix+solarAsset(id,'tall')}"><img src="${prefix+solarAsset(id,'wide')}" width="2560" height="1440" alt="" role="presentation" loading="lazy"></picture>`).join('\n  ');
   const controlLabel = label => `<span class="module-label">${esc(label)}</span>`;
   const readout = (label, code, value) => `${controlLabel(label)}<span class="control-value"><span><span class="readout-code"${code?'':' hidden'}><b>${esc(code)}</b> / </span><span class="readout-value">${esc(value)}</span></span><span class="chevron" aria-hidden="true"></span></span>`;
-  const files = [['profile',t.header.profileTab],['skills',t.skills.label],['books',t.header.booksTab],['interests',t.header.interestsTab],['imprint',t.legal.title]];
+  const files = [['profile',t.header.profileTab],['skills',t.skills.label],['personal',t.header.personalTab],['imprint',t.legal.title]];
   const digits = n => String(n).padStart(2,'0');
   const count = digits(files.length);
   const strip = i => `<div class="module-label" aria-hidden="true"><span>${esc(files[i][1])}</span><span>PK–${digits(i+1)}</span></div>`;
@@ -126,17 +126,16 @@ function page(lang, nativeName) {
           ${strip(1)}<div class="file-body"><h2 id="skills-title">${esc(t.skills.title)}</h2><p>${esc(t.skills.intro)}</p>
           <div class="skills-grid">${t.skills.groups.map((group, i) => `<article class="skill"><div class="skill-heading">${icon(icons[i], 'skill-icon')}<h3>${esc(group.title)}</h3></div><ul>${group.items.map(item => `<li>${esc(item)}</li>`).join('')}</ul></article>`).join('\n')}</div></div>
         </section>
-        <section id="books" class="hero-panel" aria-labelledby="books-title">
-          ${strip(2)}<div class="file-body"><h2 id="books-title">${esc(t.books.title)}</h2><div class="book-list">${books.map(book => {
+        <section id="personal" class="hero-panel" aria-labelledby="tab-personal">
+          ${strip(2)}<div class="file-body"><h2 id="books">${esc(t.books.title)}</h2><div class="book-list">${books.map(book => {
             const edition = book.editions[lang] ?? book.editions.en;
             return `<article class="book"><p class="file-meta">${esc(book.author)}</p><h3 lang="${edition.language}"><a href="${esc(edition.url)}" hreflang="${edition.language}" rel="external" aria-label="${esc(edition.title)} · ${esc(edition.shop)}">${esc(edition.title)}</a></h3></article>`;
-          }).join('\n')}</div></div>
-        </section>
-        <section id="interests" class="hero-panel" aria-labelledby="interests-title">
-          ${strip(3)}<div class="file-body"><h2 id="interests-title">${esc(t.interests.title)}</h2><p><strong>${esc(t.interests.question)}</strong></p><p>${esc(t.interests.description)}</p></div>
+          }).join('\n')}</div>
+            <h2 id="interests">${esc(t.interests.title)}</h2><p><strong>${esc(t.interests.question)}</strong></p><p>${esc(t.interests.description)}</p>
+          </div>
         </section>
         <section id="imprint" class="hero-panel" aria-labelledby="imprint-title">
-          ${strip(4)}<div class="file-body legal-copy">
+          ${strip(3)}<div class="file-body legal-copy">
             <h2 id="imprint-title">${esc(t.legal.title)}</h2>
             <p>${esc(t.legal.disclosure)}</p>
             <section class="legal-section">

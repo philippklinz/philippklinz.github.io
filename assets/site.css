@@ -143,7 +143,7 @@ summary::-webkit-details-marker { display: none; }
 }
 .file-body:focus-visible { outline-offset: -3px; }
 
-/* One reading scale for all five records. Text links use the body face even
+/* One reading scale for all records. Text links use the body face even
    inside a book heading; the underline identifies the action. */
 .file-body, .file-body a { font: 1rem/1.5 var(--mo-font); }
 .file-body :is(h1, h2) { font-size: 1.5rem; line-height: 1.25; font-weight: 700; color: var(--mo-text-strong); }
@@ -155,7 +155,7 @@ summary::-webkit-details-marker { display: none; }
 .file-body > * + * { margin-block-start: .75rem; }
 .file-body ul { padding-inline-start: 1.6rem; }
 .file-body li + li { margin-block-start: .125rem; }
-.profile-copy, .legal-section { padding-block-start: .75rem; border-block-start: 1px solid #777b6a70; }
+.profile-copy, .legal-section, .file-body > * + h2 { padding-block-start: .75rem; border-block-start: 1px solid #777b6a70; }
 .identity { display: grid; grid-template-columns: minmax(0,1fr) min(25%,6rem); align-items: stretch; gap: .75rem; }
 .identity > div, .book { display: grid; align-content: start; gap: .25rem; }
 .hero-portrait {
@@ -252,9 +252,8 @@ summary::-webkit-details-marker { display: none; }
   }
   .hud-grid { grid-template-columns: minmax(0,1fr); gap: .35rem; }
   .index-module .module-label, .index-scale { display: none; }
-  .hero-tabs { grid-template-columns: repeat(6,minmax(0,1fr)); padding: 3px; }
-  .hero-tabs a { grid-column: span 2; justify-content: flex-start; min-width: 0; min-height: 2.5rem; padding: .3rem .4rem; gap: .4rem; font-size: .8rem; overflow-wrap: anywhere; }
-  .hero-tabs a:nth-last-child(-n+2) { grid-column: span 3; }
+  .hero-tabs { grid-template-columns: repeat(2,minmax(0,1fr)); padding: 3px; }
+  .hero-tabs a { justify-content: flex-start; min-width: 0; min-height: 2.5rem; padding: .3rem .4rem; gap: .4rem; font-size: .8rem; overflow-wrap: anywhere; }
   .hero-panels { background: rgb(12 16 16 / .92); }
   .hud-caption { text-shadow: 0 1px 4px #000; }
 }
@@ -266,9 +265,6 @@ summary::-webkit-details-marker { display: none; }
   #content-toggle .control-value { min-inline-size: 10ch; }
   .hud-caption { gap: .45rem; }
   .caption-rule { display: none; }
-  .hero-tabs { grid-template-columns: repeat(2,minmax(0,1fr)); }
-  .hero-tabs a, .hero-tabs a:nth-last-child(-n+2) { grid-column: auto; }
-  .hero-tabs a:last-child { grid-column: 1 / -1; }
 }
 @media (max-width: 400px) {
   .hero-tabs a { font-size: .76rem; }

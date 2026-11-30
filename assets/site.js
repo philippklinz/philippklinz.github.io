@@ -77,13 +77,6 @@
       document.querySelector('#main').focus();
     });
   }
-  function slideFromURL() {
-    const url = new URL(location.href);
-    const anchor = url.hash.slice(1);
-    if (slideIds.includes(anchor)) return anchor;
-    const requested = url.searchParams.get('slide');
-    return slideIds.includes(requested) ? requested : 'profile';
-  }
   function selectSlide(id, writeURL = false) {
     activeSlide = slideIds.includes(id) ? id : 'profile';
     panels.forEach(panel => {
@@ -157,7 +150,16 @@
     hudResize.observe(footer);
     measureLayout();
     const restoreSlide = () => {
-      selectSlide(slideFromURL());
+      const url = new URL(location.href);
+      const target = [url.hash.slice(1), url.searchParams.get('slide')]
+        .map(id => id ? document.getElementById(id) : null)
+        .find(el => el?.closest('.hero-panel'));
+      selectSlide(target?.closest('.hero-panel').id);
+      // Subsection links (#books, #interests) open and scroll the same reader.
+      if (target && target.id !== activeSlide) {
+        const body = readingArea();
+        body.scrollTop += target.getBoundingClientRect().top - body.getBoundingClientRect().top - parseFloat(getComputedStyle(body).paddingTop);
+      }
       if (contentToggle) restoreVisibility();
     };
     restoreSlide();

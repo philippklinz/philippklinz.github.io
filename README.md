@@ -2,7 +2,7 @@
 
 Personal website for **Philipp Klinz**, hosted through GitHub Pages. The canonical address is **https://philipp-klinz.net/**.
 
-**`cassette-orbit`** is a new composition based on `main`: a full-viewport close pass over a dark planet, sunlight grazing its right-hand limb. Two compact HUD modules sit on the night side. The index selects the profile, skills, books, interests or legal notice (05). The reading frame keeps its top edge when switching records and grows down to fit the text. On desktop its maximum height leaves equal top and bottom margins. On narrow screens the index sits above the reader, and the reader can extend to 1 rem above the lower control HUD. Longer text scrolls beneath the record label. The lower HUD contains the orbit and language selectors and a button to hide or show the dossier.
+**`cassette-orbit`** is a new composition based on `main`: a full-viewport close pass over a dark planet, sunlight grazing its right-hand limb. Two compact HUD modules sit on the night side. The index has four records: Profile, Skills, Personal and Legal notice. Personal brings together favourite books and interests, in that order. The reading frame keeps its top edge when switching records and grows down to fit the text. On desktop its maximum height leaves equal top and bottom margins. On narrow screens the index sits above the reader, and the reader can extend to 1 rem above the lower control HUD. Longer text scrolls beneath the record label. The lower HUD contains the orbit and language selectors and a button to hide or show the dossier.
 
 ### Making the view
 
@@ -20,7 +20,7 @@ Personal website for **Philipp Klinz**, hosted through GitHub Pages. The canonic
 - German: `de/index.html`
 - Polish: `pl/index.html`
 
-Each version is a complete static HTML document. Reading, navigation and language selection work without JavaScript; all five panels are then shown in sequence. JavaScript enables the manual tabs and preserves the selected panel and current section when changing language. Tabs support arrow keys, Home and End, with no automatic rotation. The selected panel is recorded in the URL. The site contains no analytics, cookies, remote translation service or external runtime service. All assets are served locally.
+Each version is a complete static HTML document. Reading, navigation and language selection work without JavaScript; all panels are then shown in sequence. JavaScript enables the manual tabs and preserves the selected panel and current section when changing language. Tabs support arrow keys, Home and End, with no automatic rotation. The selected panel is recorded in the URL. The site contains no analytics, cookies, remote translation service or external runtime service. All assets are served locally.
 
 The profile shows Jolly Schwarz's original photograph as a static greyscale image. Only the orbital background uses WebGL.
 

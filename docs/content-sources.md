@@ -2,7 +2,7 @@
 
 The owner supplied a screenshot headed “What I work with” and a portrait named `jupp-.jpg`. The English skills list follows that screenshot; British English spelling is used consistently. The portrait is copied byte-for-byte, with cropping and greyscale controlled only by CSS.
 
-The owner requested a portrait credit linked to https://jollyschwarz.com/, with proper capitalisation and translated wording: “Portrait by Jolly Schwarz” in English, “Porträt von Jolly Schwarz” in German and “Portret autorstwa Jolly Schwarz” in Polish. This is followed by the open-source credits in the legal notice (record 05 in the HUD).
+The owner requested a portrait credit linked to https://jollyschwarz.com/, with proper capitalisation and translated wording: “Portrait by Jolly Schwarz” in English, “Porträt von Jolly Schwarz” in German and “Portret autorstwa Jolly Schwarz” in Polish. This is followed by the other credits in the legal notice.
 
 ## Legal notice and contact
 
@@ -20,7 +20,7 @@ The owner subsequently supplied a profile reference and approved its title, “S
 
 ## Interests
 
-The owner provided the question “Wie entwickeln wir die Welt von morgen?” and specified the interests in this order: computer science, physics, astronomy and anthropology. The interests panel uses this order in all three languages.
+The owner provided the question “Wie entwickeln wir die Welt von morgen?” and specified the interests in this order: computer science, physics, astronomy and anthropology. The question and interests follow the three favourite books in the Personal record in all three languages.
 
 ## Favourite books
 
