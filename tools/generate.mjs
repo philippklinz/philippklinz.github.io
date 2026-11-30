@@ -157,8 +157,8 @@ function page(lang, nativeName) {
                 <li><a href="https://jollyschwarz.com/">${esc(t.ui.portraitCredit)}</a></li>
                 <li><a href="https://github.com/philippklinz/LiberationFontsWeb">LiberationFontsWeb</a></li>
                 <li><a href="https://science.nasa.gov/photojournal/cassinis-best-maps-of-jupiter-cylindrical-map/" title="${esc(t.credits.jupiterMap)} · PIA07782">Cassini · NASA/JPL/Space Science Institute</a></li>
+                <li>${esc(t.credits.orbitalImplementation)}</li>
               </ul>
-              <p>${esc(t.credits.orbitalImplementation)}</p>
             </section>
           </div>
         </section>
