@@ -18,7 +18,7 @@ The owner subsequently approved these changes to all three skills lists: remove 
 
 The owner subsequently supplied a profile reference and approved its title, “Systems Architect & DevOps Engineer”, and its description about software platforms, infrastructure, data-driven solutions, Linux systems, data analysis and production operations. The name in the reference is replaced with Philipp Klinz. No past-project material has been supplied yet.
 
-The owner requested a closing paragraph inviting visitors to experience sunrises in the solar system. It names the three planetary views available on the site: Venus, Jupiter and Saturn.
+The owner requested a closing paragraph inviting visitors to experience sunrises in our solar system. Keep the invitation open-ended as more views may be added.
 
 ## Interests
 
