@@ -1,13 +1,16 @@
-import { flights, solarAsset } from './orbit-flight.mjs';
+import { flights } from './orbit-flight.mjs';
 import { createSolarRenderer, mapURL } from './orbit-render.mjs';
 
 function enterObservatory(canvas) {
   const doc=document, root=doc.body, reduced=matchMedia('(prefers-reduced-motion: reduce)');
   const menu=doc.querySelector('#orbit-picker'), trigger=menu.querySelector('summary');
   const choices=[...menu.querySelectorAll('[data-flight]')], meter=doc.querySelector('#orbit-progress');
-  const scene=canvas.parentElement, posters=new Map([[root.dataset.orbit,scene.querySelector('picture')]]);
-  const paths=new Map(choices.map(link=>[link.dataset.flight,new URL(link.href).pathname]));
-  let current=root.dataset.orbit, ticket=0, renderer, mapPromise, mapped=false, lost=false;
+  const scene=canvas.parentElement;
+  function sceneFromURL(){
+    const id=new URL(location.href).searchParams.get('scene');
+    return Object.hasOwn(flights,id)?id:'jupiter';
+  }
+  let current, ticket=0, renderer, mapPromise, mapped=false, lost=false;
   let raf=0, timer=0, elapsed=0, since=null, playing=false;
   const wantsLive=()=>!reduced.matches && !navigator.connection?.saveData && !lost;
 
@@ -16,12 +19,13 @@ function enterObservatory(canvas) {
     const name=entry.querySelector('.readout-value').textContent;
     const code=flights[id].number;
     trigger.querySelector('b').textContent=code;
+    trigger.querySelector('.readout-code').hidden=false;
     trigger.querySelector('.readout-value').textContent=name;
     trigger.setAttribute('aria-label',`${trigger.dataset.label}: ${name}`);
     for(const a of choices){
       if(a===entry) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current');
     }
-    root.dataset.orbit=id;root.dataset.orbitFile=flights[id].page;
+    root.dataset.orbit=id;
     window.dispatchEvent(new Event('orbitviewchange'));
   }
   function stage(step,key) {
@@ -35,16 +39,6 @@ function enterObservatory(canvas) {
     // On entry, at black, or with reduced motion there is nothing to wait for.
     const fade=scene.getAnimations().find(a=>a.transitionProperty==='opacity');
     if(fade)await fade.finished.catch(()=>{});
-  }
-  function posterFor(id) {
-    if(!posters.has(id)){
-      const picture=scene.querySelector('picture').cloneNode(true);
-      const asset=format=>new URL(`../${solarAsset(id,format)}`,import.meta.url).href;
-      picture.querySelector('source').srcset=asset('tall');
-      picture.querySelector('img').src=asset('wide');
-      posters.set(id,picture);
-    }
-    return posters.get(id);
   }
   function getMap() {
     if(!mapPromise){
@@ -110,8 +104,9 @@ function enterObservatory(canvas) {
     let steps=0;
     const advance=key=>{if(mine===ticket)stage(++steps,key);};
     const dark=fadeOut().then(()=>advance(steps?'optics':'chart'));
-    const next=posterFor(id);
-    const still=next.querySelector('img').decode().then(()=>true,()=>false);
+    const next=doc.getElementById(`scene-${id}`), image=next.querySelector('img');
+    image.loading='eager';
+    const still=image.decode().then(()=>true,()=>false);
     let live=await prepareLive(id,mine);
     if(!live)await still;
     if(mine!==ticket)return;
@@ -127,8 +122,8 @@ function enterObservatory(canvas) {
       if(mine!==ticket)return;
       if(!ready){stage(2,'unavailable');return;}
     }
-    const previous=scene.querySelector('picture');
-    if(previous!==next)previous.replaceWith(next);
+    scene.querySelector('.is-current')?.classList.remove('is-current');
+    next.classList.add('is-current');
     canvas.classList.toggle('lit',live);
     playing=live;
     stage(3,live?'contact':'still');
@@ -143,7 +138,7 @@ function enterObservatory(canvas) {
     load(id);
   });
   window.addEventListener('popstate',()=>{
-    const id=Object.keys(flights).find(key=>paths.get(key)===location.pathname)??'jupiter';
+    const id=sceneFromURL();
     if(id!==current)load(id);
   });
   reduced.addEventListener('change',()=>load(current));
@@ -153,7 +148,8 @@ function enterObservatory(canvas) {
     event.preventDefault();lost=true;renderer=undefined;mapped=false;load(current);
   });
   canvas.addEventListener('webglcontextrestored',()=>{lost=false;load(current);});
-  load(current);
+  scene.classList.add('is-managed');
+  load(sceneFromURL());
 }
 const sky=document.querySelector('#orbit-sky');
 if(sky)enterObservatory(sky);

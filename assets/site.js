@@ -22,14 +22,12 @@
   const updateRouteLinks = () => {
     document.querySelectorAll('.language-link, [data-flight]').forEach(link => {
       const destination = new URL(link.href);
-      if(link.classList.contains('language-link')){
-        destination.pathname=destination.pathname.replace(/[^/]+$/,document.body.dataset.orbitFile);
-      }
-      const version = destination.searchParams.get('v');
       destination.search = location.search;
-      // Preserve the target build, even when the current URL has an older v.
-      if (version) destination.searchParams.set('v', version);
       destination.hash = location.hash;
+      if (link.dataset.flight) {
+        destination.searchParams.set('scene', link.dataset.flight);
+        if (!document.body.dataset.orbit || destination.hash.startsWith('#scene-')) destination.hash = `scene-${link.dataset.flight}`;
+      }
       link.href = destination.href;
     });
   };

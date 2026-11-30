@@ -22,14 +22,8 @@ Book titles and author names identify the owner's favourite books. Product pages
 
 The WOFF2 files in `assets/fonts/` are unmodified copies from [LiberationFontsWeb](https://github.com/philippklinz/LiberationFontsWeb/tree/991e89ba225875d100b5bc4048626e8b6ac93927) (also on [Codeberg](https://codeberg.org/philippklinz/LiberationFontsWeb)). They remain under the **SIL Open Font License 1.1**, reproduced with the copyright notices in `assets/fonts/LICENSE`. `fonts.css` contains the corresponding upstream face declarations.
 
-The HUD uses Liberation Sans Web and Liberation Mono Web. The supplied package also includes Serif Regular. Fonts load locally, with `font-display: swap`; no font CDN is used.
+The site includes Liberation Sans Web and Liberation Mono Web in Regular and Bold, with Latin and Latin Extended subsets. Fonts load locally with `font-display: swap`.
 
 ## Development tools
 
-[Node.js](https://github.com/nodejs/node/blob/main/LICENSE) runs the static generator; [Python](https://docs.python.org/3/license.html) runs the HTML checks. The offline cloud baker uses [FFmpeg](https://ffmpeg.org/legal.html) and its [libwebp](https://github.com/webmproject/libwebp/blob/main/COPYING) encoder. These tools are not distributed as browser dependencies.
-
-## Archived assets for cached pages
-
-- `assets/vendor/three-r180/` contains the unmodified [Three.js r180](https://github.com/mrdoob/three.js/tree/r180) builds and their [MIT licence](assets/vendor/three-r180/LICENSE). Earlier portrait modules used them; the current profile displays a static image.
-- `assets/modern-objectivity.css` is the unmodified [Modern Objectivity](https://github.com/philippklinz/modern-objectivity-style/tree/4301cfc75e7732550bc9d078cee5edeae49ce8d6) stylesheet with its original [GPL-2.0-only licence](assets/modern-objectivity.LICENSE.txt). Earlier pages referenced it. Cassette Orbit loads its own stylesheet.
-- `tools/bake-weather.mjs` and `orbit-*.v1.webp` in the root of `assets/` belong to the earlier, entirely procedural planet. Those published files are retained for cached pages.
+[Node.js](https://github.com/nodejs/node/blob/main/LICENSE) runs the static generator; [Python](https://docs.python.org/3/license.html) runs the HTML checks. Neither is a browser dependency.

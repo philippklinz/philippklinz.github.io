@@ -1,5 +1,5 @@
 /* Cassette Orbit · a screen overlay. Keep the sunlit limb free of panels. */
-:root, :root[data-theme] {
+:root {
   color-scheme: dark;
   --mo-font: "Liberation Sans Web", "Liberation Sans", Arial, sans-serif;
   --mo-mono: "Liberation Mono Web", "Liberation Mono", monospace;
@@ -43,6 +43,10 @@ button, summary, a { touch-action: manipulation; }
 .orbit-scene { position: fixed; z-index: -1; overflow: hidden; background: #000; opacity: 1; transition: opacity 800ms ease-out; }
 .orbit-boot .orbit-scene, .orbit-scene.is-dark { opacity: 0; transition-duration: 350ms; transition-timing-function: ease-in; }
 .orbit-scene img { object-fit: cover; object-position: 72% center; }
+.orbit-scene picture { display: none; }
+.orbit-scene picture.is-current,
+html:not(.orbit-boot) .orbit-scene:not(.is-managed) picture:target,
+html:not(.orbit-boot) .orbit-scene:not(.is-managed, :has(picture:target)) #scene-jupiter { display: block; }
 #orbit-sky { opacity: 0; }
 #orbit-sky.lit { opacity: 1; }
 .skip-link {
@@ -281,7 +285,7 @@ summary::-webkit-details-marker { display: none; }
   #orbit-sky { display: none; }
 }
 @media print {
-  :root, :root[data-theme] { color-scheme: light; --mo-bg: white; --mo-text: #111; --mo-text-strong: #111; --file-subhead: #111; --mo-accent: #222; --mo-muted: #333; --instrument: #333; }
+  :root { color-scheme: light; --mo-bg: white; --mo-text: #111; --mo-text-strong: #111; --file-subhead: #111; --mo-accent: #222; --mo-muted: #333; --instrument: #333; }
   .orbit-body, #main, .hud-grid, .hero-panel[hidden] { display: block !important; }
   .hero[inert] { visibility: visible; }
   .orbit-scene, .skip-link, .index-module, .corners::before, .corners::after, .hud-caption, .module-label, .footer { display: none; }

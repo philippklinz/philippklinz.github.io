@@ -4,8 +4,6 @@ The owner supplied a screenshot headed “What I work with” and a portrait nam
 
 The owner requested a portrait credit linked to https://jollyschwarz.com/, with proper capitalisation and translated wording: “Portrait by Jolly Schwarz” in English, “Porträt von Jolly Schwarz” in German and “Portret autorstwa Jolly Schwarz” in Polish. This is followed by the open-source credits in the legal notice (record 05 in the HUD).
 
-An earlier version used Three.js for a subtle moving portrait. For Cassette Orbit the owner chose a static black-and-white photograph.
-
 ## Legal notice and contact
 
 The owner explicitly confirmed that the website has no commercial use and requested a small disclosure under § 25(5) of the Austrian Media Act, naming Philipp Klinz and Vienna's 17th district as the place of residence. The supplied contact mailbox uses the local part `ihaveabadcaseofdiarrhea` at the site's domain. The address and mail link are assembled in JavaScript from an encoded value; a readable `[at]` / `[dot]` fallback remains available without scripts. This deters simple harvesting only, not crawlers that decode the value or execute JavaScript.

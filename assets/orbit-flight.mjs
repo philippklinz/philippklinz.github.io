@@ -9,18 +9,18 @@ const cross = (a,b) => [a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b
 const solarOrbit=1.25, encounter=30; // solar radii; seconds of composed flight
 
 export const flights = {
-  sun: { page:'sun.html', number:'00', distance:solarOrbit, latitude:8, lens:.32,
+  sun: { number:'00', distance:solarOrbit, latitude:8, lens:.32,
     rate:Math.acos(1/solarOrbit)/encounter, encounter },
   // For Venus the visible radius is the opaque cloud deck, not the rocky surface.
-  venus: { page:'venus.html', number:'02', distance:1.62, polar:1,
+  venus: { number:'02', distance:1.62, polar:1,
     au:.72333, latitude:9, lens:.235, rate:.0028, sunrise:6.5, roll:-.22,
     limbAngle:.20, edge:[.65,.72], pitch:[-.076,.035], moons:[] },
-  jupiter: { page:'index.html', number:'05', distance:1.94, polar:66854/71492,
+  jupiter: { number:'05', distance:1.94, polar:66854/71492,
     au:5.20, latitude:-12, lens:.235, rate:.0034, sunrise:5.5, roll:-.115,
     limbAngle:-.30, edge:[.82,.74], pitch:[-.305,-.085],
     // Planetocentric orbital radius, physical radius, phase, period in days.
     moons:[[9.39,.02183,139,3.551], [14.97,.03685,147.5,7.155]] }, // Europa, Ganymede
-  saturn: { page:'saturn.html', number:'06', distance:3.25, polar:54364/60268,
+  saturn: { number:'06', distance:3.25, polar:54364/60268,
     au:9.58, latitude:24, lens:.26, rate:.0029, sunrise:6.5, roll:.155,
     limbAngle:.25, edge:[.71,.665], pitch:[-.122,-.013],
     moons:[[20.27,.04273,160,15.945], [8.74,.01267,166,4.518]] } // Titan, Rhea

@@ -1,27 +1,12 @@
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
+import { dirname } from 'node:path';
 import { createHash } from 'node:crypto';
 import { languages } from './languages.mjs';
 import { flights, solarAsset } from '../assets/orbit-flight.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const checkOnly = process.argv.includes('--check');
-const hash = content => createHash('sha256').update(content).digest('hex').slice(0, 16);
-// Keep each published asset filename immutable so cached HTML stays compatible.
-const assetFiles = ['assets/site.css', 'assets/site.js', 'assets/orbit-flight.mjs', 'assets/orbit-sun.mjs', 'assets/orbit-render.mjs', 'assets/orbit.mjs'];
-const versionedAssets = {};
-for (const path of assetFiles) {
-  let content = await readFile(root + path, 'utf8');
-  // Publish in dependency order so a cached module never imports a newer shader.
-  if(path.endsWith('.mjs'))content=content.replace(/from '\.\/([\w-]+\.mjs)'/g,(_,file)=>{
-    const target=versionedAssets[`assets/${file}`];
-    if(!target)throw Error(`${path}: unpublished dependency ${file}`);
-    return `from './${target.slice('assets/'.length)}'`;
-  });
-  const versionedPath = path.replace(/\.(css|js|mjs)$/, `.${hash(content)}.$1`);
-  versionedAssets[path] = versionedPath;
-  await output(versionedPath, content);
-}
 const config = JSON.parse(await readFile(root + 'site.config.json', 'utf8'));
 const baseURL = config.siteURL.replace(/\/$/, '') + '/';
 const siteHost = new URL(baseURL).hostname;
@@ -53,10 +38,9 @@ for (const book of books) {
     if (!edition?.title || !edition.shop || !languages.some(([tag]) => tag === edition.language) || new URL(edition.url).protocol !== 'https:') throw new Error(`${book.id}: invalid ${lang} book edition`);
   }
 }
-const pageVersion = hash(JSON.stringify({ config, catalogue, books, versionedAssets }) + await readFile(fileURLToPath(import.meta.url), 'utf8'));
 const contact = { user: 'ihaveabadcaseofdiarrhea', host: 'philipp-klinz.net' };
 const encodedEmail = Buffer.from(`${contact.user}@${contact.host}`).toString('base64');
-const route = (lang,id='jupiter') => (lang==='en'?'':`${lang}/`)+flights[id].page;
+const route = lang => (lang==='en'?'':`${lang}/`)+'index.html';
 const icon = (paths, cls = '') => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">${paths}</svg>`;
 const icons = [
   '<path d="m12 2 9 5v10l-9 5-9-5V7Z"/>',
@@ -91,27 +75,29 @@ ${languages.map(([tag]) => `<link rel="alternate" hreflang="${tag}" href="${esc(
 <link rel="preload" href="${prefix}assets/fonts/LiberationSansWeb-Regular.latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="${prefix}assets/fonts/LiberationSansWeb-Bold.latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${prefix}assets/fonts/fonts.css">
-<link rel="stylesheet" href="${prefix + versionedAssets['assets/site.css']}">`;
+<link rel="stylesheet" href="${prefix}assets/site.css">`;
 }
-function page(lang, nativeName, id) {
+function page(lang, nativeName) {
   const t = catalogue[lang];
   const prefix = lang === 'en' ? './' : '../';
-  const languageLinks = languages.map(([tag, name]) => `<a class="footer-choice language-link" href="${prefix + route(tag,id)}?v=${pageVersion}" lang="${tag}" hreflang="${tag}"${tag === lang ? ' aria-current="page"' : ''}><span aria-hidden="true"><b>${esc(tag)}</b> /</span>${esc(name)}</a>`).join('\n');
-  const orbitLinks = Object.entries(flights).map(([key,f])=>`<a class="footer-choice" data-flight="${key}" href="${prefix + route(lang,key)}?v=${pageVersion}"${key===id?' aria-current="page"':''}><span aria-hidden="true"><b>${f.number}</b> /</span><span class="readout-value">${esc(t.orbit[key])}</span></a>`).join('\n');
+  const languageLinks = languages.map(([tag, name]) => `<a class="footer-choice language-link" href="${prefix + route(tag)}" lang="${tag}" hreflang="${tag}"${tag === lang ? ' aria-current="page"' : ''}><span aria-hidden="true"><b>${esc(tag)}</b> /</span>${esc(name)}</a>`).join('\n');
+  // The fragment also selects a still in browsers without JavaScript.
+  const orbitLinks = Object.entries(flights).map(([id,f])=>`<a class="footer-choice" data-flight="${id}" href="?scene=${id}#scene-${id}"><span aria-hidden="true"><b>${f.number}</b> /</span><span class="readout-value">${esc(t.orbit[id])}</span></a>`).join('\n');
+  const posters = Object.keys(flights).map(id=>`<picture id="scene-${id}"><source media="(orientation: portrait)" srcset="${prefix+solarAsset(id,'tall')}"><img src="${prefix+solarAsset(id,'wide')}" width="2560" height="1440" alt="" role="presentation" loading="lazy"></picture>`).join('\n  ');
   const controlLabel = label => `<span class="module-label">${esc(label)}</span>`;
-  const readout = (label, code, value) => `${controlLabel(label)}<span class="control-value"><span><b>${esc(code)}</b> / <span class="readout-value">${esc(value)}</span></span><span class="chevron" aria-hidden="true"></span></span>`;
+  const readout = (label, code, value) => `${controlLabel(label)}<span class="control-value"><span><span class="readout-code"${code?'':' hidden'}><b>${esc(code)}</b> / </span><span class="readout-value">${esc(value)}</span></span><span class="chevron" aria-hidden="true"></span></span>`;
   const files = [['profile',t.header.profileTab],['skills',t.skills.label],['books',t.header.booksTab],['interests',t.header.interestsTab],['imprint',t.legal.title]];
   const digits = n => String(n).padStart(2,'0');
   const count = digits(files.length);
   const strip = i => `<div class="module-label" aria-hidden="true"><span>${esc(files[i][1])}</span><span>PK–${digits(i+1)}</span></div>`;
   return `<!doctype html>
-<html lang="${lang}" data-theme="dark">
+<html lang="${lang}">
 <head>${head(lang, t, prefix)}</head>
-<body id="top" class="orbit-body" data-orbit="${id}" data-orbit-file="${flights[id].page}">
+<body class="orbit-body">
 <a class="skip-link" href="#main">${esc(t.ui.skip)}</a>
 <script>{const root=document.documentElement;root.classList.add('orbit-boot');setTimeout(()=>root.classList.remove('orbit-boot'),8500)}</script>
 <div class="orbit-scene" aria-hidden="true">
-  <picture><source media="(orientation: portrait)" srcset="${prefix+solarAsset(id,'tall')}"><img src="${prefix+solarAsset(id,'wide')}" width="2560" height="1440" alt="" role="presentation" fetchpriority="high"></picture>
+  ${posters}
   <canvas id="orbit-sky"></canvas>
 </div>
 <main id="main" tabindex="-1">
@@ -165,7 +151,6 @@ function page(lang, nativeName, id) {
               <ul>
                 <li><a href="https://jollyschwarz.com/">${esc(t.ui.portraitCredit)}</a></li>
                 <li><a href="https://github.com/philippklinz/LiberationFontsWeb">LiberationFontsWeb</a></li>
-                <li><a href="https://github.com/mrdoob/three.js/tree/r180">Three.js</a> (${esc(t.credits.earlierPortrait)})</li>
                 <li><a href="https://science.nasa.gov/photojournal/cassinis-best-maps-of-jupiter-cylindrical-map/" title="${esc(t.credits.jupiterMap)} · PIA07782">Cassini · NASA/JPL/Space Science Institute</a></li>
               </ul>
             </section>
@@ -182,7 +167,7 @@ function page(lang, nativeName, id) {
       ${controlLabel(t.controls.content)}<span class="control-value">${esc(t.controls.hide)}</span>
     </button>
     <details id="orbit-picker" class="footer-menu" name="footer-menus">
-      <summary class="footer-trigger" data-label="${esc(t.orbit.view)}" aria-label="${esc(t.orbit.view)}: ${esc(t.orbit[id])}">${readout(t.orbit.view, flights[id].number, t.orbit[id])}</summary>
+      <summary class="footer-trigger" data-label="${esc(t.orbit.view)}" aria-label="${esc(t.orbit.view)}">${readout(t.orbit.view, '', t.orbit.choose)}</summary>
       <nav class="footer-options" aria-label="${esc(t.orbit.view)}">${orbitLinks}</nav>
     </details>
     <details class="footer-menu languages" name="footer-menus">
@@ -191,8 +176,8 @@ function page(lang, nativeName, id) {
     </details>
   </div>
 </footer>
-<script src="${prefix + versionedAssets['assets/site.js']}" defer></script>
-<script type="module" src="${prefix + versionedAssets['assets/orbit.mjs']}"></script>
+<script src="${prefix}assets/site.js" defer></script>
+<script type="module" src="${prefix}assets/orbit.mjs"></script>
 </body>
 </html>
 `;
@@ -201,13 +186,12 @@ async function output(path, html) {
   if (checkOnly) {
     if (await readFile(root + path, 'utf8') !== html) throw new Error(`Generated file is out of date: ${path}`);
   } else {
-    const parent = path.slice(0, path.lastIndexOf('/'));
-    if (parent) await mkdir(root + parent, { recursive: true });
+    await mkdir(dirname(root + path), { recursive: true });
     await writeFile(root + path, html);
   }
 }
-for (const [lang, name] of languages) for(const id of Object.keys(flights)) await output(route(lang,id), page(lang,name,id));
+for (const [lang, name] of languages) await output(route(lang), page(lang,name));
 // A single Pages error document offers every supported language, even without JS.
 await output('404.html', `<!doctype html><html lang="en"><head>${head('en', source, baseURL, true)}</head><body><main class="container not-found"><h1>404</h1>${languages.map(([lang, name]) => `<article lang="${lang}"><span class="eyebrow">${esc(name)}</span><h2>${esc(catalogue[lang].ui.notFound)}</h2><p>${esc(catalogue[lang].ui.notFoundText)}</p><a href="${baseURL + route(lang)}">${esc(catalogue[lang].ui.home)}</a></article>`).join('\n')}</main></body></html>\n`);
 await output('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${languages.map(([lang]) => `<url><loc>${esc(baseURL + (lang === 'en' ? '' : lang + '/'))}</loc></url>`).join('')}</urlset>\n`);
-console.log(`${checkOnly ? 'Verified' : 'Generated'} ${Object.keys(flights).length} orbital views in 3 languages, a multilingual 404 and sitemap. ${sourceKeys.length} message leaves per language. Source: ${revision}`);
+console.log(`${checkOnly ? 'Verified' : 'Generated'} ${languages.length} language pages, a multilingual 404 and sitemap. ${Object.keys(flights).length} scenes share each page.`);

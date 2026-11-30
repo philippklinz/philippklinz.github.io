@@ -6,13 +6,13 @@ Personal website for **Philipp Klinz**, hosted through GitHub Pages. The canonic
 
 ### Making the view
 
-- Use **Orbital view** in the footer to switch between **00 / Sun** (`sun.html`), **02 / Venus** (`venus.html`), **05 / Jupiter** (`index.html`, the default) and **06 / Saturn** (`saturn.html`). Every language has all four routes. With JavaScript, switching keeps the dossier in place and supports Back/Forward.
+- Use **Orbital view** in the footer to switch between **00 / Sun**, **02 / Venus**, **05 / Jupiter** (default) and **06 / Saturn**. The path selects the language and `?scene=` selects its background, e.g. `/de/?scene=sun`. Switching keeps the dossier in place and supports Back/Forward.
 - A 3 px amber line spans **Content · Orbital view · Language**. It fills as the scene becomes ready and stays full. The controls work while the opening scene is black or a transfer is in progress. During a transfer, the outgoing planet fades to black over 350 ms while the destination loads. Its first rendered frame (or decoded still) fades in over 800 ms. Reduced motion skips both fades.
 - **00 / Sun** is a time-compressed, filtered solar view. The camera orbits at 1.25 solar radii from the centre. Above two spots on a slowly evolving granular photosphere, an erupting prominence rises, expands outward and crosses the camera at **30 s**. `assets/orbit-sun.mjs` samples the emitting plasma in three dimensions, stopping each ray at the photosphere. The warm colours and relative brightness are composed to show both layers together. The event repeats on the next orbit.
 - `assets/orbit-flight.mjs` sets the Sun's angular diameter from its nominal radius (695,700 km) and each planet's mean orbital distance. The flybys are time-compressed compositions, not ephemerides. From above [Venus's cloud deck](https://science.nasa.gov/venus/facts/) the Sun spans **0.737°** at 0.723 AU, compared with 0.533° at Earth. The scene is exposed for the clouds: the photosphere saturates white and grazing rays warm in a thin haze. The low-contrast ivory clouds are procedural; the solid ground is hidden. Venus has no moons or rings.
 - The Sun spans ~0.10° at Jupiter and ~0.056° at Saturn. At Jupiter its centre clears the limb after about 5½ seconds. Europa and Ganymede are projected and occluded in the same camera as the planet. At Saturn, rays intersect a tilted-in-view annular disk with the Cassini Division, Encke gap and shadows.
 - `assets/orbit-render.mjs` renders a full-screen triangle with a perspective camera, analytical silhouettes and pixel-filtered edges. Jupiter uses a locally served Cassini colour map, trilinear mipmaps, anisotropic filtering where available, and separate fine cloud structure. Saturn's bands and rings are procedural. The framebuffer follows device pixels within a 4K pixel budget; tabs in the background stop drawing.
-- With reduced motion, data saving, disabled JavaScript or a failed renderer, each route uses its own local still. To re-export them, open `tools/orbit-proof.html` over HTTP, choose the orbit and framing, and save its frame at 18 s to `assets/solar/` (2560×1440 or 1080×1920). Keep existing versioned assets when publishing changed imagery. Map provenance and processing are in [NOTICE.md](NOTICE.md).
+- With reduced motion, data saving or a failed renderer, the scene uses its local still. Without JavaScript the scene menu links to the stills by fragment (e.g. `#scene-sun`); the default is Jupiter. To re-export them, open `tools/orbit-proof.html` over HTTP, choose the orbit and framing, and save its frame at 18 s to `assets/solar/` (2560×1440 or 1080×1920). Map provenance and processing are in [NOTICE.md](NOTICE.md).
 
 ## Languages
 
@@ -41,11 +41,11 @@ node --test tools/check_flights.mjs
 python3 tools/check_html.py
 ```
 
-`tools/generate.mjs` maintains the twelve orbital pages, a multilingual error page and the sitemap from one shared template. The scenic editions have the same dossier and share its canonical language URL. The generator checks message coverage, empty values and source freshness. The source hash is SHA-256 of `JSON.stringify()` of the parsed English catalogue. Coverage checks establish structural completeness, not native-speaker validation.
+`tools/generate.mjs` writes one page per language, the multilingual error page and the sitemap. It checks message coverage, empty values and source freshness. The source hash is SHA-256 of `JSON.stringify()` of the parsed English catalogue. Coverage checks establish structural completeness, not native-speaker validation.
 
 Edit book editions in `content/books.json`; keep the title, language and destination together. The generator uses the English entry when an edition for the selected language is absent. A related book is not an equivalent translation: substitutions require the owner's choice.
 
-The generator also publishes content-hashed copies of the site CSS and JavaScript. Keep previously published copies: cached pages still refer to them. Language links carry a shared content version so switching languages after an update requests the matching page release. Canonical URLs stay clean; the selected slide and section survive the switch.
+The browser loads the CSS and JavaScript source files directly from `assets/`. Language links preserve the selected scene, dossier record and visibility.
 
 ## Publish
 

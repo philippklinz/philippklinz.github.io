@@ -1,7 +1,7 @@
 """Check published static pages, local destinations and supplied content counts."""
 from html.parser import HTMLParser
 from pathlib import Path
-from urllib.parse import urlsplit, unquote
+from urllib.parse import parse_qs, urlsplit, unquote
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -11,7 +11,7 @@ class Page(HTMLParser):
         self.path, self.ids, self.links = path, set(), []
         self.lang, self.skills, self.books = None, 0, 0
         self.h1, self.main = 0, 0
-        self.orbit, self.choices = None, {}
+        self.choices = {}
         self.feed(path.read_text())
 
     def handle_starttag(self, tag, pairs):
@@ -20,7 +20,6 @@ class Page(HTMLParser):
             assert attrs['id'] not in self.ids, (self.path, 'duplicate id', attrs['id'])
             self.ids.add(attrs['id'])
         if tag == 'html': self.lang = attrs.get('lang')
-        if tag == 'body': self.orbit = attrs.get('data-orbit')
         if tag == 'a' and 'data-flight' in attrs: self.choices[attrs['data-flight']] = attrs['href']
         if tag == 'h1': self.h1 += 1
         if tag == 'main': self.main += 1
@@ -34,11 +33,12 @@ class Page(HTMLParser):
         if tag in ('img', 'source') and 'srcset' in attrs:
             self.links.extend(candidate.strip().split()[0] for candidate in attrs['srcset'].split(','))
 
-routes = {'sun.html': 'sun', 'venus.html': 'venus', 'index.html': 'jupiter', 'saturn.html': 'saturn'}
-paths = {prefix + filename: lang for prefix, lang in [('', 'en'), ('de/', 'de'), ('pl/', 'pl')]
-         for filename in routes}
-paths['404.html'] = 'en'
+paths = {'index.html': 'en', 'de/index.html': 'de', 'pl/index.html': 'pl', '404.html': 'en'}
 pages = {(ROOT / path).resolve(): Page(ROOT / path) for path in paths}
+scenes = set(pages[ROOT / 'index.html'].choices)
+assert 'jupiter' in scenes, 'missing default scene'
+public_html = {file for folder in {file.parent for file in pages} for file in folder.glob('*.html')}
+assert public_html == set(pages), ('unexpected public pages', public_html ^ set(pages))
 for rel, lang in paths.items():
     path = (ROOT / rel).resolve()
     page = pages[path]
@@ -46,11 +46,11 @@ for rel, lang in paths.items():
     assert page.h1 == 1 and page.main == 1, (rel, 'landmarks')
     if rel != '404.html':
         assert page.skills == 10 and page.books == 3, (rel, 'content counts')
-        assert page.orbit == routes[path.name], (rel, 'initial orbit')
-        assert set(page.choices) == set(routes.values()), (rel, 'orbit links')
-        for target_id, link in page.choices.items():
-            static_target = pages[(path.parent / urlsplit(link).path).resolve()]
-            assert static_target.orbit == target_id and static_target.lang == lang, (rel, link)
+        assert set(page.choices) == scenes, (rel, 'orbit choices')
+        for scene, link in page.choices.items():
+            target = urlsplit(link)
+            assert not target.path and parse_qs(target.query) == {'scene': [scene]}, (rel, link)
+            assert target.fragment == f'scene-{scene}', (rel, 'missing static scene target')
     for link in page.links:
         parts = urlsplit(link)
         assert parts.scheme not in ('javascript', 'data'), (rel, 'unexpected URL', link)
@@ -61,4 +61,4 @@ for rel, lang in paths.items():
         assert target.is_file(), (rel, 'missing target', link)
         if parts.fragment and target in pages:
             assert unquote(parts.fragment) in pages[target].ids, (rel, 'missing anchor', link)
-print(f'PASS: {len(pages)-1} complete orbital pages, multilingual 404, language-specific static view links, content, assets and anchors.')
+print(f'PASS: {len(pages)-1} language pages, {len(scenes)} scene choices per page, 404, content, assets and anchors.')
