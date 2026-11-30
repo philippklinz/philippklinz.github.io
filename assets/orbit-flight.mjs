@@ -32,7 +32,7 @@ export const flights = {
     au:9.58, latitude:24, lens:.26, rate:.0029, sunrise:6.5, roll:.155,
     limbAngle:.25, edge:[.71,.665], pitch:[-.122,-.013],
     moons:[[20.27,.04273,160,15.945], [8.74,.01267,166,4.518]] }, // Titan, Rhea
-  neptune: { number:'08', posterVersion:3, distance:neptuneSystem.orbit, polar:24341/neptuneSystem.radius,
+  neptune: { number:'08', posterVersion:4, distance:neptuneSystem.orbit, polar:24341/neptuneSystem.radius,
     au:30.07, latitude:-17, lens:.26, rate:neptuneRate, sunrise:11, roll:-1.17,
     limbAngle:.28, limbOffset:[.928,.64], pitch:[.110,.344], moons:[] }
 };

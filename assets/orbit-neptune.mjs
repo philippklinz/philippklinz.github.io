@@ -88,10 +88,13 @@ void iceChord(vec3 o,vec3 d,vec3 light,float enter,float leave,float deckDepth,f
     float edges=smoothstep(.58,.69,level)*(1.-smoothstep(1.10,1.30,level));
     float mass=ds/iceHeight*2.4*cover*exp(-z*z)*edges*(t>deckDepth?1.-ground:1.);
     // At altitude r the lower deck hides the Sun below this *local* horizon.
-    float mu=dot(n,light), horizon=mu+sqrt(max(0.,1.-1./(r*r)));
+    float mu=dot(n,light), dip=sqrt(max(0.,1.-1./(r*r)));
     // At first light a grazing ray still crosses the haze above the main deck.
     float grazing=r*r*(1.-min(0.,mu)*min(0.,mu))-1.;
-    float direct=smoothstep(-solarRadius,solarRadius,horizon)*(.27+.73*smoothstep(0.,1.6*iceHeight,grazing));
+    float direct=smoothstep(-solarRadius,solarRadius,mu+dip)*(.27+.73*smoothstep(0.,1.6*iceHeight,grazing));
+    // Keep first contact a faint glint. The white core emerges only in the
+    // last quarter of the ice's height-dependent lead on the deck (mu = 0).
+    direct*=mix(.10,1.,smoothstep(-.25*dip,0.,mu));
     vec3 fill=mix(vec3(.092,.145,.206),vec3(.31,.39,.455),smoothstep(-.68,.04,mu));
     // Clouds scatter daylight back towards the observer even when the Sun is
     // behind the camera. Their thin edges transmit the blue deck through ice.a.
