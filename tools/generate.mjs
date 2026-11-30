@@ -152,7 +152,7 @@ function page(lang, nativeName) {
               <p>${esc(t.credits.reserved)}</p>
             </section>
             <section class="legal-section sources">
-              <h3 lang="en">SOURCES</h3>
+              <h3 lang="en">Sources</h3>
               <ul>
                 <li><a href="https://jollyschwarz.com/">${esc(t.ui.portraitCredit)}</a></li>
                 <li><a href="https://github.com/philippklinz/LiberationFontsWeb">LiberationFontsWeb</a></li>
