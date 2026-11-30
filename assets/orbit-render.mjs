@@ -1,20 +1,18 @@
-import { flightFrame, flights } from './orbit-flight.mjs';
+import { flightFrame, flights, neptuneVeil } from './orbit-flight.mjs';
 import { granuleMap, sunFragment, prominenceMesh, prominenceVertex, prominenceFragment } from './orbit-sun.mjs';
+import { neptuneFragment } from './orbit-neptune.mjs';
 
 // All bodies share one camera, one distant light, and distances in planet radii.
 // Analytic ray intersections avoid polygon silhouettes even at very close range.
 const vertex = `attribute vec2 point; void main(){ gl_Position=vec4(point,0.,1.); }`;
-const fragment = `
+const planetSpace = `
 precision highp float;
 uniform vec2 viewport;
 uniform vec3 eye, sol;
 uniform mat3 camera;
-uniform vec4 moonA, moonB;
-uniform float lens, polar, solarRadius, directSun, saturn, time;
-uniform bool venus;
-uniform sampler2D photo, grain;
+uniform float lens, polar, solarRadius, directSun, time;
+uniform sampler2D grain;
 const float pi=3.14159265359;
-const vec3 gold=vec3(1.,.709,.348);
 
 float hash(vec2 p){
   vec3 q=fract(p.xyx*.1031); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z);
@@ -25,6 +23,27 @@ float noise(vec2 p){
   vec2 f=fract(p); f=f*f*(3.-2.*f);
   return texture2D(grain,(floor(p)+.5+f)/256.).r-.5;
 }
+void planetRay(vec3 o,vec3 d,out float depth,out float altitude,out float tangent) {
+  o.y/=polar; d.y/=polar;
+  float dd=dot(d,d); tangent=-dot(o,d)/dd;
+  float impact=length(o+tangent*d);
+  altitude=impact-1.;
+  depth=tangent-sqrt(max(0.,(1.-impact)*(1.+impact))/dd);
+}
+float starlight(vec3 ray,float pixel){
+  vec2 p=vec2(atan(ray.x,ray.z),asin(ray.y))*104.;
+  vec2 cell=floor(p), centre=.12+.76*vec2(hash(cell+1.3),hash(cell+7.8));
+  float s=hash(cell+22.);
+  float radius=max(pixel*104.*.80,.037);
+  return step(.78,s)*(.08+.50*pow(hash(cell-8.),3.))*exp(-dot(fract(p)-centre,fract(p)-centre)/(radius*radius));
+}
+`;
+const fragment = planetSpace + `
+uniform vec4 moonA, moonB;
+uniform float saturn;
+uniform bool venus;
+uniform sampler2D photo;
+const vec3 gold=vec3(1.,.709,.348);
 vec2 curlUv(vec2 uv) {
   vec2 p=uv*vec2(1024.,2048.);
   float a=noise(p*.033), b=noise(p*.11+vec2(a*4.,13.));
@@ -60,20 +79,6 @@ float ringDensity(float r,float width) {
     +.075*sin(1390.*r+3.*sin(131.*r))*(1.-smoothstep(.001,.004,w));
   float encke=smoothstep(.001,.005+w,abs(r-2.214));
   return max(0.,(.21*c+1.29*b+.75*a*encke)*lanes);
-}
-void planetRay(vec3 o,vec3 d,out float depth,out float altitude,out float tangent) {
-  o.y/=polar; d.y/=polar;
-  float dd=dot(d,d); tangent=-dot(o,d)/dd;
-  float impact=length(o+tangent*d);
-  altitude=impact-1.;
-  depth=tangent-sqrt(max(0.,(1.-impact)*(1.+impact))/dd);
-}
-float starlight(vec3 ray,float pixel){
-  vec2 p=vec2(atan(ray.x,ray.z),asin(ray.y))*104.;
-  vec2 cell=floor(p), centre=.12+.76*vec2(hash(cell+1.3),hash(cell+7.8));
-  float s=hash(cell+22.);
-  float radius=max(pixel*104.*.80,.037);
-  return step(.78,s)*(.08+.50*pow(hash(cell-8.),3.))*exp(-dot(fract(p)-centre,fract(p)-centre)/(radius*radius));
 }
 void satellite(vec4 body,vec3 tint,vec3 ray,float pixel,inout vec3 col,inout float depth){
   vec3 delta=body.xyz-eye;
@@ -204,7 +209,7 @@ export function createSolarRenderer(canvas) {
   const gl=canvas.getContext('webgl',{alpha:false,depth:false,antialias:false,stencil:false,powerPreference:'low-power'});
   if(!gl) throw Error('WebGL unavailable');
   const programs=[], textures=[], buffers=[];
-  let quad, planets, star, threads, strands, elements, indexCount, spacing, active;
+  let quad, planets, neptune, star, threads, strands, elements, indexCount, spacing, active;
   function dispose(){ textures.forEach(t=>gl.deleteTexture(t)); buffers.forEach(b=>gl.deleteBuffer(b)); programs.forEach(p=>gl.deleteProgram(p)); }
   function program(fragmentSource,names,vertexSource=vertex){
     const prog=gl.createProgram();
@@ -254,14 +259,20 @@ export function createSolarRenderer(canvas) {
         const {size,pixels}=granuleMap();texture(2);
         gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,size,size,0,gl.RGB,gl.UNSIGNED_BYTE,pixels);filter();
         star=pass;
-      }else if(id!=='sun' && !planets){
+      }else if(id==='neptune' && !neptune){
+        neptune=program(planetSpace+neptuneFragment,['sol','polar','solarRadius','directSun','iceFrame','iceLayer','wind']);
+      }else if(id!=='sun' && id!=='neptune' && !planets){
         planets=program(fragment,['sol','moonA','moonB','polar','solarRadius','directSun','saturn','venus','photo']);
       }
-      const pass=id==='sun'?star:planets;
+      const pass=id==='sun'?star:id==='neptune'?neptune:planets;
       if(active!==pass){
         active=pass;gl.useProgram(pass.prog);gl.uniform1i(pass.loc.grain,1);
         gl.bindBuffer(gl.ARRAY_BUFFER,quad);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
-        if(pass===star)gl.uniform1i(pass.loc.cells,2);else gl.uniform1i(pass.loc.photo,0);
+        if(pass===star)gl.uniform1i(pass.loc.cells,2);
+        else if(pass===neptune){
+          gl.uniformMatrix3fv(pass.loc.iceFrame,false,neptuneVeil.frame);
+          gl.uniform2f(pass.loc.iceLayer,neptuneVeil.height,neptuneVeil.offset);
+        }else gl.uniform1i(pass.loc.photo,0);
       }
       return pass.loc;
     }
@@ -294,10 +305,15 @@ export function createSolarRenderer(canvas) {
         activeRegionUniforms(loc,f);
       }else{
         gl.uniform3fv(loc.sol,f.sun);
-        if(f.moons.length){gl.uniform4fv(loc.moonA,f.moons[0]);gl.uniform4fv(loc.moonB,f.moons[1]);}
-        gl.uniform1i(loc.venus,id==='venus'?1:0);
         gl.uniform1f(loc.polar,f.polar);gl.uniform1f(loc.solarRadius,f.sunRad);
-        gl.uniform1f(loc.directSun,f.sunlight);gl.uniform1f(loc.saturn,id==='saturn'?1:0);
+        gl.uniform1f(loc.directSun,f.sunlight);
+        if(id==='neptune'){
+          const angle=seconds*neptuneVeil.drift;
+          gl.uniform2f(loc.wind,Math.cos(angle),Math.sin(angle));
+        }else{
+          if(f.moons.length){gl.uniform4fv(loc.moonA,f.moons[0]);gl.uniform4fv(loc.moonB,f.moons[1]);}
+          gl.uniform1i(loc.venus,id==='venus'?1:0);gl.uniform1f(loc.saturn,id==='saturn'?1:0);
+        }
       }
       gl.drawArrays(gl.TRIANGLES,0,3);
       if(id==='sun' && f.eruption[0]>0 && f.eruption[3]>0){

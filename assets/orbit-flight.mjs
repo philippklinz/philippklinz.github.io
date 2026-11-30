@@ -24,7 +24,10 @@ export const flights = {
   saturn: { number:'06', posterVersion:3, distance:3.25, polar:54364/60268,
     au:9.58, latitude:24, lens:.26, rate:.0029, sunrise:6.5, roll:.155,
     limbAngle:.25, edge:[.71,.665], pitch:[-.122,-.013],
-    moons:[[20.27,.04273,160,15.945], [8.74,.01267,166,4.518]] } // Titan, Rhea
+    moons:[[20.27,.04273,160,15.945], [8.74,.01267,166,4.518]] }, // Titan, Rhea
+  neptune: { number:'08', distance:1.62, polar:24341/24764,
+    au:30.07, latitude:-17, lens:.155, rate:.00165, sunrise:11, roll:-1.17,
+    limbAngle:.28, limbOffset:[1.03,.67], pitch:[.132,.286], moons:[] }
 };
 export const posterFormats = {
   wide: {label:'Wide', width:2560, height:1440},
@@ -61,6 +64,17 @@ function sunriseDirection(f) {
 }
 const suns=Object.fromEntries(Object.entries(flights).filter(([,f])=>f.au).map(([id,f])=>[id,sunriseDirection(f)]));
 
+// At contact the sightline towards the Sun grazes the deck. Use that tangent
+// to locate a wind-swept cloud bank on the *near* (night) side of the horizon.
+function sunriseLimb(f,sun) {
+  const eye=axes(f,f.sunrise*f.rate).radial.map(v=>v*f.distance);
+  const {t}=clearance(eye,sun,f.polar);
+  const scaled=v=>unit([v[0],v[1]/f.polar,v[2]]);
+  const rim=scaled(blend(eye,sun,1,t)), along=scaled(sun);
+  return [...unit(cross(along,rim)),...along,...rim];
+}
+export const neptuneVeil={frame:sunriseLimb(flights.neptune,suns.neptune),height:.0042,offset:-.105,drift:.0023};
+
 // The active region starts at the apparent limb. Its radial axis intersects
 // the orbit ahead of the eye. Both the prominence and its ejecta use this one
 // surface-fixed coordinate system, including while the eye is inside it.
@@ -92,9 +106,11 @@ export function flightFrame(id, aspect, seconds) {
   const eye=radial.map(x=>x*f.distance), sun=suns[id];
   const wide=Math.max(0,Math.min(1,(aspect-.60)/.95));
   const frameValue=([portrait,landscape])=>portrait+(landscape-portrait)*wide;
-  const edge=frameValue(f.edge);
+  // In Neptune's horizon-level shot the offset is measured in frame heights;
+  // the more upright planetary limbs are placed across the width instead.
+  const offset=f.limbOffset ? frameValue(f.limbOffset) : (frameValue(f.edge)*2-1)*aspect;
   // Track the limb with a gently banking camera, rather than panning a sky image.
-  const yaw=Math.asin(1/f.distance)-Math.atan((edge*2-1)*aspect*f.lens)
+  const yaw=Math.asin(1/f.distance)-Math.atan(offset*f.lens)
     + .012*Math.sin(seconds*.039);
   // On a portrait screen the dossier sits below the open sky: frame the
   // sunrise above it rather than hiding the event behind the reading panel.

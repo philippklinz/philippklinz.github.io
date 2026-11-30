@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {flightFrame,flights,clearance,posterTime} from '../assets/orbit-flight.mjs';
+import {flightFrame,flights,clearance,posterTime,neptuneVeil} from '../assets/orbit-flight.mjs';
 
 const dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0);
 function project(f,aspect,ray){
@@ -22,7 +22,7 @@ for(const [id,shot] of Object.entries(flights)){
       assert(Math.abs(clearance(f.eye,f.sun,f.polar).distance)<1e-8);
     }
     const degrees=2*first.sunRad*180/Math.PI;
-    const apparentDiameter={venus:.7367,jupiter:.102,saturn:.0556};
+    const apparentDiameter={venus:.7367,jupiter:.102,saturn:.0556,neptune:.0177};
     assert(Math.abs(degrees-apparentDiameter[id])<.002);
   });
 }
@@ -71,6 +71,23 @@ test('Venus: a moonless cloud limb bisects the disk; the whole Sun fits in both 
     const r=Math.tan(f.sunRad)/(z*f.lens);
     assert(z>0 && Math.abs(x)+r/aspect<1 && Math.abs(y)+r<1);
     assert.equal(f.sunlight,1);
+  }
+});
+test('Neptune: the visible high ice clears the shadow before the observer sees the solar disk',()=>{
+  const {height,offset,frame,drift}=neptuneVeil, {polar,sunrise}=flights.neptune;
+  const z=Math.sqrt((1+height)**2-offset**2);
+  const [x,y,w]=frame.slice(6).map((v,i)=>v*z+frame[3+i]*offset);
+  const iceAt=t=>[x*Math.cos(t*drift)+w*Math.sin(t*drift),y*polar,w*Math.cos(t*drift)-x*Math.sin(t*drift)];
+  const t=sunrise-2, ice=iceAt(t);
+  for(const aspect of [320/844,16/9]){
+    const f=flightFrame('neptune',aspect,t), deck=ice.map(v=>v/(1+height));
+    assert(clearance(iceAt(0),f.sun,polar).distance<0,'ice core starts in shadow');
+    assert(clearance(ice,f.sun,polar).distance>0 && clearance(deck,f.sun,polar).distance<0,'only high ice sees direct sunlight');
+    assert.equal(f.sunlight,0);
+    const delta=ice.map((v,i)=>v-f.eye[i]), ray=delta.map(v=>v/Math.hypot(...delta));
+    const seg=clearance(f.eye,ray,polar), [px,py,depth]=project(f,aspect,ray);
+    assert(seg.t>Math.hypot(...delta) || seg.distance>0,'camera can see the ice');
+    assert(depth>0 && Math.abs(px)<1 && Math.abs(py)<1);
   }
 });
 test('at least one Galilean moon clears Jupiter and the image edge during sunrise',()=>{

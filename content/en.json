@@ -1,6 +1,6 @@
 {
   "controls": {"content": "Content", "hide": "Hide", "show": "Show"},
-  "orbit": {"index": "Index", "view": "Orbital view", "choose": "Choose", "sun": "Sun", "venus": "Venus", "jupiter": "Jupiter", "saturn": "Saturn", "loading": "Orbital view loading progress", "chart": "Loading sky chart", "optics": "Aligning optics", "contact": "Visual contact", "still": "Still view ready", "unavailable": "Orbital view unavailable"},
+  "orbit": {"index": "Index", "view": "Orbital view", "choose": "Choose", "sun": "Sun", "venus": "Venus", "jupiter": "Jupiter", "saturn": "Saturn", "neptune": "Neptune", "loading": "Orbital view loading progress", "chart": "Loading sky chart", "optics": "Aligning optics", "contact": "Visual contact", "still": "Still view ready", "unavailable": "Orbital view unavailable"},
   "meta": {"title": "Philipp Klinz — Skills & interests", "shareImageAlt": "A rendered solar prominence: golden threads of plasma arch between two bright patches on the Sun’s surface."},
   "ui": {"skip": "Skip to content", "language": "Language", "portrait": "Portrait of Philipp Klinz", "portraitCredit": "Portrait by Jolly Schwarz", "notFound": "Page not found", "notFoundText": "This address does not lead to a page. Choose a language to return to the website.", "home": "Go to the website"},
   "credits": {"rights": "Copyright", "reserved": "All rights reserved for my original text, design, code and orbital artwork.", "jupiterMap": "Jupiter cloud map", "orbitalImplementation": "Orbital mechanics and WebGL shaders implemented by GPT-6.2 Astra."},
