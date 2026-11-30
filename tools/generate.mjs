@@ -109,14 +109,7 @@ function page(lang, nativeName, id) {
 <head>${head(lang, t, prefix)}</head>
 <body id="top" class="orbit-body" data-orbit="${id}" data-orbit-file="${flights[id].page}">
 <a class="skip-link" href="#main">${esc(t.ui.skip)}</a>
-<dialog id="orbit-loader" aria-labelledby="load-title" data-chart="${esc(t.orbit.chart)}" data-optics="${esc(t.orbit.optics)}" data-contact="${esc(t.orbit.contact)}" data-still="${esc(t.orbit.still)}">
-  <div class="module-label" aria-hidden="true"><span>${esc(t.orbit.view)}</span><span>PK / NAV</span></div>
-  <div class="load-body"><p class="load-target">${flights[id].number} / ${esc(t.orbit[id])}</p><h2 id="load-title">${esc(t.orbit.loading)}</h2>
-    <progress max="2" value="0" aria-labelledby="load-title"></progress><p class="load-phase" role="status">${esc(t.orbit.chart)}</p>
-    <form method="dialog"><button type="submit">${esc(t.orbit.skip)}</button></form>
-  </div>
-</dialog>
-<script>{const d=document.getElementById('orbit-loader');if(d.showModal){d.showModal();setTimeout(()=>{if(d.open&&!d.hasAttribute('data-managed'))d.close()},8500)}}</script>
+<script>{const root=document.documentElement;root.classList.add('orbit-boot');setTimeout(()=>root.classList.remove('orbit-boot'),8500)}</script>
 <div class="orbit-scene" aria-hidden="true">
   <picture><source media="(orientation: portrait)" srcset="${prefix+solarAsset(id,'tall')}"><img src="${prefix+solarAsset(id,'wide')}" width="2560" height="1440" alt="" role="presentation" fetchpriority="high"></picture>
   <canvas id="orbit-sky"></canvas>
@@ -185,6 +178,7 @@ function page(lang, nativeName, id) {
 </main>
 <footer class="footer">
   <div class="control-hud corners">
+    <div id="orbit-progress" role="progressbar" aria-label="${esc(t.orbit.loading)}" aria-valuemin="0" aria-valuemax="3" aria-valuenow="3" aria-valuetext="${esc(t.orbit.still)}" data-chart="${esc(t.orbit.chart)}" data-optics="${esc(t.orbit.optics)}" data-contact="${esc(t.orbit.contact)}" data-still="${esc(t.orbit.still)}" data-unavailable="${esc(t.orbit.unavailable)}"></div>
     <button id="content-toggle" class="footer-trigger" type="button" hidden aria-controls="hud" aria-expanded="true" data-hide="${esc(t.controls.hide)}" data-show="${esc(t.controls.show)}">
       ${controlLabel(t.controls.content)}<span class="control-value">${esc(t.controls.hide)}</span>
     </button>
