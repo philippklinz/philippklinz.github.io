@@ -128,6 +128,14 @@ vec3 venusView(vec3 ray,float t,float h,float ground,float sd,float disk){
   float edge=max(0.,sd-solarRadius);
   return col+vec3(1.,.96,.87)*directSun*(.16*exp(-edge*270.)+.031*exp(-edge*42.));
 }
+float saturnRimLight(vec3 ray){
+  // In unit-sphere space each azimuth around the globe has one limb weight.
+  // Keep it constant from the cloud edge out through the fading haze.
+  vec3 scale=vec3(1.,1./polar,1.), axis=normalize(eye*scale), d=ray*scale;
+  vec3 radial=d-axis*dot(d,axis);
+  float sunward=dot(radial,normalize(sol*scale))/max(length(radial),1.e-6);
+  return smoothstep(0.,.20,sunward);
+}
 void main(){
   vec2 screen=(2.*gl_FragCoord.xy-viewport)/viewport.y;
   vec3 ray=normalize(camera*vec3(screen*lens,1.));
@@ -144,17 +152,7 @@ void main(){
   }
   float key=exp(-sd*3.9);
   float air=exp(-max(0.,h)*120.)+.32*exp(-max(0.,h)*22.);
-  vec3 p=eye+t*ray;
-  float rimLight=1.;
-  if(saturn>.5){
-    // Trace toward the Sun from the visible cloud top, or the grazing point
-    // off the disk. A thin haze layer (~0.004 equatorial radii) catches light
-    // just before local sunrise; deeper in Saturn's shadow there is no rim.
-    float hit,clearance,along;
-    planetRay(p,sol,hit,clearance,along);
-    if(along>0.)rimLight=smoothstep(-.004,0.,clearance);
-    if(tanDist<=0.)rimLight=0.;
-  }
+  float rimLight=saturn>.5 ? saturnRimLight(ray) : 1.;
   vec3 col=vec3(.021,.024,.028)+vec3(.92,.94,1.)*starlight(ray,pixel);
   col+=gold*(.18+.31*key)*air*rimLight;
   col=mix(col,vec3(1.,.988,.90),disk);
@@ -162,7 +160,7 @@ void main(){
   satellite(moonA,vec3(.89,.78,.62),ray,pixel,col,depth);
   satellite(moonB,vec3(.66,.61,.57),ray,pixel,col,depth);
   if(ground>0. && t<depth){
-    vec3 n=normalize(p/vec3(1.,polar*polar,1.));
+    vec3 p=eye+t*ray, n=normalize(p/vec3(1.,polar*polar,1.));
     float mu=dot(n,sol), shade=1.;
     if(saturn>.5 && abs(sol.y)>.001){
       float ringT=-p.y/sol.y;
