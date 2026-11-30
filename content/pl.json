@@ -18,6 +18,6 @@
     {"title": "Technologie marketingu cyfrowego", "items": ["SEO", "E-mail marketing", "Realizacja kampanii", "Projekty dla agencji i klientów", "Śledzenie i analiza"]},
     {"title": "Pośrednictwo w obrocie danymi i bazami adresowymi", "items": ["Marketing oparty na danych", "Pozyskiwanie i przetwarzanie baz adresowych", "Segmentacja i dobór grup docelowych", "Jakość danych i zgodność z przepisami"]}
   ]},
-  "legal": {"title": "Informacje prawne", "disclosure": "Informacja zgodnie z § 25 ust. 5 austriackiej ustawy o mediach (MedienG).", "contact": "Właściciel i kontakt", "owner": "Właściciel medium", "residence": "Miejsce zamieszkania", "place": "Wiedeń, 17. dzielnica, Austria", "email": "E-mail"},
+  "legal": {"title": "Informacje prawne", "projectNotice": "Strona ma charakter niekomercyjny i nie stanowi oferty. Zapytania dotyczące projektów proszę kierować wyłącznie za pośrednictwem mojego pracodawcy.", "disclosure": "Informacja zgodnie z § 25 ust. 5 austriackiej ustawy o mediach (MedienG).", "contact": "Właściciel i kontakt", "owner": "Właściciel medium", "residence": "Miejsce zamieszkania", "place": "Wiedeń, 17. dzielnica, Austria", "email": "E-mail"},
   "books": {"title": "Trzy ulubione książki"}
 }

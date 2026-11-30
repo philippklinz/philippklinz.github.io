@@ -18,6 +18,6 @@
     {"title": "Digital Marketing Technology", "items": ["SEO", "Email marketing", "Campaign implementation", "Agency & client projects", "Tracking & analysis"]},
     {"title": "Data & List Broking", "items": ["Data-driven marketing", "List acquisition & processing", "Segmentation & targeting", "Data quality & compliance"]}
   ]},
-  "legal": {"title": "Legal notice", "disclosure": "Disclosure under § 25(5) of the Austrian Media Act (MedienG).", "contact": "Media owner and contact", "owner": "Media owner", "residence": "Place of residence", "place": "Vienna, 17th district, Austria", "email": "Email"},
+  "legal": {"title": "Legal notice", "projectNotice": "This website is non-commercial and does not constitute an offer. Please direct all project enquiries through my employer.", "disclosure": "Disclosure under § 25(5) of the Austrian Media Act (MedienG).", "contact": "Media owner and contact", "owner": "Media owner", "residence": "Place of residence", "place": "Vienna, 17th district, Austria", "email": "Email"},
   "books": {"title": "Three favourite books"}
 }

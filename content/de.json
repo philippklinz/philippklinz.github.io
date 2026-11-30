@@ -18,6 +18,6 @@
     {"title": "Technologie für digitales Marketing", "items": ["SEO", "E-Mail-Marketing", "Kampagnenumsetzung", "Agentur- & Kundenprojekte", "Tracking & Analyse"]},
     {"title": "Daten- & Adresshandel", "items": ["Datenbasiertes Marketing", "Adressbeschaffung & Verarbeitung", "Segmentierung & Zielgruppenauswahl", "Datenqualität & Compliance"]}
   ]},
-  "legal": {"title": "Impressum", "disclosure": "Offenlegung gemäß § 25 Abs. 5 MedienG.", "contact": "Medieninhaber und Kontakt", "owner": "Medieninhaber", "residence": "Wohnort", "place": "Wien, 17. Bezirk, Österreich", "email": "E-Mail"},
+  "legal": {"title": "Impressum", "projectNotice": "Nicht-kommerzielle Website, kein Angebot, Projektanfragen nur über meinen Arbeitgeber.", "disclosure": "Offenlegung gemäß § 25 Abs. 5 MedienG.", "contact": "Medieninhaber und Kontakt", "owner": "Medieninhaber", "residence": "Wohnort", "place": "Wien, 17. Bezirk, Österreich", "email": "E-Mail"},
   "books": {"title": "Drei Lieblingsbücher"}
 }

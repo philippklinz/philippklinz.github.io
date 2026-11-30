@@ -137,6 +137,7 @@ function page(lang, nativeName) {
         <section id="imprint" class="hero-panel" aria-labelledby="imprint-title">
           ${strip(3)}<div class="file-body legal-copy">
             <h2 id="imprint-title">${esc(t.legal.title)}</h2>
+            <p>${esc(t.legal.projectNotice)}</p>
             <p>${esc(t.legal.disclosure)}</p>
             <section class="legal-section">
               <h3>${esc(t.legal.contact)}</h3>
