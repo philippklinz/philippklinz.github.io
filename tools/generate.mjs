@@ -104,9 +104,6 @@ function page(lang, nativeName) {
   <picture><source media="(orientation: portrait)" srcset="${prefix}assets/orbit-tall.v1.webp"><img src="${prefix}assets/orbit-wide.v1.webp" width="1920" height="1080" alt="" role="presentation" fetchpriority="high"></picture>
   <canvas id="orbit-sky"></canvas>
 </div>
-<header class="site-header shell">
-  <details class="languages"><summary class="tool" aria-label="${esc(t.ui.language)}: ${esc(nativeName)}">${globe}<span lang="${lang}">${esc(nativeName)}</span><span class="chevron" aria-hidden="true"></span></summary><nav class="language-options" aria-label="${esc(t.ui.language)}">${languageLinks}</nav></details>
-</header>
 <main id="main" tabindex="-1">
   <details id="hud" class="hero" open>
     <summary class="hud-caption" aria-controls="hud-files"><span class="tape-code" aria-hidden="true"></span>${esc(siteHost)}<span class="caption-rule" aria-hidden="true"></span><span class="call-sign" aria-hidden="true">PK / 01–${count}</span><span class="fold-mark" aria-hidden="true"></span></summary>
@@ -155,7 +152,10 @@ function page(lang, nativeName) {
     </div>
   </details>
 </main>
-<div class="shell footer" aria-hidden="true"><div class="scene-stamp"><span class="register-cross"></span><span>${esc(t.orbit.view)}<br><b>01</b> / ${esc(t.orbit.limb)}</span><span class="stamp-scale"></span></div></div>
+<footer class="shell footer">
+  <div class="scene-stamp" aria-hidden="true"><span>${esc(t.orbit.view)}<br><b>01</b> / ${esc(t.orbit.limb)}</span><span class="stamp-scale"></span></div>
+  <details class="languages"><summary class="tool" aria-label="${esc(t.ui.language)}: ${esc(nativeName)}">${globe}<span lang="${lang}">${esc(nativeName)}</span><span class="chevron" aria-hidden="true"></span></summary><nav class="language-options" aria-label="${esc(t.ui.language)}">${languageLinks}</nav></details>
+</footer>
 <script src="${prefix + versionedAssets['assets/site.js']}" defer></script>
 <script type="module" src="${prefix + versionedAssets['assets/orbit.mjs']}"></script>
 </body>
