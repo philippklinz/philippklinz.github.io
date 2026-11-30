@@ -28,7 +28,7 @@ The owner explicitly limited this website to these three languages. Book titles 
 
 ## Edit and check
 
-All published pages, CSS, JavaScript and the portrait are checked in. GitHub Pages needs **no build step or package installation**. For centralised maintenance, edit `locales/en.json`, reconcile `locales/de.json` and `locales/pl.json`, and update their source revisions in `locales/provenance.json` only after checking the changed messages. The developer-only generator uses Node's standard library:
+All published pages, CSS, JavaScript and the portrait are checked in. GitHub Pages needs **no build step or package installation**. The language catalogues and book editions live together in `content/`. Edit `content/en.json`, reconcile `content/de.json` and `content/pl.json`, and update the revisions in `content/provenance.json` after checking the changed messages. The developer-only generator uses Node's standard library:
 
 ```sh
 node tools/generate.mjs

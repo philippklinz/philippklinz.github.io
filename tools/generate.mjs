@@ -13,8 +13,9 @@ if (!Number.isSafeInteger(config.assetVersion) || config.assetVersion < 1) throw
 const assetQuery = `?v=${config.assetVersion}`;
 const baseURL = config.siteURL.replace(/\/$/, '') + '/';
 const siteHost = new URL(baseURL).hostname;
-const source = JSON.parse(await readFile(root + 'locales/en.json', 'utf8'));
-const provenance = JSON.parse(await readFile(root + 'locales/provenance.json', 'utf8'));
+const readContent = async name => JSON.parse(await readFile(`${root}content/${name}.json`, 'utf8'));
+const source = await readContent('en');
+const provenance = await readContent('provenance');
 const revision = createHash('sha256').update(JSON.stringify(source)).digest('hex');
 const esc = text => String(text).replace(/[&<>"']/g, c => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[c]));
 function flatten(value, path = '', result = {}) {
@@ -26,7 +27,7 @@ function flatten(value, path = '', result = {}) {
 const sourceKeys = Object.keys(flatten(source)).sort();
 const catalogue = {};
 for (const [lang] of languages) {
-  const messages = JSON.parse(await readFile(root + `locales/${lang}.json`, 'utf8'));
+  const messages = lang === 'en' ? source : await readContent(lang);
   const leaves = flatten(messages);
   if (JSON.stringify(Object.keys(leaves).sort()) !== JSON.stringify(sourceKeys)) throw new Error(`${lang}: catalogue shape differs from English`);
   if (Object.values(leaves).some(value => !value.trim())) throw new Error(`${lang}: empty translation`);
@@ -34,7 +35,7 @@ for (const [lang] of languages) {
   if (messages.skills.groups.length !== 10) throw new Error(`${lang}: expected ten approved skills groups`);
   catalogue[lang] = messages;
 }
-const books = JSON.parse(await readFile(root + 'content/books.json', 'utf8'));
+const books = await readContent('books');
 for (const book of books) {
   for (const [lang] of languages) {
     const edition = book.editions[lang] ?? book.editions.en;
