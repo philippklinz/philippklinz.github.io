@@ -63,7 +63,6 @@ const icons = [
   '<path d="m3 10 17-6v16L3 14Zm4 5 2 6h4l-2-5"/>',
   '<circle cx="12" cy="6" r="3"/><path d="M5 21v-4a7 7 0 0 1 14 0v4Z"/>'
 ];
-const globe = icon('<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/>');
 function head(lang, t, prefix, is404 = false) {
   const url = baseURL + (lang === 'en' ? '' : `${lang}/`);
   return `<meta charset="utf-8">
@@ -90,7 +89,8 @@ ${languages.map(([tag]) => `<link rel="alternate" hreflang="${tag}" href="${esc(
 function page(lang, nativeName) {
   const t = catalogue[lang];
   const prefix = lang === 'en' ? './' : '../';
-  const languageLinks = languages.map(([tag, name]) => `<a class="language-link" href="${prefix + route(tag)}?v=${pageVersion}" lang="${tag}" hreflang="${tag}"${tag === lang ? ' aria-current="page"' : ''}>${esc(name)}</a>`).join('\n');
+  const languageLinks = languages.map(([tag, name]) => `<a class="language-link" href="${prefix + route(tag)}?v=${pageVersion}" lang="${tag}" hreflang="${tag}"${tag === lang ? ' aria-current="page"' : ''}><span aria-hidden="true"><b>${esc(tag)}</b> /</span>${esc(name)}</a>`).join('\n');
+  const readout = (label, code, value) => `<span>${esc(label)}<br><b>${esc(code)}</b> / ${esc(value)}</span>`;
   const files = [['profile',t.header.profileTab],['skills',t.skills.label],['books',t.header.booksTab],['interests',t.header.interestsTab],['imprint',t.legal.title]];
   const digits = n => String(n).padStart(2,'0');
   const count = digits(files.length);
@@ -170,8 +170,11 @@ function page(lang, nativeName) {
   </details>
 </main>
 <footer class="shell footer">
-  <div class="scene-stamp" aria-hidden="true"><span>${esc(t.orbit.view)}<br><b>01</b> / ${esc(t.orbit.limb)}</span><span class="stamp-scale"></span></div>
-  <details class="languages"><summary class="tool" aria-label="${esc(t.ui.language)}: ${esc(nativeName)}">${globe}<span lang="${lang}">${esc(nativeName)}</span><span class="chevron" aria-hidden="true"></span></summary><nav class="language-options" aria-label="${esc(t.ui.language)}">${languageLinks}</nav></details>
+  <div class="footer-readout" aria-hidden="true">${readout(t.orbit.view, '01', t.orbit.limb)}<span class="stamp-scale"></span></div>
+  <details class="languages">
+    <summary class="footer-readout language-trigger" aria-label="${esc(t.ui.language)}: ${esc(nativeName)}">${readout(t.ui.language, lang, nativeName)}<span class="chevron" aria-hidden="true"></span></summary>
+    <nav class="language-options" aria-label="${esc(t.ui.language)}">${languageLinks}</nav>
+  </details>
 </footer>
 <script src="${prefix + versionedAssets['assets/site.js']}" defer></script>
 <script type="module" src="${prefix + versionedAssets['assets/orbit.mjs']}"></script>
