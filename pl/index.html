@@ -21,11 +21,19 @@
 <link rel="preload" href="../assets/fonts/LiberationSansWeb-Regular.latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../assets/fonts/LiberationSansWeb-Bold.latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.69d35bdff7f6e1c1.css"></head>
-<body id="top" class="orbit-body">
+<link rel="stylesheet" href="../assets/site.79219206e4beab27.css"></head>
+<body id="top" class="orbit-body" data-orbit="jupiter" data-orbit-file="index.html">
 <a class="skip-link" href="#main">Przejdź do treści</a>
+<dialog id="orbit-loader" aria-labelledby="load-title" data-chart="Wczytywanie mapy nieba" data-optics="Ustawianie optyki" data-contact="Kontakt wzrokowy" data-still="Podgląd statyczny gotowy">
+  <div class="module-label" aria-hidden="true"><span>Widok z orbity</span><span>PK / NAV</span></div>
+  <div class="load-body"><p class="load-target">01 / Jowisz</p><h2 id="load-title">Przygotowywanie widoku z orbity</h2>
+    <progress max="2" value="0" aria-labelledby="load-title"></progress><p class="load-phase" role="status">Wczytywanie mapy nieba</p>
+    <form method="dialog"><button type="submit">Przejdź do witryny</button></form>
+  </div>
+</dialog>
+<script>{const d=document.getElementById('orbit-loader');if(d.showModal){d.showModal();setTimeout(()=>{if(d.open&&!d.hasAttribute('data-managed'))d.close()},8500)}}</script>
 <div class="orbit-scene" aria-hidden="true">
-  <picture><source media="(orientation: portrait)" srcset="../assets/orbit-tall.v1.webp"><img src="../assets/orbit-wide.v1.webp" width="1920" height="1080" alt="" role="presentation" fetchpriority="high"></picture>
+  <picture><source media="(orientation: portrait)" srcset="../assets/solar/jupiter-tall.v1.webp"><img src="../assets/solar/jupiter-wide.v1.webp" width="2560" height="1440" alt="" role="presentation" fetchpriority="high"></picture>
   <canvas id="orbit-sky"></canvas>
 </div>
 <main id="main" tabindex="-1">
@@ -92,6 +100,11 @@
               <p><a href="https://jollyschwarz.com/">Portret autorstwa Jolly Schwarz</a></p>
             </section>
             <section class="legal-section">
+              <h3>Mapa chmur Jowisza</h3>
+              <p><a href="https://science.nasa.gov/photojournal/cassinis-best-maps-of-jupiter-cylindrical-map/">Cassini · PIA07782</a></p>
+              <p>NASA/JPL/Space Science Institute</p>
+            </section>
+            <section class="legal-section">
               <h3>Fonty na otwartej licencji</h3>
               <dl class="legal-fields">
                 <dt>Kroje pisma</dt><dd>Liberation Sans Web<br>Liberation Mono Web</dd>
@@ -106,15 +119,20 @@
   </details>
 </main>
 <footer class="shell footer">
-  <div class="footer-readout" aria-hidden="true"><span>Widok z orbity<br><b>01</b> / Krawędź planety</span><span class="stamp-scale"></span></div>
-  <details class="languages">
-    <summary class="footer-readout language-trigger" aria-label="Język: Polski"><span>Język<br><b>pl</b> / Polski</span><span class="chevron" aria-hidden="true"></span></summary>
-    <nav class="language-options" aria-label="Język"><a class="language-link" href="../index.html?v=1d888cebec46ea83" lang="en" hreflang="en"><span aria-hidden="true"><b>en</b> /</span>English</a>
-<a class="language-link" href="../de/index.html?v=1d888cebec46ea83" lang="de" hreflang="de"><span aria-hidden="true"><b>de</b> /</span>Deutsch</a>
-<a class="language-link" href="../pl/index.html?v=1d888cebec46ea83" lang="pl" hreflang="pl" aria-current="page"><span aria-hidden="true"><b>pl</b> /</span>Polski</a></nav>
+  <details id="orbit-picker" class="footer-menu" name="footer-menus">
+    <summary class="footer-readout footer-trigger" data-label="Widok z orbity" aria-label="Widok z orbity: Jowisz"><span>Widok z orbity<br><b>01</b> / <span class="readout-value">Jowisz</span></span><span class="chevron" aria-hidden="true"></span></summary>
+    <nav class="footer-options" aria-label="Widok z orbity"><a class="footer-choice" data-flight="jupiter" href="../pl/index.html?v=a617b83e9f238ae5" aria-current="page"><span aria-hidden="true"><b>01</b> /</span><span class="readout-value">Jowisz</span></a>
+<a class="footer-choice" data-flight="saturn" href="../pl/saturn.html?v=a617b83e9f238ae5"><span aria-hidden="true"><b>02</b> /</span><span class="readout-value">Saturn</span></a></nav>
+  </details>
+  <span class="stamp-scale" aria-hidden="true"></span>
+  <details class="footer-menu languages" name="footer-menus">
+    <summary class="footer-readout footer-trigger" aria-label="Język: Polski"><span>Język<br><b>pl</b> / <span class="readout-value">Polski</span></span><span class="chevron" aria-hidden="true"></span></summary>
+    <nav class="footer-options" aria-label="Język"><a class="footer-choice language-link" href="../index.html?v=a617b83e9f238ae5" lang="en" hreflang="en"><span aria-hidden="true"><b>en</b> /</span>English</a>
+<a class="footer-choice language-link" href="../de/index.html?v=a617b83e9f238ae5" lang="de" hreflang="de"><span aria-hidden="true"><b>de</b> /</span>Deutsch</a>
+<a class="footer-choice language-link" href="../pl/index.html?v=a617b83e9f238ae5" lang="pl" hreflang="pl" aria-current="page"><span aria-hidden="true"><b>pl</b> /</span>Polski</a></nav>
   </details>
 </footer>
-<script src="../assets/site.9927d1eeedcc1be8.js" defer></script>
-<script type="module" src="../assets/orbit.c3861fc9126db22a.mjs"></script>
+<script src="../assets/site.5edda11256de9c01.js" defer></script>
+<script type="module" src="../assets/orbit.851876b01873e807.mjs"></script>
 </body>
 </html>

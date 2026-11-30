@@ -6,9 +6,10 @@ Personal website for **Philipp Klinz**, hosted through GitHub Pages. The canonic
 
 ### Making the view
 
-- `assets/orbit.mjs` projects a sphere into a single WebGL draw call. The camera, light, coloured atmospheric falloff and slow differential cloud drift are defined there. The unoccupied sky to the right is reserved for the later station.
-- Local wide and portrait WebP stills are available immediately and before JavaScript. They remain the view with reduced motion, data saving (where reported), disabled JS, or unavailable WebGL. Otherwise the orbit runs automatically while the page is visible, including when the dossier is folded.
-- The cloud texture is original, generated offline by `node tools/bake-weather.mjs` (art authoring only; requires FFmpeg with libwebp). To export matching stills, serve and open `tools/orbit-proof.html`, select each framing and save the resulting WebPs into `assets/`. Give changed image assets a new versioned name before publishing so older cached pages still have their original artwork.
+- Use **Orbital view** in the footer to switch between Jupiter (`index.html`) and Saturn (`saturn.html`). Every language has both routes. With JavaScript, switching keeps the dossier in place and supports Back/Forward. A dismissible navigation screen covers the initial acquisition and each transfer.
+- `assets/orbit-flight.mjs` defines the spacecraft's inclined path, oblate planets, and equatorial moon orbits in planetary radii. These are time-compressed, composed flybys, not a live ephemeris. At Jupiter the camera passes out of eclipse after about 5½ seconds. The fixed Sun subtends ~0.10° at Jupiter and ~0.056° at Saturn. Europa and Ganymede are projected and occluded in the same camera as the planet. At Saturn, rays intersect a tilted-in-view annular disk with the Cassini Division, Encke gap and shadows.
+- `assets/orbit-render.mjs` renders a full-screen triangle with a perspective camera, analytical silhouettes and pixel-filtered edges. Jupiter uses a locally served Cassini colour map, trilinear mipmaps, anisotropic filtering where available, and separate fine cloud structure. Saturn's bands and rings are procedural. The framebuffer follows device pixels within a 4K pixel budget; tabs in the background stop drawing.
+- With reduced motion, data saving, disabled JavaScript or a failed renderer, each route uses its own local still. To re-export them, open `tools/orbit-proof.html` over HTTP, choose each planet and framing, and save its frame at 18 s to `assets/solar/` (2560×1440 or 1080×1920). Keep existing versioned assets when publishing changed imagery. Map provenance and processing are in [NOTICE.md](NOTICE.md).
 
 ## Languages
 
@@ -31,10 +32,12 @@ node tools/generate.mjs
 node tools/generate.mjs --check
 node --check assets/site.js
 node --check assets/orbit.mjs
+node --check assets/orbit-render.mjs
+node --test tools/check_flights.mjs
 python3 tools/check_html.py
 ```
 
-`tools/generate.mjs` maintains the three pages, a multilingual error page and the sitemap from one shared template. It checks message coverage, empty values and source freshness before generating anything. The source hash is SHA-256 of `JSON.stringify()` of the parsed English catalogue. Coverage checks establish structural completeness, not native-speaker validation.
+`tools/generate.mjs` maintains the six orbital pages, a multilingual error page and the sitemap from one shared template. The two scenic editions have the same dossier and share its canonical language URL. The generator checks message coverage, empty values and source freshness. The source hash is SHA-256 of `JSON.stringify()` of the parsed English catalogue. Coverage checks establish structural completeness, not native-speaker validation.
 
 Edit book editions in `content/books.json`; keep the title, language and destination together. The generator uses the English entry when an edition for the selected language is absent. A related book is not an equivalent translation: substitutions require the owner's choice.
 

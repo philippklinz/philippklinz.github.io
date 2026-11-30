@@ -8,32 +8,40 @@
   body { margin: 1rem; } canvas { display: block; max-width: 100%; max-height: 76vh; margin-block: 1rem; }
   a { color: #ffe5ae; } label, a { margin-inline-end: 1rem; }
 </style>
-<h1>First-light proof</h1>
-<label>Framing <select id="format"><option value="wide">Wide · 1920 × 1080</option><option value="tall">Tall · 800 × 1280</option></select></label>
-<a id="save" hidden>Save first frame as WebP</a>
+<h1>Orbital contact sheet</h1>
+<label>Orbit <select id="planet"><option>jupiter</option><option>saturn</option></select></label>
+<label>Framing <select id="format"><option value="wide">Wide · 2560 × 1440</option><option value="tall">Tall · 1080 × 1920</option></select></label>
+<label>Flight time (s) <input id="clock" type="number" min="0" max="3600" value="18"></label>
+<a id="save" hidden>Save frame as WebP</a>
 <output id="state" role="status"></output><canvas></canvas>
 <script type="module">
-  import { createOrbit } from '../assets/orbit.mjs';
+  import { createSolarRenderer, mapURL } from '../assets/orbit-render.mjs';
+  import { solarAsset, posterTime } from '../assets/orbit-flight.mjs';
   const image = new Image(), state = document.querySelector('#state'), canvas = document.querySelector('canvas');
   const format = document.querySelector('#format'), save = document.querySelector('#save');
   try {
-    image.src = '../assets/orbit-weather.v1.webp';
+    image.src = mapURL;
     await image.decode();
-    const renderer = createOrbit(canvas,image);
+    const renderer = createSolarRenderer(canvas);
+    renderer.setJupiter(image);
+    const planet=document.querySelector('#planet'), clock=document.querySelector('#clock');
+    clock.value=posterTime;
+    let generation=0;
     async function expose() {
+      const current=++generation;
       save.hidden = true;
-      const view = format.value;
-      const [w,h] = view === 'wide' ? [1920,1080] : [800,1280];
-      renderer.draw(w,h,0);
-      const blob = await new Promise(resolve => canvas.toBlob(resolve,'image/webp',.93));
-      if (view !== format.value || !blob) return;
+      const view = format.value, id=planet.value, seconds=Number(clock.value);
+      const [w,h] = view === 'wide' ? [2560,1440] : [1080,1920];
+      renderer.draw(id,w,h,seconds);
+      const blob = await new Promise(resolve => canvas.toBlob(resolve,'image/webp',.95));
+      if (current!==generation || !blob) return;
       if (save.hasAttribute('href')) URL.revokeObjectURL(save.href);
       save.href = URL.createObjectURL(blob);
-      save.download = `orbit-${view}.v1.webp`;
+      save.download = solarAsset(id,view).split('/').pop();
       save.hidden = false;
-      state.textContent = `${w} × ${h}`;
+      state.textContent = `${id} · ${w} × ${h} · ${seconds}s`;
     }
-    format.addEventListener('change',expose);
+    for(const select of [planet,format,clock])select.addEventListener('change',expose);
     await expose();
   } catch (error) { state.textContent = String(error); }
 </script></html>

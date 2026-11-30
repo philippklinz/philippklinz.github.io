@@ -1,0 +1,210 @@
+import { flightFrame, flights } from './orbit-flight.4c89d3e72ae6e1d4.mjs';
+
+// All bodies share one camera, one distant light, and distances in planet radii.
+// Analytic ray intersections avoid polygon silhouettes even at very close range.
+const vertex = `attribute vec2 point; void main(){ gl_Position=vec4(point,0.,1.); }`;
+const fragment = `
+precision highp float;
+uniform vec2 viewport;
+uniform vec3 eye, sol;
+uniform mat3 camera;
+uniform vec4 moonA, moonB;
+uniform float lens, polar, solarRadius, directSun, saturn, time;
+uniform sampler2D photo, grain;
+const float pi=3.14159265359;
+const vec3 gold=vec3(1.,.709,.348);
+
+float hash(vec2 p){
+  vec3 q=fract(p.xyx*.1031); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z);
+}
+// Smooth interpolation between texels; the noise is attached to the cloud
+// surface, not the display. Lower octaves bend the direction of the fine wisps.
+float noise(vec2 p){
+  vec2 f=fract(p); f=f*f*(3.-2.*f);
+  return texture2D(grain,(floor(p)+.5+f)/256.).r-.5;
+}
+vec2 curlUv(vec2 uv) {
+  vec2 p=uv*vec2(1024.,2048.);
+  float a=noise(p*.033), b=noise(p*.11+vec2(a*4.,13.));
+  return p+vec2(5.*a+2.*b,6.*b+3.*a);
+}
+vec3 albedo(vec3 p){
+  vec3 n=normalize(p);
+  float lat=asin(clamp(n.y,-1.,1.)), lon=atan(n.x,n.z);
+  vec2 uv=vec2(.5+lon/(2.*pi)-.24+time*.00010,.5+lat/pi);
+  vec2 fil=curlUv(uv);
+  float lace=.60*noise(fil*vec2(.83,2.6))+.28*noise(fil*vec2(2.3,5.)+9.)
+             +.12*noise(fil*vec2(6.,11.)-5.);
+  if(saturn<.5){
+    // Cassini mosaic PIA07782; preserve geographical features and the GRS.
+    vec3 c=texture2D(photo,uv).rgb;
+    float grey=dot(c,vec3(.28,.57,.15));
+    float crest=grey-dot(texture2D(photo,uv+vec2(.00055,-.00055)).rgb,vec3(.28,.57,.15));
+    return clamp(mix(vec3(grey),c,1.22)*(1.+.23*lace)+.34*crest,0.,1.);
+  }
+  float jet=lat+.011*noise(fil*.021)+.003*noise(fil*.15);
+  float bands=.45*sin(23.*jet+.6*sin(9.*jet))+.24*sin(52.*jet+1.2)
+             +.16*sin(93.*jet-.7)+.08*sin(181.*jet);
+  vec3 c=mix(vec3(.55,.435,.307),vec3(.93,.841,.665),.56+.44*bands);
+  c=mix(c,vec3(.47,.56,.57),.50*smoothstep(.58,1.28,abs(lat)));
+  return c*(1.+.053*lace);
+}
+float ringDensity(float r,float width) {
+  float w=clamp(width,.0005,.014);
+  float c=smoothstep(1.235-w,1.25+w,r)*(1.-smoothstep(1.515,1.535,r));
+  float b=smoothstep(1.516,1.532,r)*(1.-smoothstep(1.943-w,1.951+w,r));
+  float a=smoothstep(2.013-w,2.028+w,r)*(1.-smoothstep(2.263-w,2.271+w,r));
+  float lanes=.72+.12*sin(92.*r+2.*sin(r*49.))+.08*sin(350.*r)*(1.-smoothstep(.003,.012,w))
+    +.075*sin(1390.*r+3.*sin(131.*r))*(1.-smoothstep(.001,.004,w));
+  float encke=smoothstep(.001,.005+w,abs(r-2.214));
+  return max(0.,(.21*c+1.29*b+.75*a*encke)*lanes);
+}
+void planetRay(vec3 o,vec3 d,out float depth,out float altitude,out float tangent) {
+  o.y/=polar; d.y/=polar;
+  float dd=dot(d,d); tangent=-dot(o,d)/dd;
+  float impact=length(o+tangent*d);
+  altitude=impact-1.;
+  depth=tangent-sqrt(max(0.,(1.-impact)*(1.+impact))/dd);
+}
+float starlight(vec3 ray,float pixel){
+  vec2 p=vec2(atan(ray.x,ray.z),asin(ray.y))*104.;
+  vec2 cell=floor(p), centre=.12+.76*vec2(hash(cell+1.3),hash(cell+7.8));
+  float s=hash(cell+22.);
+  float radius=max(pixel*104.*.80,.037);
+  return step(.78,s)*(.08+.50*pow(hash(cell-8.),3.))*exp(-dot(fract(p)-centre,fract(p)-centre)/(radius*radius));
+}
+void satellite(vec4 body,vec3 tint,vec3 ray,float pixel,inout vec3 col,inout float depth){
+  vec3 delta=body.xyz-eye;
+  float t=dot(delta,ray);
+  if(t<=0. || t>depth) return;
+  vec3 side=ray*t-delta; float impact=length(side);
+  float aa=t*pixel, mask=1.-smoothstep(body.w-aa*.55,body.w+aa*.55,impact);
+  if(mask<=0.) return;
+  float z=sqrt(max(0.,body.w*body.w-impact*impact)); vec3 n=normalize(side-ray*z);
+  float hit,h,along; planetRay(body.xyz,sol,hit,h,along);
+  float light=along>0. ? smoothstep(-.004,.004,h) : 1.;
+  float bounce=.21*max(dot(n,normalize(-body.xyz)),0.);
+  vec3 rock=tint*(.13+bounce+1.08*max(0.,dot(n,sol))*light);
+  col=mix(col,rock,mask); depth=t-z;
+}
+void main(){
+  vec2 screen=(2.*gl_FragCoord.xy-viewport)/viewport.y;
+  vec3 ray=normalize(camera*vec3(screen*lens,1.));
+  float pixel=2.*lens/viewport.y;
+  float t,h,tanDist; planetRay(eye,ray,t,h,tanDist);
+  float aa=max(.00001,pixel*tanDist), ground=tanDist>0. ? 1.-smoothstep(-aa*.6,aa*.6,h) : 0.;
+  float sd=length(ray-sol), key=exp(-sd*3.9);
+  float air=exp(-max(0.,h)*120.)+.32*exp(-max(0.,h)*22.);
+  vec3 col=vec3(.021,.024,.028)+vec3(.92,.94,1.)*starlight(ray,pixel);
+  col+=gold*(.18+.31*key)*air;
+  // The physical solar disk spans ~0.10° from Jupiter and ~0.056° from Saturn.
+  float disk=1.-smoothstep(solarRadius-pixel*.48,solarRadius+pixel*.48,sd);
+  col=mix(col,vec3(1.,.988,.90),disk);
+  float depth=1.e5;
+  satellite(moonA,vec3(.89,.78,.62),ray,pixel,col,depth);
+  satellite(moonB,vec3(.66,.61,.57),ray,pixel,col,depth);
+  if(ground>0. && t<depth){
+    vec3 p=eye+t*ray, n=normalize(p/vec3(1.,polar*polar,1.));
+    float mu=dot(n,sol), shade=1.;
+    if(saturn>.5 && abs(sol.y)>.001){
+      float ringT=-p.y/sol.y;
+      if(ringT>.001) shade=exp(-ringDensity(length(p.xz+ringT*sol.xz),.001)/max(.08,abs(sol.y)));
+    }
+    // A lifted photographic night exposure leaves the belts legible under the HUD.
+    float twilight=.060+.32*smoothstep(-.86,-.13,mu)+.23*smoothstep(-.37,.12,mu);
+    vec3 face=albedo(p)*(twilight + .96*sqrt(max(mu,0.))*shade)*vec3(1.,.96,.91);
+    float inside=max(0.,-h);
+    face+=gold*(.08+.12*key)*exp(-inside*33.);
+    face=mix(face,vec3(1.,.854,.584),(.43+.46*key)*exp(-inside*255.));
+    col=mix(col,face,ground);depth=t;
+  }
+  if(saturn>.5 && abs(ray.y)>.0001){
+    float tr=-eye.y/ray.y;
+    if(tr>0. && tr<depth){
+      vec3 ring=eye+tr*ray; float r=length(ring.xz);
+      float density=ringDensity(r,pixel*tr/max(.1,abs(ray.y)));
+      if(density>.001){
+        float hit,sh,lightT;planetRay(ring,sol,hit,sh,lightT);
+        float shadow=lightT>0. ? smoothstep(-.013,.013,sh) : 1.;
+        vec3 ice=mix(vec3(.42,.363,.301),vec3(.86,.80,.684),smoothstep(.13,1.12,density));
+        ice*=.19+.77*shadow;
+        col=mix(col,ice,1.-exp(-density/max(.11,abs(ray.y))));
+      }
+    }
+  }
+  // Optical bloom grows with the unocculted disk rather than shining through the globe.
+  float transmitted=directSun;
+  if(saturn>.5 && abs(sol.y)>.001){
+    float tr=-eye.y/sol.y;
+    if(tr>0.)transmitted*=exp(-ringDensity(length(eye.xz+tr*sol.xz),.001)/abs(sol.y));
+  }
+  col+=vec3(1.,.814,.553)*transmitted*(.64*exp(-sd*520.)+.23*exp(-sd*105.)+.052*exp(-sd*21.));
+  col+=(hash(gl_FragCoord.xy)-.5)/255.;
+  gl_FragColor=vec4(col,1.);
+}`;
+
+export const mapURL = new URL('./solar/jupiter-cassini.v1.webp',import.meta.url).href;
+export function createSolarRenderer(canvas) {
+  const gl=canvas.getContext('webgl',{alpha:false,depth:false,antialias:false,stencil:false,powerPreference:'low-power'});
+  if(!gl) throw Error('WebGL unavailable');
+  const prog=gl.createProgram(), textures=[];
+  let buf;
+  function dispose(){ textures.forEach(t=>gl.deleteTexture(t)); gl.deleteBuffer(buf??null); gl.deleteProgram(prog); }
+  try {
+    for(const [type,src] of [[gl.VERTEX_SHADER,vertex],[gl.FRAGMENT_SHADER,fragment]]){
+      const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);
+      if(!gl.getShaderParameter(s,gl.COMPILE_STATUS)){
+        const log=gl.getShaderInfoLog(s);gl.deleteShader(s);throw Error(log);
+      }
+      gl.attachShader(prog,s); gl.deleteShader(s);
+    }
+    gl.linkProgram(prog);
+    if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(prog));
+    gl.useProgram(prog);
+    const loc=Object.fromEntries(['viewport','eye','sol','camera','moonA','moonB','lens','polar','solarRadius','directSun','saturn','time','photo','grain']
+      .map(k=>[k,gl.getUniformLocation(prog,k)]));
+    buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);
+    gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+    const pt=gl.getAttribLocation(prog,'point');gl.enableVertexAttribArray(pt);gl.vertexAttribPointer(pt,2,gl.FLOAT,false,0,0);
+    function texture(slot){
+      gl.activeTexture(gl.TEXTURE0+slot);const t=gl.createTexture();textures.push(t);gl.bindTexture(gl.TEXTURE_2D,t);return t;
+    }
+    const photo=texture(0);
+    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,1,1,0,gl.RGB,gl.UNSIGNED_BYTE,new Uint8Array([180,166,140]));
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.uniform1i(loc.photo,0);
+    texture(1);let seed=3193;
+    const noise=Uint8Array.from({length:256*256},()=>{seed=(Math.imul(1664525,seed)+1013904223)>>>0;return seed>>>24;});
+    gl.texImage2D(gl.TEXTURE_2D,0,gl.LUMINANCE,256,256,0,gl.LUMINANCE,gl.UNSIGNED_BYTE,noise);
+    const aniso=gl.getExtension('EXT_texture_filter_anisotropic');
+    function filter(){
+      gl.generateMipmap(gl.TEXTURE_2D);
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+      if(aniso)gl.texParameterf(gl.TEXTURE_2D,aniso.TEXTURE_MAX_ANISOTROPY_EXT,Math.min(8,gl.getParameter(aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
+    }
+    filter();gl.uniform1i(loc.grain,1);
+    const limit=gl.getParameter(gl.MAX_TEXTURE_SIZE);
+    const maxSide=Math.min(4096,gl.getParameter(gl.MAX_RENDERBUFFER_SIZE),...gl.getParameter(gl.MAX_VIEWPORT_DIMS));
+    return {dispose, maxSide, setJupiter(image){
+      let input=image;
+      if(image.width>limit){
+        input=document.createElement('canvas');input.width=limit;input.height=limit/2;
+        input.getContext('2d').drawImage(image,0,0,input.width,input.height);
+      }
+      gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,photo);
+      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);
+      gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,input);
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);filter();
+    },draw(id,width,height,seconds){
+      if(!Object.hasOwn(flights,id))throw Error('Unknown flight');
+      if(canvas.width!==width || canvas.height!==height){canvas.width=width;canvas.height=height;}
+      const f=flightFrame(id,width/height,seconds);
+      gl.viewport(0,0,width,height);gl.uniform2f(loc.viewport,width,height);
+      gl.uniform3fv(loc.eye,f.eye);gl.uniform3fv(loc.sol,f.sun);gl.uniformMatrix3fv(loc.camera,false,f.basis);
+      gl.uniform4fv(loc.moonA,f.moons[0]);gl.uniform4fv(loc.moonB,f.moons[1]);
+      gl.uniform1f(loc.lens,f.lens);gl.uniform1f(loc.polar,f.polar);gl.uniform1f(loc.solarRadius,f.sunRad);
+      gl.uniform1f(loc.directSun,f.sunlight);gl.uniform1f(loc.saturn,id==='saturn'?1:0);gl.uniform1f(loc.time,seconds);
+      gl.drawArrays(gl.TRIANGLES,0,3);
+    }};
+  }catch(e){dispose();throw e;}
+}

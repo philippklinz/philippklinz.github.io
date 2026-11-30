@@ -11,6 +11,7 @@ class Page(HTMLParser):
         self.path, self.ids, self.links = path, set(), []
         self.lang, self.skills, self.books = None, 0, 0
         self.h1, self.main = 0, 0
+        self.orbit, self.choices = None, {}
         self.feed(path.read_text())
 
     def handle_starttag(self, tag, pairs):
@@ -19,6 +20,8 @@ class Page(HTMLParser):
             assert attrs['id'] not in self.ids, (self.path, 'duplicate id', attrs['id'])
             self.ids.add(attrs['id'])
         if tag == 'html': self.lang = attrs.get('lang')
+        if tag == 'body': self.orbit = attrs.get('data-orbit')
+        if tag == 'a' and 'data-flight' in attrs: self.choices[attrs['data-flight']] = attrs['href']
         if tag == 'h1': self.h1 += 1
         if tag == 'main': self.main += 1
         if tag == 'article' and attrs.get('class') == 'skill': self.skills += 1
@@ -31,7 +34,9 @@ class Page(HTMLParser):
         if tag in ('img', 'source') and 'srcset' in attrs:
             self.links.extend(candidate.strip().split()[0] for candidate in attrs['srcset'].split(','))
 
-paths = {'index.html': 'en', 'de/index.html': 'de', 'pl/index.html': 'pl', '404.html': 'en'}
+paths = {prefix + filename: lang for prefix, lang in [('', 'en'), ('de/', 'de'), ('pl/', 'pl')]
+         for filename in ['index.html', 'saturn.html']}
+paths['404.html'] = 'en'
 pages = {(ROOT / path).resolve(): Page(ROOT / path) for path in paths}
 for rel, lang in paths.items():
     path = (ROOT / rel).resolve()
@@ -40,6 +45,11 @@ for rel, lang in paths.items():
     assert page.h1 == 1 and page.main == 1, (rel, 'landmarks')
     if rel != '404.html':
         assert page.skills == 10 and page.books == 3, (rel, 'content counts')
+        assert page.orbit == ('saturn' if path.name == 'saturn.html' else 'jupiter'), (rel, 'initial orbit')
+        assert set(page.choices) == {'jupiter', 'saturn'}, (rel, 'orbit links')
+        for target_id, link in page.choices.items():
+            static_target = pages[(path.parent / urlsplit(link).path).resolve()]
+            assert static_target.orbit == target_id and static_target.lang == lang, (rel, link)
     for link in page.links:
         parts = urlsplit(link)
         assert parts.scheme not in ('javascript', 'data'), (rel, 'unexpected URL', link)
@@ -50,4 +60,4 @@ for rel, lang in paths.items():
         assert target.is_file(), (rel, 'missing target', link)
         if parts.fragment and target in pages:
             assert unquote(parts.fragment) in pages[target].ids, (rel, 'missing anchor', link)
-print('PASS: 3 complete pages, multilingual 404, 10 skills groups and 3 books per language; local assets and anchors resolve.')
+print('PASS: 6 complete orbital pages, multilingual 404, language-specific static view links, content, assets and anchors.')

@@ -6,7 +6,9 @@ Philipp Klinz reserves all rights to his original site code, design and text in 
 
 ## Orbital view
 
-The cloud field (`tools/bake-weather.mjs`), illumination and haze (`assets/orbit.mjs`), generated weather map and two first-frame posters are original procedural website artwork covered by the owner's rights notice. No game screenshot, model, logo or texture is embedded in the scene.
+The spacecraft paths, lighting, fine-detail treatment, Saturn, rings and compositions are original site work. The surface map used for **Jupiter** is separate third-party mission imagery: **NASA/JPL/Space Science Institute**, Cassini, [PIA07782 – cylindrical map](https://science.nasa.gov/photojournal/cassinis-best-maps-of-jupiter-cylindrical-map/). This credit applies to the Jupiter texture, the rendered Jupiter posters and the live view. The source image is not claimed as the site owner's work. See the [JPL Image Use Policy](https://www.jpl.nasa.gov/jpl-image-use-policy/).
+
+Source: [full-resolution TIFF](https://assets.science.nasa.gov/content/dam/science/psd/photojournal/pia/pia07/pia07782/PIA07782.tif), SHA-256 `f92ffc7a2fa0235c47ec8f1f168dd36bffeb6acc318292b237878a00a48cf7d9`. The 3601×1801 ungridded map was cropped to 3600×1800, resampled to 4096×2048 for WebGL 1 repeating/mipmapped sampling and encoded locally as WebP (quality 96). The renderer adds lighting and synthetic fine detail rather than attributing extra observational resolution to the source. No game imagery, model or agency logo is embedded.
 
 ## Portrait
 
@@ -30,3 +32,4 @@ The HUD uses Liberation Sans Web and Liberation Mono Web. The supplied package a
 
 - `assets/vendor/three-r180/` contains the unmodified [Three.js r180](https://github.com/mrdoob/three.js/tree/r180) builds and their [MIT licence](assets/vendor/three-r180/LICENSE). Earlier portrait modules used them; the current profile displays a static image.
 - `assets/modern-objectivity.css` is the unmodified [Modern Objectivity](https://github.com/philippklinz/modern-objectivity-style/tree/4301cfc75e7732550bc9d078cee5edeae49ce8d6) stylesheet with its original [GPL-2.0-only licence](assets/modern-objectivity.LICENSE.txt). Earlier pages referenced it. Cassette Orbit loads its own stylesheet.
+- `tools/bake-weather.mjs` and `orbit-*.v1.webp` in the root of `assets/` belong to the earlier, entirely procedural planet. Those published files are retained for cached pages.

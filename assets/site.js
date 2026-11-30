@@ -8,20 +8,23 @@
     link.textContent = address;
     element.replaceChildren(link);
   });
-  const menu = document.querySelector('.languages');
-  if (!menu) return;
-  menu.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && menu.open) {
-      menu.open = false;
-      menu.querySelector('summary').focus();
-    }
-  });
-  document.addEventListener('click', event => {
-    if (!menu.contains(event.target)) menu.open = false;
-  });
-  const updateLanguageLinks = () => {
-    document.querySelectorAll('.language-link').forEach(link => {
+  for (const menu of document.querySelectorAll('.footer-menu')) {
+    menu.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && menu.open) {
+        menu.open = false;
+        menu.querySelector('summary').focus();
+      }
+    });
+    document.addEventListener('click', event => {
+      if (!menu.contains(event.target)) menu.open = false;
+    });
+  }
+  const updateRouteLinks = () => {
+    document.querySelectorAll('.language-link, [data-flight]').forEach(link => {
       const destination = new URL(link.href);
+      if(link.classList.contains('language-link')){
+        destination.pathname=destination.pathname.replace(/[^/]+$/,document.body.dataset.orbitFile);
+      }
       const version = destination.searchParams.get('v');
       destination.search = location.search;
       // Preserve the target build, even when the current URL has an older v.
@@ -30,6 +33,7 @@
       link.href = destination.href;
     });
   };
+  window.addEventListener('orbitviewchange',updateRouteLinks);
   const hero = document.querySelector('#hud');
   const tablist = hero?.querySelector('.hero-tabs');
   const tabs = tablist ? [...tablist.querySelectorAll('[data-slide]')] : [];
@@ -64,7 +68,7 @@
       url.hash = activeSlide;
       try { history.replaceState(null, '', url); } catch (_) {}
     }
-    updateLanguageLinks();
+    updateRouteLinks();
   }
   if (tabs.length && tabs.length === panels.length && slideIds.every(id => panels.some(panel => panel.id === id))) {
     tablist.setAttribute('role', 'tablist');
@@ -111,8 +115,8 @@
     window.addEventListener('hashchange', restoreSlide);
     window.addEventListener('popstate', restoreSlide);
   } else {
-    updateLanguageLinks();
-    window.addEventListener('hashchange', updateLanguageLinks);
-    window.addEventListener('popstate', updateLanguageLinks);
+    updateRouteLinks();
+    window.addEventListener('hashchange', updateRouteLinks);
+    window.addEventListener('popstate', updateRouteLinks);
   }
 })();
