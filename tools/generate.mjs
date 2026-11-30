@@ -7,7 +7,7 @@ const root = fileURLToPath(new URL('../', import.meta.url));
 const checkOnly = process.argv.includes('--check');
 const hash = content => createHash('sha256').update(content).digest('hex').slice(0, 16);
 // Keep each published asset filename immutable so cached HTML stays compatible.
-const assetFiles = ['assets/site.css', 'assets/site.js', 'assets/orbit.mjs', 'assets/portrait.mjs'];
+const assetFiles = ['assets/site.css', 'assets/site.js', 'assets/orbit.mjs'];
 const versionedAssets = {};
 for (const path of assetFiles) {
   const content = await readFile(root + path, 'utf8');
@@ -64,8 +64,6 @@ const icons = [
   '<circle cx="12" cy="6" r="3"/><path d="M5 21v-4a7 7 0 0 1 14 0v4Z"/>'
 ];
 const globe = icon('<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/>');
-const pause = icon('<path d="M9 5v14M15 5v14"/>', 'pause-glyph');
-const play = icon('<path d="m8 5 10 7-10 7Z"/>', 'play-glyph');
 function head(lang, t, prefix, is404 = false) {
   const url = baseURL + (lang === 'en' ? '' : `${lang}/`);
   return `<meta charset="utf-8">
@@ -87,7 +85,6 @@ ${languages.map(([tag]) => `<link rel="alternate" hreflang="${tag}" href="${esc(
 <link rel="preload" href="${prefix}assets/fonts/LiberationSansWeb-Regular.latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="${prefix}assets/fonts/LiberationSansWeb-Bold.latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${prefix}assets/fonts/fonts.css">
-<link rel="stylesheet" href="${prefix}assets/modern-objectivity.css">
 <link rel="stylesheet" href="${prefix + versionedAssets['assets/site.css']}">`;
 }
 function page(lang, nativeName) {
@@ -98,7 +95,6 @@ function page(lang, nativeName) {
   const digits = n => String(n).padStart(2,'0');
   const count = digits(files.length);
   const strip = i => `<div class="module-label" aria-hidden="true"><span>${esc(files[i][1])}</span><span>PK–${digits(i+1)}</span></div>`;
-  const portrait = `<figure class="hero-portrait" data-living-portrait><img src="${prefix}assets/philipp-klinz.jpg" alt="${esc(t.ui.portrait)}" title="${esc(t.ui.portraitTooltip)}" width="1024" height="1024" decoding="async"><button class="portrait-toggle" type="button" hidden aria-label="${esc(t.ui.portraitPause)}" data-pause-label="${esc(t.ui.portraitPause)}" data-play-label="${esc(t.ui.portraitPlay)}">${pause}${play}</button></figure>`;
   return `<!doctype html>
 <html lang="${lang}" data-theme="dark">
 <head>${head(lang, t, prefix)}</head>
@@ -113,7 +109,7 @@ function page(lang, nativeName) {
 </header>
 <main id="main" tabindex="-1">
   <details id="hud" class="hero" open>
-    <summary class="hud-caption" aria-controls="hud-files"><span class="tape-code" aria-hidden="true"></span>${esc(siteHost)}<span class="fold-mark" aria-hidden="true"></span><span class="caption-rule" aria-hidden="true"></span><span class="call-sign" aria-hidden="true">PK / 01–${count}</span></summary>
+    <summary class="hud-caption" aria-controls="hud-files"><span class="tape-code" aria-hidden="true"></span>${esc(siteHost)}<span class="caption-rule" aria-hidden="true"></span><span class="call-sign" aria-hidden="true">PK / 01–${count}</span><span class="fold-mark" aria-hidden="true"></span></summary>
     <div id="hud-files" class="hud-grid">
       <div class="index-module corners">
         <div class="module-label"><span>${esc(t.orbit.index)}</span><span aria-hidden="true">${count}</span></div>
@@ -123,7 +119,7 @@ function page(lang, nativeName) {
       <div class="hero-panels corners">
         <section id="profile" class="hero-panel" aria-labelledby="name">
           ${strip(0)}<div class="file-body">
-            <div class="identity"><div><p class="hero-kicker">${esc(t.header.greeting)}</p><h1 id="name">Philipp Klinz</h1><p class="profile-role">${esc(t.header.role)}</p></div>${portrait}</div>
+            <div class="identity"><div><p class="hero-kicker">${esc(t.header.greeting)}</p><h1 id="name">Philipp Klinz</h1><p class="profile-role">${esc(t.header.role)}</p></div><img class="hero-portrait" src="${prefix}assets/philipp-klinz.jpg" alt="${esc(t.ui.portrait)}" title="${esc(t.ui.portraitTooltip)}" width="1024" height="1024" decoding="async"></div>
             <p class="profile-copy">${esc(t.header.description)}</p>
           </div>
         </section>
@@ -145,7 +141,14 @@ function page(lang, nativeName) {
             <p>${esc(t.legal.disclosure)}</p>
             <p>${esc(t.legal.owner)}: Philipp Klinz<br>${esc(t.legal.residence)}: ${esc(t.legal.place)}<br>${esc(t.legal.email)}: <span data-email="${encodedEmail}">${esc(contact.user)} [at] ${esc(contact.host.replaceAll('.', ' [dot] '))}</span></p>
             <p>${esc(t.legal.scope)}</p>
-            <p><a href="https://philippklinz.github.io/modern-objectivity-style/?lang=${lang}">${esc(t.ui.design)}</a><br><a href="https://jollyschwarz.com/">${esc(t.ui.portraitCredit)}</a></p>
+            <p><a href="https://jollyschwarz.com/">${esc(t.ui.portraitCredit)}</a></p>
+            <h3 class="credits-title">${esc(t.credits.title)}</h3>
+            <ul class="credits-list">
+              <li><a href="https://github.com/philippklinz/LiberationFontsWeb">LiberationFontsWeb</a> (${esc(t.credits.fonts)}) · <a href="${prefix}assets/fonts/LICENSE">SIL Open Font License 1.1</a></li>
+              <li><a href="https://github.com/philippklinz/philippklinz.github.io">${esc(t.credits.site)}</a> · <a href="${prefix}LICENSE">GPL-2.0-only</a></li>
+            </ul>
+            <p><strong>${esc(t.credits.tools)}:</strong> <a href="https://github.com/nodejs/node/blob/main/LICENSE">Node.js</a>, <a href="https://docs.python.org/3/license.html">Python</a>, <a href="https://ffmpeg.org/legal.html">FFmpeg</a>, <a href="https://github.com/webmproject/libwebp/blob/main/COPYING">libwebp</a>.</p>
+            <p><a href="${prefix}NOTICE.md" hreflang="en">${esc(t.credits.notices)}</a></p>
           </div>
         </section>
       </div>
@@ -155,7 +158,6 @@ function page(lang, nativeName) {
 <div class="shell footer" aria-hidden="true"><div class="scene-stamp"><span class="register-cross"></span><span>${esc(t.orbit.view)}<br><b>01</b> / ${esc(t.orbit.limb)}</span><span class="stamp-scale"></span></div></div>
 <script src="${prefix + versionedAssets['assets/site.js']}" defer></script>
 <script type="module" src="${prefix + versionedAssets['assets/orbit.mjs']}"></script>
-<script type="module" src="${prefix + versionedAssets['assets/portrait.mjs']}"></script>
 </body>
 </html>
 `;

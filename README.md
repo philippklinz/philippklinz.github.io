@@ -16,11 +16,11 @@ Personal website for **Philipp Klinz**, hosted through GitHub Pages. The canonic
 - German: `de/index.html`
 - Polish: `pl/index.html`
 
-Each version is a complete static HTML document. Reading, navigation and language selection work without JavaScript; all five panels are then shown in sequence. JavaScript enables the manual tabs and preserves the selected panel and current section when changing language. Tabs support arrow keys, Home and End, with no automatic rotation. The selected panel is recorded in the URL; the portrait pause preference is stored locally if the browser allows it. The site contains no analytics, cookies, remote translation service or external runtime service. Three.js (for the portrait) and all other assets are served locally.
+Each version is a complete static HTML document. Reading, navigation and language selection work without JavaScript; all five panels are then shown in sequence. JavaScript enables the manual tabs and preserves the selected panel and current section when changing language. Tabs support arrow keys, Home and End, with no automatic rotation. The selected panel is recorded in the URL. The site contains no analytics, cookies, remote translation service or external runtime service. All assets are served locally.
 
-The living portrait uses the original photograph on a shallow, hand-aligned mesh rather than a reconstructed full head. Its pause control is translated. It keeps the static image when reduced motion is requested or WebGL is unavailable, stops drawing while offscreen or the tab is hidden, and sleeps between gestures. `assets/portrait.mjs` contains the geometry weights and timing. The original JPEG remains untouched.
+The profile shows Jolly Schwarz's original photograph as a static greyscale image. Only the orbital background uses WebGL.
 
-The owner explicitly limited this website to these three languages. This is a partial adoption of Modern Objectivity's MO-13 language baseline; it does not claim complete coverage of all 24 EU languages. Book titles and links follow the chosen edition in `content/books.json`, with matching language attributes. The owner prefers an English edition when no Polish edition is available. All surrounding text and accessibility labels are translated. German and Polish translations are AI-assisted; independent language review is pending.
+The owner explicitly limited this website to these three languages. Book titles and links follow the chosen edition in `content/books.json`, with matching language attributes. The owner prefers an English edition when no Polish edition is available. All surrounding text and accessibility labels are translated. German and Polish translations are AI-assisted; independent language review is pending.
 
 ## Edit and check
 
@@ -31,7 +31,6 @@ node tools/generate.mjs
 node tools/generate.mjs --check
 node --check assets/site.js
 node --check assets/orbit.mjs
-node --check assets/portrait.mjs
 python3 tools/check_html.py
 ```
 
@@ -51,6 +50,6 @@ Set `philipp-klinz.net` as the custom domain in GitHub Pages and configure the d
 
 ## Design and assets
 
-The local `assets/modern-objectivity.css` is copied without modification from [Modern Objectivity](https://github.com/philippklinz/modern-objectivity-style) at commit `4301cfc75e7732550bc9d078cee5edeae49ce8d6`. `assets/site.css` adapts its typography, semantic colours and controls to a personal website. See [NOTICE.md](NOTICE.md) for licensing and asset provenance, and [docs/content-sources.md](docs/content-sources.md) for the supplied content and checked book links.
+Cassette Orbit's layout, type and controls are defined in `assets/site.css`. The fold control sits at the right-hand edge of the caption. On roomy desktop screens the centre of the HUD is near the upper golden-section line. See [NOTICE.md](NOTICE.md) for licensing and asset provenance, and [docs/content-sources.md](docs/content-sources.md) for the supplied content and checked book links.
 
-The website self-hosts [LiberationFontsWeb](https://codeberg.org/philippklinz/LiberationFontsWeb) at revision `991e89ba225875d100b5bc4048626e8b6ac93927`: Sans for the interface and content, including book titles, and Mono for labels. Header panels share the same label styling and starting baseline. Latin and Latin Extended subsets cover the three selected languages. The font software keeps its SIL OFL 1.1 licence.
+The website self-hosts [LiberationFontsWeb](https://github.com/philippklinz/LiberationFontsWeb) at revision `991e89ba225875d100b5bc4048626e8b6ac93927`: Sans for the content and Mono for HUD labels. Latin and Latin Extended subsets cover the three selected languages. The font software keeps its SIL OFL 1.1 licence.
