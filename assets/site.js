@@ -143,6 +143,17 @@
       panel.querySelector('.file-body').tabIndex = 0;
     });
     hero.classList.add('is-enhanced');
+    // The caption and (on narrow screens) wrapped index sit above the frame.
+    // Measure just that offset; CSS fits each record without moving its top.
+    const frame = hero.querySelector('.hero-panels');
+    const measureLead = () => {
+      const lead = frame.getBoundingClientRect().top - hero.getBoundingClientRect().top;
+      hero.style.setProperty('--reader-lead', `${lead}px`);
+    };
+    const headerResize = new ResizeObserver(measureLead);
+    headerResize.observe(hero.querySelector('.hud-caption'));
+    headerResize.observe(tablist.parentElement);
+    measureLead();
     const restoreSlide = () => {
       selectSlide(slideFromURL());
       if (contentToggle) restoreVisibility();

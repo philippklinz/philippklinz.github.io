@@ -2,7 +2,7 @@
 
 Personal website for **Philipp Klinz**, hosted through GitHub Pages. The canonical address is **https://philipp-klinz.net/**.
 
-**`cassette-orbit`** is a new composition based on `main`: a full-viewport close pass over a dark planet, sunlight grazing its right-hand limb. Two compact HUD modules sit on the night side. The index selects the profile, skills, books, interests or legal notice (05). The reading frame keeps its dimensions as records change; longer records scroll inside it. A separate control HUD at the lower right contains the orbit and language selectors and a button to hide or show the entire dossier. The controls remain available with the dossier hidden. On narrow screens the index sits above the reading frame.
+**`cassette-orbit`** is a new composition based on `main`: a full-viewport close pass over a dark planet, sunlight grazing its right-hand limb. Two compact HUD modules sit on the night side. The index selects the profile, skills, books, interests or legal notice (05). The reading frame keeps its top edge when switching records. It grows down to fit the text until its bottom margin matches its top margin; longer text scrolls beneath the record label. A separate control HUD at the lower right contains the orbit and language selectors and a button to hide or show the entire dossier. The controls remain available with the dossier hidden. On narrow screens the index sits above the reading frame.
 
 ### Making the view
 
@@ -56,6 +56,6 @@ Set `philipp-klinz.net` as the custom domain in GitHub Pages and configure the d
 
 Philipp Klinz reserves all rights to his own contributions to this version, including its code, design, writing and orbital artwork. The portrait is credited to Jolly Schwarz; separately licensed assets retain their respective terms.
 
-Cassette Orbit's layout, type and controls are defined in `assets/site.css`. On roomy desktop screens the centre of the dossier is near the upper golden-section line. See [NOTICE.md](NOTICE.md) for licensing and asset provenance, and [docs/content-sources.md](docs/content-sources.md) for the supplied content and checked book links.
+Cassette Orbit's layout, type and controls are defined in `assets/site.css`. The desktop frame is anchored to the original upper golden-section composition. See [NOTICE.md](NOTICE.md) for licensing and asset provenance, and [docs/content-sources.md](docs/content-sources.md) for the supplied content and checked book links.
 
 The website self-hosts [LiberationFontsWeb](https://github.com/philippklinz/LiberationFontsWeb) at revision `991e89ba225875d100b5bc4048626e8b6ac93927`: Sans for the content and Mono for HUD labels. Latin and Latin Extended subsets cover the three selected languages. The font software keeps its SIL OFL 1.1 licence.

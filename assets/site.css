@@ -31,12 +31,11 @@ button, summary, a { touch-action: manipulation; }
   --controls-bottom: max(clamp(.75rem, 3.4svh, 2.2rem), env(safe-area-inset-bottom));
   --control-height: 3.25rem;
   --orbit-line: 3px;
+  --controls-space: calc(var(--controls-bottom) + var(--control-height) + var(--orbit-line) + 1.25rem);
+  --sky: clamp(4.3rem, 2.5rem + 5.6svh, 6.5rem);
   background: #000;
   position: relative; isolation: isolate; min-height: 100vh; min-height: 100svh;
   display: grid; grid-template-rows: 1fr;
-  /* Sky above the dossier is part of the composition. */
-  padding-block-start: clamp(4.3rem, 2.5rem + 5.6svh, 6.5rem);
-  padding-block-end: calc(var(--controls-bottom) + var(--control-height) + var(--orbit-line) + 1.25rem);
 }
 .orbit-scene, .orbit-scene picture, .orbit-scene img, #orbit-sky {
   position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none;
@@ -55,12 +54,24 @@ button, summary, a { touch-action: manipulation; }
 summary::-webkit-details-marker { display: none; }
 
 /* The two compact modules share a baseline, not a surrounding dashboard. */
-#main { display: grid; align-content: center; min-width: 0; padding: 2rem 0; }
+#main { display: grid; align-content: start; min-width: 0; }
 .hero {
-  --file-height: clamp(17.5rem, 40svh, 24rem);
   --caption-height: 2rem;
   --caption-gap: .5rem;
+  --reader-lead: calc(var(--caption-height) + var(--caption-gap));
+  /* Keep the original desktop anchor: centre a reference shot, never the active text. */
+  --reference-height: clamp(17.5rem, 40svh, 24rem);
+  --lift: clamp(0px, 60svh - 18rem, 23.6svh);
+  --preferred-sky: calc(var(--sky) + max(1rem, (100svh - var(--sky) - var(--controls-space) - var(--lift) - var(--reader-lead) - var(--reference-height)) / 2));
+  --sky-gap: var(--preferred-sky);
+  margin-block: var(--sky-gap) var(--controls-space);
   margin-left: clamp(1rem, 8.5vw, 13rem); width: min(42rem, 55.2vw); min-width: 0;
+}
+.hero.is-enhanced {
+  /* Spend less empty sky if the stacked index would leave no usable text area. */
+  --sky-gap: clamp(max(.5rem, env(safe-area-inset-top)), var(--preferred-sky), calc((100dvh - 8rem) / 2 - var(--reader-lead)));
+  --reader-top: calc(var(--sky-gap) + var(--reader-lead));
+  margin-block-end: 0;
 }
 .hud-caption, .module-label, .hero-tabs, .control-hud {
   font-family: var(--mo-mono); font-variant-numeric: tabular-nums;
@@ -114,9 +125,12 @@ summary::-webkit-details-marker { display: none; }
   background: repeating-linear-gradient(90deg, var(--mo-border-strong) 0 1px, transparent 1px 5px);
 }
 .hero-panel + .hero-panel { margin-top: 1.5rem; }
-.hero.is-enhanced .hero-panels { block-size: var(--file-height); }
+.hero.is-enhanced .hero-panels {
+  display: flex; flex-direction: column;
+  max-block-size: calc(100dvh - var(--reader-top) - var(--reader-top));
+}
 .hero.is-enhanced .hero-panel {
-  margin: 0; block-size: 100%; display: grid; grid-template-rows: auto minmax(0,1fr);
+  margin: 0; min-block-size: 0; display: grid; grid-template-rows: auto minmax(0,1fr);
 }
 .hero.is-enhanced .file-body {
   min-block-size: 0; overflow-y: auto; overscroll-behavior-y: contain;
@@ -214,18 +228,19 @@ summary::-webkit-details-marker { display: none; }
 .not-found article { border-top: 1px solid var(--mo-border); padding-block: 1.5rem; }
 .not-found .eyebrow { color: var(--instrument); font: .8rem var(--mo-mono); }
 .not-found h2 { margin: .6rem 0; }
-@media (min-width: 761px) {
-  /* Half the extra bottom padding lifts the HUD's centre from 50% toward 38.2%.
-     Ease off on short screens to keep the reading area in view. */
-  #main { padding-block: 1rem calc(1rem + clamp(0px, 60svh - 18rem, 23.6svh)); }
-}
 @media (min-width: 761px) and (max-width: 1120px) {
   .hero { width: 62vw; margin-left: var(--gutter); }
 }
+@media screen and (min-width: 761px) and (max-height: 26rem) {
+  .hero.is-enhanced .index-module { max-block-size: calc(100dvh - var(--reader-top) - .5rem); overflow-y: auto; }
+}
 @media (max-width: 760px) {
   .orbit-body { --gutter: clamp(.8rem, 4vw, 1.55rem); }
-  #main { align-content: start; padding: clamp(3rem, 14svh, 9rem) var(--gutter) 1rem; }
-  .hero { width: min(100%, 33rem); margin: 0; --file-height: clamp(14rem, 40svh, 21rem); --caption-height: 2.5rem; }
+  #main { padding-inline: var(--gutter); }
+  .hero {
+    width: min(100%, 33rem); margin-inline: 0; --caption-height: 2.5rem;
+    --preferred-sky: calc(var(--sky) + clamp(3rem, 14svh, 9rem));
+  }
   .hud-grid { grid-template-columns: minmax(0,1fr); gap: .35rem; }
   .index-module .module-label, .index-scale { display: none; }
   .hero-tabs { grid-template-columns: repeat(6,minmax(0,1fr)); padding: 3px; }
@@ -245,7 +260,7 @@ summary::-webkit-details-marker { display: none; }
   .hero-tabs { grid-template-columns: repeat(2,minmax(0,1fr)); }
   .hero-tabs a, .hero-tabs a:nth-last-child(-n+2) { grid-column: auto; }
   .hero-tabs a:last-child { grid-column: 1 / -1; }
-  #main { padding-top: clamp(2rem, 10svh, 7rem); }
+  .hero { --preferred-sky: calc(var(--sky) + clamp(2rem, 10svh, 7rem)); }
 }
 @media (max-width: 400px) {
   .hero-tabs a { font-size: .76rem; }
@@ -254,6 +269,11 @@ summary::-webkit-details-marker { display: none; }
   .footer-trigger { padding-inline: 2px; }
   .control-hud .module-label, .control-value { padding-inline: .125rem; }
   .hero-tabs a { gap: .25rem; padding-inline: .25rem; }
+}
+@media screen and (max-width: 760px) and (max-height: 30rem) {
+  .hero.is-enhanced { --caption-height: 1.75rem; }
+  .hero.is-enhanced .hero-tabs { display: flex; overflow-x: auto; }
+  .hero.is-enhanced .hero-tabs a { flex: 1 0 auto; white-space: nowrap; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
@@ -269,7 +289,7 @@ summary::-webkit-details-marker { display: none; }
   .orbit-body, #main { padding: 0; }
   .hero, .hero.is-enhanced { width: 100%; min-block-size: 0; margin: 0; }
   .hero-panels { border: 0; background: transparent; }
-  .hero.is-enhanced .hero-panels, .hero.is-enhanced .hero-panel { block-size: auto; overflow: visible; }
+  .hero.is-enhanced .hero-panels { display: block; max-block-size: none; }
   .hero.is-enhanced .hero-panel { display: block; }
   .hero.is-enhanced .file-body { overflow: visible; scrollbar-gutter: auto; }
 }
