@@ -10,7 +10,7 @@ const solarOrbit=1.42, encounter=30; // solar radii; seconds of composed flight
 
 export const defaultFlight = 'saturn';
 export const flights = {
-  sun: { number:'00', distance:solarOrbit, latitude:8, lens:.36,
+  sun: { number:'00', posterVersion:2, distance:solarOrbit, latitude:8, lens:.36,
     rate:Math.acos(1/solarOrbit)/encounter, encounter },
   // For Venus the visible radius is the opaque cloud deck, not the rocky surface.
   venus: { number:'02', distance:1.62, polar:1,
@@ -21,12 +21,12 @@ export const flights = {
     limbAngle:-.30, edge:[.82,.74], pitch:[-.305,-.085],
     // Planetocentric orbital radius, physical radius, phase, period in days.
     moons:[[9.39,.02183,139,3.551], [14.97,.03685,147.5,7.155]] }, // Europa, Ganymede
-  saturn: { number:'06', distance:3.25, polar:54364/60268,
+  saturn: { number:'06', posterVersion:2, distance:3.25, polar:54364/60268,
     au:9.58, latitude:24, lens:.26, rate:.0029, sunrise:6.5, roll:.155,
     limbAngle:.25, edge:[.71,.665], pitch:[-.122,-.013],
     moons:[[20.27,.04273,160,15.945], [8.74,.01267,166,4.518]] } // Titan, Rhea
 };
-export const solarAsset = (id,format) => `assets/solar/${id}-${format}.v${id==='sun'?2:1}.webp`;
+export const solarAsset = (id,format) => `assets/solar/${id}-${format}.v${flights[id].posterVersion??1}.webp`;
 // The static solar view catches the first two jets, before their crowns meet.
 export const posterTime = id => id==='sun'?9:18;
 

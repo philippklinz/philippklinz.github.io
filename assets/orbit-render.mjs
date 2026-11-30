@@ -144,14 +144,25 @@ void main(){
   }
   float key=exp(-sd*3.9);
   float air=exp(-max(0.,h)*120.)+.32*exp(-max(0.,h)*22.);
+  vec3 p=eye+t*ray;
+  float rimLight=1.;
+  if(saturn>.5){
+    // Trace toward the Sun from the visible cloud top, or the grazing point
+    // off the disk. A thin haze layer (~0.004 equatorial radii) catches light
+    // just before local sunrise; deeper in Saturn's shadow there is no rim.
+    float hit,clearance,along;
+    planetRay(p,sol,hit,clearance,along);
+    if(along>0.)rimLight=smoothstep(-.004,0.,clearance);
+    if(tanDist<=0.)rimLight=0.;
+  }
   vec3 col=vec3(.021,.024,.028)+vec3(.92,.94,1.)*starlight(ray,pixel);
-  col+=gold*(.18+.31*key)*air;
+  col+=gold*(.18+.31*key)*air*rimLight;
   col=mix(col,vec3(1.,.988,.90),disk);
   float depth=1.e5;
   satellite(moonA,vec3(.89,.78,.62),ray,pixel,col,depth);
   satellite(moonB,vec3(.66,.61,.57),ray,pixel,col,depth);
   if(ground>0. && t<depth){
-    vec3 p=eye+t*ray, n=normalize(p/vec3(1.,polar*polar,1.));
+    vec3 n=normalize(p/vec3(1.,polar*polar,1.));
     float mu=dot(n,sol), shade=1.;
     if(saturn>.5 && abs(sol.y)>.001){
       float ringT=-p.y/sol.y;
@@ -161,8 +172,8 @@ void main(){
     float twilight=.060+.32*smoothstep(-.86,-.13,mu)+.23*smoothstep(-.37,.12,mu);
     vec3 face=albedo(p)*(twilight + .96*sqrt(max(mu,0.))*shade)*vec3(1.,.96,.91);
     float inside=max(0.,-h);
-    face+=gold*(.08+.12*key)*exp(-inside*33.);
-    face=mix(face,vec3(1.,.854,.584),(.43+.46*key)*exp(-inside*255.));
+    face+=gold*(.08+.12*key)*exp(-inside*33.)*rimLight;
+    face=mix(face,vec3(1.,.854,.584),(.43+.46*key)*exp(-inside*255.)*rimLight);
     col=mix(col,face,ground);depth=t;
   }
   if(saturn>.5 && abs(ray.y)>.0001){
