@@ -224,8 +224,8 @@ void main(){
     float tr=-eye.y/sol.y;
     if(tr>0.)transmitted*=exp(-ringDensity(length(eye.xz+tr*sol.xz),.001)/abs(sol.y));
   }
-  // The sunlit Jupiter shot uses the faint stellar signal of the original Mars shot.
-  vec3 daylight=saturn>.5 ? .78*vec3(.92,.94,1.) : .62*vec3(.78,.85,.98);
+  // At Jupiter's daylight exposure the stars disappear completely.
+  vec3 daylight=saturn>.5 ? .78*vec3(.92,.94,1.) : vec3(0.);
   vec3 col=vec3(.021,.024,.028)+exposedStars(ray,pixel,transmitted,daylight);
   col+=gold*(.18+.31*key)*air*rimLight;
   col=mix(col,vec3(1.,.988,.90),disk);
