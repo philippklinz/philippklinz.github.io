@@ -7,6 +7,11 @@ const dot = (a,b) => a.reduce((s,v,i)=>s+v*b[i],0);
 const blend = (a,b,x,y) => a.map((v,i)=>v*x+b[i]*y);
 const cross = (a,b) => [a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
 const solarOrbit=1.42, encounter=30; // solar radii; seconds of composed flight
+// Uranus: +Y is the spin axis; the main rings are in XZ. The camera climbs
+// from a grazing view of that plane to a high-latitude view of the ring system.
+export const uranusSystem={radius:25559, gm:5793950, orbit:3.9, day:17.24*3600,
+  tilt:97.77*rad, startPhase:-80*rad, dawnScale:16, cruiseScale:256};
+const uranusMotion=Math.sqrt(uranusSystem.gm/(uranusSystem.orbit*uranusSystem.radius)**3);
 // Neptune: lengths in km, GM in km³/s², periods in physical seconds.
 // The same exposure clock drives the spacecraft, rotation and zonal winds.
 export const neptuneSystem={
@@ -37,6 +42,9 @@ export const flights = {
     au:9.58, latitude:24, lens:.26, rate:.0029, sunrise:6.5, roll:.155,
     limbAngle:.25, edge:[.71,.665], pitch:[-.122,-.013],
     moons:[[20.27,.04273,160,15.945], [8.74,.01267,166,4.518]] }, // Titan, Rhea
+  uranus: { number:'07', distance:uranusSystem.orbit, polar:24973/uranusSystem.radius,
+    au:19.2, latitude:72, lens:.194, rate:uranusSystem.dawnScale*uranusMotion, sunrise:9,
+    limbAngle:-1.13, phase0:uranusSystem.startPhase, moons:[] },
   neptune: { number:'08', posterVersion:4, distance:neptuneSystem.orbit, polar:24341/neptuneSystem.radius,
     au:30.07, latitude:-17, lens:.26, rate:neptuneRate, sunrise:11, roll:-1.17,
     limbAngle:.28, limbOffset:[.928,.64], pitch:[.110,.344], moons:[] }
@@ -46,8 +54,8 @@ export const posterFormats = {
   tall: {label:'Tall', width:1080, height:1920}
 };
 export const solarAsset = (id,format,ext='webp') => `assets/solar/${id}-${format}.v${flights[id].posterVersion??1}.${ext}`;
-// Catch the first solar jets and the emerging disk beside Olympus Mons.
-export const posterTime = id => id==='sun'?9:id==='mars'?10.5:18;
+// Catch the first jets, Olympus dawn, or the open rings from high above Uranus.
+export const posterTime = id => id==='sun'?9:id==='mars'?10.5:id==='uranus'?126:18;
 
 function axes(f,theta) {
   const l=f.latitude*rad, start=[0,Math.sin(l),Math.cos(l)], east=[1,0,0];
@@ -78,7 +86,7 @@ function moonTransmission(eye,sun,sunRad,[x,y,z,r]){
   return Math.max(0,diskAbove(edge)-k*k*diskAbove((edge-b)/k));
 }
 function sunriseDirection(f) {
-  const {radial,tangent,north}=axes(f,f.sunrise*f.rate), eye=radial.map(x=>x*f.distance);
+  const {radial,tangent,north}=axes(f,f.sunrise*f.rate+(f.phase0??0)), eye=radial.map(x=>x*f.distance);
   const vertical=f.limbAngle;
   const az=blend(tangent,north,Math.cos(vertical),Math.sin(vertical));
   // The centre of the solar disk crosses the limb at f.sunrise. Its upper
@@ -115,6 +123,32 @@ const turn=(v,axis,a)=>blend(blend(v,cross(axis,v),Math.cos(a),Math.sin(a)),axis
 function speedRamp(t,duration){
   const s=Math.max(0,Math.min(1,t/duration));
   return duration*s*s*s*(1-.5*s)+Math.max(0,t-duration);
+}
+// In the equatorial frame choose ecliptic north perpendicular to the distant
+// Sun and 97.77° from the spin pole. Keeping that reference upright lets the
+// ring plane really stand on its side, including when looking back at the disk.
+const uranusUp=(()=>{
+  const sun=suns.uranus, poleOnSky=unit(blend([0,1,0],sun,1,-sun[1]));
+  const c=Math.cos(uranusSystem.tilt)/poleOnSky[1];
+  return blend(poleOnSky,cross(sun,poleOnSky),c,-Math.sqrt(1-c*c));
+})();
+function uranusFrame(aspect,seconds){
+  const f=flights.uranus, s=uranusSystem, sun=suns.uranus;
+  const clock=s.dawnScale*seconds+(s.cruiseScale-s.dawnScale)*speedRamp(seconds-18,36);
+  const {radial}=axes(f,f.phase0+uranusMotion*clock),eye=radial.map(v=>v*f.distance);
+  const reveal=smooth(18,70,seconds), wide=smooth(.6,1.55,aspect);
+  const mix=(a,b,t)=>a+(b-a)*t;
+  // Hold on the star field through sunrise, then follow the planet as the
+  // concentric near-edge-on arcs open into ellipses beneath the cockpit.
+  const look=unit(blend(sun,radial,1-reveal,-reveal)),right0=unit(cross(look,uranusUp)),up0=cross(right0,look);
+  const lens=mix(mix(.242,f.lens,wide),.68/Math.min(1,aspect),reveal);
+  const x=mix(mix(.73,.79,wide),mix(.50,.61,smooth(1,1.65,aspect)),reveal);
+  const y=mix(mix(.135,.43,wide),.50,reveal);
+  const forward=unit(blend(blend(look,right0,1,-(2*x-1)*lens*aspect),up0,1,-(1-2*y)*lens));
+  const right=unit(cross(forward,up0)),up=cross(right,forward);
+  const {distance,t}=clearance(eye,sun,f.polar),sunRad=Math.asin(sunRadius/(AU*f.au));
+  return {eye,basis:[...right,...up,...forward],sun,lens,polar:f.polar,moons:f.moons,sunRad,
+    sunlight:diskAbove(distance/(Math.max(t,.001)*sunRad)),spin:clock*(2*Math.PI/s.day)};
 }
 function marsClock(seconds){
   // 2.8× at sunrise, 14× over Olympus, then up to 64× on the long outer arc.
@@ -209,6 +243,7 @@ function sunFrame(aspect,seconds) {
 export function flightFrame(id, aspect, seconds) {
   if(id==='sun')return sunFrame(aspect,seconds);
   if(id==='mars')return marsFrame(aspect,seconds);
+  if(id==='uranus')return uranusFrame(aspect,seconds);
   const f=flights[id], phase=seconds*f.rate, orbit=axes(f,phase);
   const eye=orbit.radial.map(x=>x*f.distance), sun=suns[id];
   const neptune=id==='neptune';

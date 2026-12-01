@@ -29,11 +29,11 @@
 <meta name="twitter:description" content="Auf meiner persönlichen Website lade ich Sie ein, einige der eindrucksvollsten Sonnenaufgänge unseres Sonnensystems zu erleben.">
 <meta name="twitter:image" content="https://philipp-klinz.net/assets/solar/sun-flare-share.v1.jpg">
 <meta name="twitter:image:alt" content="Gerenderte Sonnenansicht: Ein Bogen aus goldenen Plasmafäden verbindet zwei helle Stellen auf der Sonnenoberfläche.">
-<link rel="icon" href="../assets/favicon.svg?v=35" type="image/svg+xml" sizes="any">
+<link rel="icon" href="../assets/favicon.svg?v=36" type="image/svg+xml" sizes="any">
 <link rel="preload" href="../assets/fonts/LiberationSansWeb-Regular.latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../assets/fonts/LiberationSansWeb-Bold.latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../assets/fonts/fonts.css?v=35">
-<link rel="stylesheet" href="../assets/site.css?v=35"></head>
+<link rel="stylesheet" href="../assets/fonts/fonts.css?v=36">
+<link rel="stylesheet" href="../assets/site.css?v=36"></head>
 <body class="orbit-body">
 <a class="skip-link" href="#main">Zum Inhalt springen</a>
 <script>{const root=document.documentElement;root.classList.add('orbit-boot');setTimeout(()=>root.classList.remove('orbit-boot'),8500)}</script>
@@ -43,6 +43,7 @@
   <picture id="scene-mars"><source media="(orientation: portrait)" srcset="../assets/solar/mars-tall.v3.webp"><img src="../assets/solar/mars-wide.v3.webp" width="2560" height="1440" alt="" role="presentation" loading="lazy"></picture>
   <picture id="scene-jupiter"><source media="(orientation: portrait)" srcset="../assets/solar/jupiter-tall.v2.webp"><img src="../assets/solar/jupiter-wide.v2.webp" width="2560" height="1440" alt="" role="presentation" loading="lazy"></picture>
   <picture id="scene-saturn" class="is-default"><source media="(orientation: portrait)" srcset="../assets/solar/saturn-tall.v5.webp"><img src="../assets/solar/saturn-wide.v5.webp" width="2560" height="1440" alt="" role="presentation" loading="lazy"></picture>
+  <picture id="scene-uranus"><source media="(orientation: portrait)" srcset="../assets/solar/uranus-tall.v1.webp"><img src="../assets/solar/uranus-wide.v1.webp" width="2560" height="1440" alt="" role="presentation" loading="lazy"></picture>
   <picture id="scene-neptune"><source media="(orientation: portrait)" srcset="../assets/solar/neptune-tall.v4.webp"><img src="../assets/solar/neptune-wide.v4.webp" width="2560" height="1440" alt="" role="presentation" loading="lazy"></picture>
   <canvas id="orbit-sky"></canvas>
 </div>
@@ -123,6 +124,7 @@
 <dt><span class="file-meta">04 /</span> Mars</dt><dd><a href="../assets/solar/mars-wide.v3.png" type="image/png" download="mars-wide-2560x1440.png" aria-label="Wide – Mars: PNG im Querformat herunterladen (2560 × 1440)"><span lang="en">Wide</span></a> <span aria-hidden="true">|</span> <a href="../assets/solar/mars-tall.v3.png" type="image/png" download="mars-tall-1080x1920.png" aria-label="Tall – Mars: PNG im Hochformat herunterladen (1080 × 1920)"><span lang="en">Tall</span></a></dd>
 <dt><span class="file-meta">05 /</span> Jupiter</dt><dd><a href="../assets/solar/jupiter-wide.v2.png" type="image/png" download="jupiter-wide-2560x1440.png" aria-label="Wide – Jupiter: PNG im Querformat herunterladen (2560 × 1440)"><span lang="en">Wide</span></a> <span aria-hidden="true">|</span> <a href="../assets/solar/jupiter-tall.v2.png" type="image/png" download="jupiter-tall-1080x1920.png" aria-label="Tall – Jupiter: PNG im Hochformat herunterladen (1080 × 1920)"><span lang="en">Tall</span></a></dd>
 <dt><span class="file-meta">06 /</span> Saturn</dt><dd><a href="../assets/solar/saturn-wide.v5.png" type="image/png" download="saturn-wide-2560x1440.png" aria-label="Wide – Saturn: PNG im Querformat herunterladen (2560 × 1440)"><span lang="en">Wide</span></a> <span aria-hidden="true">|</span> <a href="../assets/solar/saturn-tall.v5.png" type="image/png" download="saturn-tall-1080x1920.png" aria-label="Tall – Saturn: PNG im Hochformat herunterladen (1080 × 1920)"><span lang="en">Tall</span></a></dd>
+<dt><span class="file-meta">07 /</span> Uranus</dt><dd><a href="../assets/solar/uranus-wide.v1.png" type="image/png" download="uranus-wide-2560x1440.png" aria-label="Wide – Uranus: PNG im Querformat herunterladen (2560 × 1440)"><span lang="en">Wide</span></a> <span aria-hidden="true">|</span> <a href="../assets/solar/uranus-tall.v1.png" type="image/png" download="uranus-tall-1080x1920.png" aria-label="Tall – Uranus: PNG im Hochformat herunterladen (1080 × 1920)"><span lang="en">Tall</span></a></dd>
 <dt><span class="file-meta">08 /</span> Neptun</dt><dd><a href="../assets/solar/neptune-wide.v4.png" type="image/png" download="neptune-wide-2560x1440.png" aria-label="Wide – Neptun: PNG im Querformat herunterladen (2560 × 1440)"><span lang="en">Wide</span></a> <span aria-hidden="true">|</span> <a href="../assets/solar/neptune-tall.v4.png" type="image/png" download="neptune-tall-1080x1920.png" aria-label="Tall – Neptun: PNG im Hochformat herunterladen (1080 × 1920)"><span lang="en">Tall</span></a></dd></dl>
             </section>
             <section class="legal-section" aria-labelledby="hosting">
@@ -135,7 +137,7 @@
                 <li><a href="https://docs.github.com/de/pages/getting-started-with-github-pages/what-is-github-pages#data-collection" hreflang="de">Welche Daten GitHub Pages bei einem Besuch erfasst</a></li>
                 <li><a href="https://docs.github.com/de/site-policy/privacy-policies/github-general-privacy-statement" hreflang="de">Datenschutzerklärung von GitHub: Ihre Rechte und Kontaktmöglichkeiten</a></li>
               </ul>
-              <p>Meine Website verwendet keine Cookies und kein Tracking, ich frage keine Daten von Ihnen ab – mir ist egal, was Sie hier machen. <a href="?scene=mars&amp;hud=off#scene-mars">Besuchen Sie den Mars.</a></p>
+              <p>Meine Website verwendet keine Cookies und kein Tracking, ich frage keine Daten von Ihnen ab – mir ist egal, was Sie hier machen. <a href="?scene=uranus&amp;hud=off#scene-uranus">Besuchen Sie Uranus.</a></p>
             </section>
           </div>
         </section>
@@ -156,6 +158,7 @@
 <a class="footer-choice" data-flight="mars" href="?scene=mars#scene-mars"><span aria-hidden="true"><b>04</b> /</span><span class="readout-value">Mars</span></a>
 <a class="footer-choice" data-flight="jupiter" href="?scene=jupiter#scene-jupiter"><span aria-hidden="true"><b>05</b> /</span><span class="readout-value">Jupiter</span></a>
 <a class="footer-choice" data-flight="saturn" href="?scene=saturn#scene-saturn"><span aria-hidden="true"><b>06</b> /</span><span class="readout-value">Saturn</span></a>
+<a class="footer-choice" data-flight="uranus" href="?scene=uranus#scene-uranus"><span aria-hidden="true"><b>07</b> /</span><span class="readout-value">Uranus</span></a>
 <a class="footer-choice" data-flight="neptune" href="?scene=neptune#scene-neptune"><span aria-hidden="true"><b>08</b> /</span><span class="readout-value">Neptun</span></a></nav>
     </details>
     <details class="footer-menu languages" name="footer-menus">
@@ -190,8 +193,8 @@
     </details>
   </div>
 </footer>
-<script type="importmap">{"imports":{"../assets/cabin-audio.mjs":"../assets/cabin-audio.mjs?v=35","../assets/orbit-flight.mjs":"../assets/orbit-flight.mjs?v=35","../assets/orbit-look.mjs":"../assets/orbit-look.mjs?v=35","../assets/orbit-mars.mjs":"../assets/orbit-mars.mjs?v=35","../assets/orbit-neptune.mjs":"../assets/orbit-neptune.mjs?v=35","../assets/orbit-render.mjs":"../assets/orbit-render.mjs?v=35","../assets/orbit-sun.mjs":"../assets/orbit-sun.mjs?v=35","../assets/orbit.mjs":"../assets/orbit.mjs?v=35"}}</script>
-<script src="../assets/site.js?v=35" defer></script>
-<script type="module" src="../assets/orbit.mjs?v=35"></script>
+<script type="importmap">{"imports":{"../assets/cabin-audio.mjs":"../assets/cabin-audio.mjs?v=36","../assets/orbit-flight.mjs":"../assets/orbit-flight.mjs?v=36","../assets/orbit-look.mjs":"../assets/orbit-look.mjs?v=36","../assets/orbit-mars.mjs":"../assets/orbit-mars.mjs?v=36","../assets/orbit-neptune.mjs":"../assets/orbit-neptune.mjs?v=36","../assets/orbit-render.mjs":"../assets/orbit-render.mjs?v=36","../assets/orbit-sun.mjs":"../assets/orbit-sun.mjs?v=36","../assets/orbit-uranus.mjs":"../assets/orbit-uranus.mjs?v=36","../assets/orbit.mjs":"../assets/orbit.mjs?v=36"}}</script>
+<script src="../assets/site.js?v=36" defer></script>
+<script type="module" src="../assets/orbit.mjs?v=36"></script>
 </body>
 </html>

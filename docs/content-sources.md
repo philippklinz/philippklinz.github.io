@@ -14,7 +14,7 @@ The owner supplied the opening notice: “Nicht-kommerzielle Website, kein Angeb
 
 The final section, after the wallpaper downloads, adapts the owner's [OPR GitHub Pages template](https://opr.vc/docs/hosting/github_pages/) for this personal site. The German heading is “Hosting auf GitHub Pages”. [GitHub's Pages documentation](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection) confirms security logging of visitors' IP addresses even when signed out; it does not specify a fixed retention period. The provider's address, retention criteria, transfer safeguards and privacy contacts are from the [GitHub Privacy Statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement). The notice distinguishes GitHub's logs from the owner's no-tracking statement.
 
-The owner moved the cookie and tracking statement to the last paragraph of the hosting section and chose the formal address “ich frage keine Daten von Ihnen ab – mir ist egal, was Sie hier machen”. The closing invitation “Besuchen Sie den Mars.” links directly to the Mars flight in the reader's language.
+The owner moved the cookie and tracking statement to the last paragraph of the hosting section and chose the formal address “ich frage keine Daten von Ihnen ab – mir ist egal, was Sie hier machen”. Once the Uranus flight was added, the closing invitation became “Besuchen Sie Uranus.” It opens the flight in the reader's language.
 
 ## Skills and profile
 

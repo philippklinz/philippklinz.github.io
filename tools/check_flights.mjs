@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {flightFrame,flights,clearance,posterTime,marsSystem,neptuneSystem} from '../assets/orbit-flight.mjs';
+import {flightFrame,flights,clearance,posterTime,marsSystem,neptuneSystem,uranusSystem} from '../assets/orbit-flight.mjs';
 import {composeBasis,dragRotation,screenPose,relativeLook,uprightReference} from '../assets/orbit-look.mjs';
 
 const dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0);
@@ -23,7 +23,7 @@ for(const [id,shot] of Object.entries(flights)){
       assert(Math.abs(clearance(f.eye,f.sun,f.polar).distance)<1e-8);
     }
     const degrees=2*first.sunRad*180/Math.PI;
-    const apparentDiameter={venus:.7367,mars:.3497,jupiter:.102,saturn:.0556,neptune:.0177};
+    const apparentDiameter={venus:.7367,mars:.3497,jupiter:.102,saturn:.0556,uranus:.0278,neptune:.0177};
     assert(Math.abs(degrees-apparentDiameter[id])<.002);
   });
 }
@@ -179,6 +179,42 @@ test('Mars: the whole disk stays in frame as the Sun sets on the inbound leg',()
       // Distance from the planet centre to the nearest side of each pair of
       // frustum planes, in equatorial radii. Include even the unlit limb.
       assert(z>0 && (1-Math.abs(x))*z*w/Math.hypot(1,w)>1 && (1-Math.abs(y))*z*h/Math.hypot(1,h)>1);
+    }
+  }
+});
+test('Uranus: the opening holds on the Sun as it emerges through the rings',()=>{
+  const at=t=>flightFrame('uranus',16/9,t);
+  assert.deepEqual(at(0).basis,at(18).basis,'star-locked attitude at first light');
+  // Where does the actual line of sight to the Sun pierce the equator?
+  // At dawn it passes through the dusty zeta region; then it sweeps across
+  // even the apse-to-apse radius range of the last dense ring, epsilon.
+  const intercept=f=>{
+    const t=-f.eye[1]/f.sun[1];
+    assert(t>0);
+    return Math.hypot(f.eye[0]+t*f.sun[0],f.eye[2]+t*f.sun[2])*uranusSystem.radius;
+  };
+  const dawn=intercept(at(flights.uranus.sunrise));
+  assert(dawn>37500 && dawn<41400);
+  assert(intercept(at(23))<50700 && intercept(at(25))>51600);
+  for(const aspect of [320/844,16/9,21/9]){
+    const f=flightFrame('uranus',aspect,24),[x,y,z]=project(f,aspect,f.sun);
+    assert(f.sunlight===1 && z>0 && Math.max(Math.abs(x),Math.abs(y))<1,'planet clears the solar ray and the camera still sees it');
+  }
+});
+test('Uranus: the steep orbit opens up the rings and later crosses their plane outside epsilon',()=>{
+  const radius=f=>Math.hypot(...f.eye);
+  const high=flightFrame('uranus',1,105);
+  assert(high.eye[1]/radius(high)>.94,'more than 70° above the ring plane');
+  const before=flightFrame('uranus',1,183),after=flightFrame('uranus',1,188);
+  assert(before.eye[1]>0 && after.eye[1]<0);
+  for(const f of [high,before,after])assert(Math.abs(radius(f)-flights.uranus.distance)<1e-10 && radius(f)>2.02);
+  // The full main ring system must fit even in the portrait wallpaper.
+  for(const aspect of [320/844,1080/1920,1,16/9,21/9]){
+    const f=flightFrame('uranus',aspect,posterTime('uranus'));
+    for(let i=0;i<64;i++){
+      const a=i*Math.PI/32,p=[2.02*Math.cos(a),0,2.02*Math.sin(a)];
+      const [x,y,z]=project(f,aspect,p.map((v,k)=>v-f.eye[k]));
+      assert(z>0 && Math.max(Math.abs(x),Math.abs(y))<1,'outer edge of epsilon in frame');
     }
   }
 });

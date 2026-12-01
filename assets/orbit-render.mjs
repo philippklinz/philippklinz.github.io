@@ -2,6 +2,7 @@ import { flightFrame, flights, neptuneSystem } from './orbit-flight.mjs';
 import { composeBasis } from './orbit-look.mjs';
 import { granuleMap, sunFragment, prominenceMesh, prominenceVertex, prominenceFragment } from './orbit-sun.mjs';
 import { iceBankMap, neptuneFragment } from './orbit-neptune.mjs';
+import { uranusFragment } from './orbit-uranus.mjs';
 import { marsFragment, marsMeterFragment } from './orbit-mars.mjs';
 
 // All bodies share one camera, one distant light, and distances in planet radii.
@@ -247,7 +248,7 @@ export function createSolarRenderer(canvas) {
   const gl=canvas.getContext('webgl',{alpha:false,depth:false,antialias:false,stencil:false,powerPreference:'low-power'});
   if(!gl) throw Error('WebGL unavailable');
   const programs=[], textures=[], buffers=[];
-  let quad, planets, neptune, mars, marsMeter, meterTarget, star, threads, strands, elements, indexCount, spacing, active;
+  let quad, planets, neptune, uranus, mars, marsMeter, meterTarget, star, threads, strands, elements, indexCount, spacing, active;
   function dispose(){
     if(meterTarget)gl.deleteFramebuffer(meterTarget);
     textures.forEach(t=>gl.deleteTexture(t));buffers.forEach(b=>gl.deleteBuffer(b));programs.forEach(p=>gl.deleteProgram(p));
@@ -304,6 +305,8 @@ export function createSolarRenderer(canvas) {
         neptune=program(planetSpace+neptuneFragment,['sol','polar','solarRadius','directSun','weather','iceTip','iceHeight','cirrus']);
         const {size,pixels}=iceBankMap();texture(3);
         gl.texImage2D(gl.TEXTURE_2D,0,gl.LUMINANCE,size,size,0,gl.LUMINANCE,gl.UNSIGNED_BYTE,pixels);filter();
+      }else if(id==='uranus' && !uranus){
+        uranus=program(planetSpace+uranusFragment,['sol','polar','solarRadius','directSun','spin']);
       }else if(id==='mars' && !mars){
         const pass=program(planetSpace+marsFragment,['sol','polar','solarRadius','viking','mola','spin','starMeter']);
         marsMeter=program(planetSpace+marsMeterFragment,['sol','polar','solarRadius','mola','spin']);
@@ -318,10 +321,10 @@ export function createSolarRenderer(canvas) {
         gl.bindFramebuffer(gl.FRAMEBUFFER,null);
         if(!complete)throw Error('Mars exposure meter unavailable');
         mars=pass;
-      }else if(id!=='sun' && id!=='neptune' && id!=='mars' && !planets){
+      }else if(id!=='sun' && id!=='neptune' && id!=='uranus' && id!=='mars' && !planets){
         planets=program(fragment,['sol','moonA','moonB','polar','solarRadius','directSun','saturn','venus','photo']);
       }
-      const pass=id==='sun'?star:id==='neptune'?neptune:id==='mars'?mars:planets;
+      const pass=id==='sun'?star:id==='neptune'?neptune:id==='uranus'?uranus:id==='mars'?mars:planets;
       if(active!==pass){
         active=pass;gl.useProgram(pass.prog);gl.uniform1i(pass.loc.grain,1);
         gl.bindBuffer(gl.ARRAY_BUFFER,quad);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
@@ -332,7 +335,7 @@ export function createSolarRenderer(canvas) {
           gl.uniform1f(pass.loc.iceHeight,neptuneSystem.iceHeight);
         }else if(pass===mars){
           gl.uniform1i(pass.loc.viking,4);gl.uniform1i(pass.loc.mola,5);gl.uniform1i(pass.loc.starMeter,6);
-        }else gl.uniform1i(pass.loc.photo,0);
+        }else if(pass===planets)gl.uniform1i(pass.loc.photo,0);
       }
       return pass.loc;
     }
@@ -409,6 +412,8 @@ export function createSolarRenderer(canvas) {
           gl.uniform2fv(loc.spin,f.spin);
         }else if(id==='neptune'){
           gl.uniform2fv(loc.weather,f.weather);
+        }else if(id==='uranus'){
+          gl.uniform1f(loc.spin,f.spin);
         }else{
           if(f.moons.length){gl.uniform4fv(loc.moonA,f.moons[0]);gl.uniform4fv(loc.moonB,f.moons[1]);}
           gl.uniform1i(loc.venus,id==='venus'?1:0);gl.uniform1f(loc.saturn,id==='saturn'?1:0);

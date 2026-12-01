@@ -229,7 +229,7 @@ function page(lang, nativeName) {
                 <li><a href="https://docs.github.com/${docsLang}/pages/getting-started-with-github-pages/what-is-github-pages#data-collection" hreflang="${docsLang}">${esc(t.legal.hosting.pagesLink)}</a></li>
                 <li><a href="https://docs.github.com/${docsLang}/site-policy/privacy-policies/github-general-privacy-statement" hreflang="${docsLang}">${esc(t.legal.hosting.privacyLink)}</a></li>
               </ul>
-              <p>${esc(t.legal.hosting.closing)} <a href="?scene=mars&amp;hud=off#scene-mars">${esc(t.legal.hosting.marsLink)}</a></p>
+              <p>${esc(t.legal.hosting.closing)} <a href="?scene=uranus&amp;hud=off#scene-uranus">${esc(t.legal.hosting.flightLink)}</a></p>
             </section>
           </div>
         </section>

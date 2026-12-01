@@ -12,7 +12,7 @@
     "sensorDenied": "Brak zgody na dostęp do czujników. Sprawdź uprawnienia witryny do korzystania z czujników ruchu i spróbuj ponownie.",
     "sensorFallback": "Brak odczytów orientacji. Sprawdź ustawienia czujników w przeglądarce i ponownie wybierz „Czujniki urządzenia”."
   },
-  "orbit": {"index": "Indeks", "view": "Widok z orbity", "choose": "Wybierz", "sun": "Słońce", "venus": "Wenus", "mars": "Mars", "jupiter": "Jowisz", "saturn": "Saturn", "neptune": "Neptun", "loading": "Postęp wczytywania widoku z orbity", "chart": "Wczytywanie mapy nieba", "optics": "Ustawianie optyki", "contact": "Kontakt wzrokowy", "still": "Podgląd statyczny gotowy", "unavailable": "Widok z orbity jest niedostępny"},
+  "orbit": {"index": "Indeks", "view": "Widok z orbity", "choose": "Wybierz", "sun": "Słońce", "venus": "Wenus", "mars": "Mars", "jupiter": "Jowisz", "saturn": "Saturn", "uranus": "Uran", "neptune": "Neptun", "loading": "Postęp wczytywania widoku z orbity", "chart": "Wczytywanie mapy nieba", "optics": "Ustawianie optyki", "contact": "Kontakt wzrokowy", "still": "Podgląd statyczny gotowy", "unavailable": "Widok z orbity jest niedostępny"},
   "meta": {"title": "Philipp Klinz — Umiejętności i zainteresowania", "shareImageAlt": "Wizualizacja Słońca: złote włókna plazmy tworzą łuk między dwoma jasnymi obszarami na jego powierzchni."},
   "ui": {"skip": "Przejdź do treści", "language": "Język", "portrait": "Portret Philippa Klinza", "portraitCredit": "Portret autorstwa Jolly Schwarz", "notFound": "Nie znaleziono strony", "notFoundText": "Pod tym adresem nie ma strony. Wybierz język, aby wrócić do witryny.", "home": "Przejdź do witryny"},
   "credits": {"rights": "Prawa autorskie", "reserved": "Zastrzegam wszelkie prawa do moich tekstów, projektu graficznego, kodu i grafiki orbitalnej.", "jupiterMap": "Mapa chmur Jowisza", "marsColour": "Barwy powierzchni Marsa", "marsRelief": "Rzeźba terenu Marsa", "orbitalImplementation": "Implementacja mechaniki orbitalnej i shaderów WebGL: GPT-6.2 Astra."},
@@ -45,7 +45,7 @@
       "pagesLink": "Jakie dane zbiera GitHub Pages podczas wizyty (po angielsku)",
       "privacyLink": "Polityka prywatności GitHub: Państwa prawa i dane kontaktowe (po angielsku)",
       "closing": "Moja strona nie używa plików cookie ani nie śledzi odwiedzających, a ja nie proszę Państwa o żadne dane – wszystko mi jedno, co tu Państwo robią.",
-      "marsLink": "Proszę odwiedzić Marsa."
+      "flightLink": "Proszę odwiedzić Urana."
     }
   },
   "downloads": {"title": "Widoki z orbity do pobrania", "wide": "Pobierz plik PNG w orientacji poziomej", "tall": "Pobierz plik PNG w orientacji pionowej"},
