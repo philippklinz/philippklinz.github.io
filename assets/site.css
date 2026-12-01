@@ -209,7 +209,7 @@ summary::-webkit-details-marker { display: none; }
 }
 .control-hud {
   --control-inset-inline: var(--control-inset);
-  display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0,7.75rem);
+  display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0,8.5rem);
   background: rgb(14 18 18 / .96); padding-block-start: var(--orbit-line-space);
 }
 #orbit-progress {
