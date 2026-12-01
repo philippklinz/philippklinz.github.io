@@ -29,11 +29,11 @@
 <meta name="twitter:description" content="On my personal website, I invite you to experience some of the most striking sunrises in our solar system.">
 <meta name="twitter:image" content="https://philipp-klinz.net/assets/solar/sun-flare-share.v1.jpg">
 <meta name="twitter:image:alt" content="A rendered solar prominence: golden threads of plasma arch between two bright patches on the Sun’s surface.">
-<link rel="icon" href="./assets/favicon.svg?v=28" type="image/svg+xml" sizes="any">
+<link rel="icon" href="./assets/favicon.svg?v=29" type="image/svg+xml" sizes="any">
 <link rel="preload" href="./assets/fonts/LiberationSansWeb-Regular.latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="./assets/fonts/LiberationSansWeb-Bold.latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="./assets/fonts/fonts.css?v=28">
-<link rel="stylesheet" href="./assets/site.css?v=28"></head>
+<link rel="stylesheet" href="./assets/fonts/fonts.css?v=29">
+<link rel="stylesheet" href="./assets/site.css?v=29"></head>
 <body class="orbit-body">
 <a class="skip-link" href="#main">Skip to content</a>
 <script>{const root=document.documentElement;root.classList.add('orbit-boot');setTimeout(()=>root.classList.remove('orbit-boot'),8500)}</script>
@@ -46,6 +46,7 @@
   <picture id="scene-neptune"><source media="(orientation: portrait)" srcset="./assets/solar/neptune-tall.v4.webp"><img src="./assets/solar/neptune-wide.v4.webp" width="2560" height="1440" alt="" role="presentation" loading="lazy"></picture>
   <canvas id="orbit-sky"></canvas>
 </div>
+<div id="look-surface" role="region" aria-label="Drag the flight view or use the arrow keys to look around." tabindex="0" hidden></div>
 <main id="main" tabindex="-1">
   <div id="hud" class="hero">
     <div class="hud-caption"><span class="tape-code" aria-hidden="true"></span>philipp-klinz.net<span class="caption-rule" aria-hidden="true"></span><span class="call-sign" aria-hidden="true">PK / 01–04</span></div>
@@ -164,12 +165,22 @@
           </span>
         </div>
         <button type="button" class="setting-row" id="cabin-sound" aria-pressed="false" disabled data-on="On" data-off="Off" data-unavailable="Unavailable"><span>Cabin sound</span><span class="setting-value" aria-hidden="true">Off</span></button>
+        <fieldset id="camera-controls" disabled>
+          <legend>Camera control</legend>
+          <div class="camera-modes">
+            <label><input type="radio" name="camera-mode" value="auto" checked> Auto</label>
+            <label><input type="radio" name="camera-mode" value="pointer"> Mouse / touch</label>
+            <label hidden><input type="radio" name="camera-mode" value="sensor" disabled> Device motion</label>
+          </div>
+          <button type="button" id="camera-center" hidden>Centre view</button>
+          <p role="status" data-wait="Hold your device in your starting position." data-fallback="Device motion is unavailable. Drag to look around."></p>
+        </fieldset>
       </div>
     </details>
   </div>
 </footer>
-<script type="importmap">{"imports":{"./assets/cabin-audio.mjs":"./assets/cabin-audio.mjs?v=28","./assets/orbit-flight.mjs":"./assets/orbit-flight.mjs?v=28","./assets/orbit-mars.mjs":"./assets/orbit-mars.mjs?v=28","./assets/orbit-neptune.mjs":"./assets/orbit-neptune.mjs?v=28","./assets/orbit-render.mjs":"./assets/orbit-render.mjs?v=28","./assets/orbit-sun.mjs":"./assets/orbit-sun.mjs?v=28","./assets/orbit.mjs":"./assets/orbit.mjs?v=28"}}</script>
-<script src="./assets/site.js?v=28" defer></script>
-<script type="module" src="./assets/orbit.mjs?v=28"></script>
+<script type="importmap">{"imports":{"./assets/cabin-audio.mjs":"./assets/cabin-audio.mjs?v=29","./assets/orbit-flight.mjs":"./assets/orbit-flight.mjs?v=29","./assets/orbit-look.mjs":"./assets/orbit-look.mjs?v=29","./assets/orbit-mars.mjs":"./assets/orbit-mars.mjs?v=29","./assets/orbit-neptune.mjs":"./assets/orbit-neptune.mjs?v=29","./assets/orbit-render.mjs":"./assets/orbit-render.mjs?v=29","./assets/orbit-sun.mjs":"./assets/orbit-sun.mjs?v=29","./assets/orbit.mjs":"./assets/orbit.mjs?v=29"}}</script>
+<script src="./assets/site.js?v=29" defer></script>
+<script type="module" src="./assets/orbit.mjs?v=29"></script>
 </body>
 </html>

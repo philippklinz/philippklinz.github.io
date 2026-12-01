@@ -1,6 +1,7 @@
 import { defaultFlight, flights } from './orbit-flight.mjs';
 import { createSolarRenderer } from './orbit-render.mjs';
 import { setupCabinSound } from './cabin-audio.mjs';
+import { setupLookControls } from './orbit-look.mjs';
 
 function enterObservatory(canvas) {
   const doc=document, root=doc.body, reduced=matchMedia('(prefers-reduced-motion: reduce)');
@@ -11,7 +12,7 @@ function enterObservatory(canvas) {
   const speed=settings.querySelector('#flight-speed'), rates=[.25,.5,1,2,4,8];
   const scene=canvas.parentElement;
   let current, ticket=0, renderer, lost=false;
-  let raf=0, timer=0, startAt=0, elapsed=0, lastFrame=null, liveReady=false;
+  let raf=0, lookRaf=0, timer=0, startAt=0, elapsed=0, lastFrame=null, liveReady=false;
   let paused=false, rateIndex=rates.indexOf(1);
   const wantsLive=()=>!reduced.matches && !navigator.connection?.saveData && !lost;
   const shouldRun=()=>liveReady && !paused && !doc.hidden && wantsLive();
@@ -31,6 +32,15 @@ function enterObservatory(canvas) {
   slower.addEventListener('click',()=>stepRate(-1));
   faster.addEventListener('click',()=>stepRate(1));
   const setFlareAlarm=setupCabinSound(settings.querySelector('#cabin-sound'));
+  const look=setupLookControls(settings,doc.querySelector('#look-surface'),()=>{
+    // The running flight already paints. While paused, paint just the new
+    // attitude, coalescing input events without ticking or resuming the clock.
+    if(paused && liveReady && !doc.hidden && !lookRaf){
+      lookRaf=requestAnimationFrame(()=>{
+        lookRaf=0;if(paused && liveReady && !doc.hidden && wantsLive())draw();
+      });
+    }
+  });
   settings.hidden=false;
 
   function loadRoute(){
@@ -82,6 +92,7 @@ function enterObservatory(canvas) {
   }
   function stop() {
     clearTimeout(timer);cancelAnimationFrame(raf);
+    cancelAnimationFrame(lookRaf);lookRaf=0;
     lastFrame=null;setFlareAlarm(false);
   }
   function draw() {
@@ -91,7 +102,7 @@ function enterObservatory(canvas) {
     // extra device pixels on smaller ones. Posters export at their full size.
     const budget=current==='mars'?1600*900:current==='sun'?Math.min(8294400,Math.max(1280*720,w*h)):8294400;
     const scale=Math.min(devicePixelRatio||1,2,renderer.maxSide/Math.max(w,h),Math.sqrt(budget/(w*h)));
-    const view=renderer.draw(current,Math.max(1,Math.round(w*scale)),Math.max(1,Math.round(h*scale)),elapsed);
+    const view=renderer.draw(current,Math.max(1,Math.round(w*scale)),Math.max(1,Math.round(h*scale)),elapsed,look.offset);
     setFlareAlarm(view.flareContact>0 && shouldRun());
     return true;
   }
@@ -114,6 +125,7 @@ function enterObservatory(canvas) {
   async function load(id,start,flightTime=start) {
     const mine=++ticket;
     stop();liveReady=false;startAt=start;elapsed=flightTime;current=id;
+    look.setLive(false,wantsLive());
     showPlayback(wantsLive());
     updateLabel(id);
     stage(0,'chart');
@@ -138,6 +150,7 @@ function enterObservatory(canvas) {
     }
     if(!live){
       showPlayback(false);
+      look.setLive(false);
       const ready=await still;
       if(mine!==ticket)return;
       if(!ready){stage(2,'unavailable');return;}
@@ -146,6 +159,7 @@ function enterObservatory(canvas) {
     next.classList.add('is-current');
     canvas.classList.toggle('lit',live);
     liveReady=live;showPlayback(live);
+    look.setLive(live);
     stage(3,live?'contact':'still');
     scene.classList.remove('is-dark');
     resume();

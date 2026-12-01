@@ -51,6 +51,11 @@ html:not(.orbit-boot) .orbit-scene:not(.is-managed) picture:target,
 html:not(.orbit-boot) .orbit-scene:not(.is-managed, :has(picture:target)) picture.is-default { display: block; }
 #orbit-sky { opacity: 0; }
 #orbit-sky.lit { opacity: 1; }
+#look-surface { position: fixed; inset: 0; z-index: 0; cursor: grab; touch-action: pinch-zoom; user-select: none; }
+#look-surface.dragging { cursor: grabbing; }
+#look-surface:focus-visible { outline-offset: -3px; }
+.look-drag #main { z-index: 1; pointer-events: none; }
+.look-drag :is(.hud-caption,.hud-grid > .corners) { pointer-events: auto; }
 .skip-link {
   position: fixed; z-index: 10; top: .75rem; left: var(--gutter);
   padding: .6rem 1rem; background: var(--mo-bg); transform: translateY(-180%);
@@ -286,6 +291,23 @@ button.setting-row { padding-inline-end: var(--setting-inset); }
 .settings-panel button:enabled:is(:hover,:focus-visible) { background: #303532; color: var(--mo-accent-active); }
 .settings-panel button:focus-visible { outline-offset: -3px; }
 .settings-panel button:disabled { opacity: .6; cursor: default; }
+#camera-controls { margin: 0; padding: 0; border: 0; min-inline-size: 0; }
+#camera-controls legend {
+  inline-size: 100%; padding: .5rem var(--setting-inset) .15rem; border-block-start: 1px solid var(--mo-border);
+  color: var(--mo-muted); font-weight: 700;
+}
+.camera-modes { display: flex; flex-wrap: wrap; }
+.camera-modes label {
+  display: flex; align-items: center; gap: .4rem; min-block-size: 2.5rem;
+  padding-inline: var(--setting-inset); cursor: pointer;
+}
+.camera-modes input { margin: 0; accent-color: var(--mo-accent); }
+.camera-modes label:has(:checked), .settings-panel #camera-center { color: var(--mo-accent); }
+#camera-controls:disabled { opacity: .6; }
+#camera-controls:disabled label { cursor: default; }
+#camera-center { inline-size: 100%; min-block-size: 2.75rem; padding-inline: var(--setting-inset); text-align: end; }
+#camera-controls p { margin: 0; padding: .35rem var(--setting-inset); color: var(--mo-muted); }
+#camera-controls p:empty { padding: 0; }
 
 .not-found { margin: 4rem auto; width: min(42rem, calc(100% - 2rem)); }
 .not-found :is(h1, h2) { color: var(--mo-text-strong); line-height: 1.2; letter-spacing: -.025em; }

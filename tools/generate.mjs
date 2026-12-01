@@ -125,6 +125,16 @@ function flightSettings(s) {
           </span>
         </div>
         <button type="button" class="setting-row" id="cabin-sound" aria-pressed="false" disabled data-on="${esc(s.on)}" data-off="${esc(s.off)}" data-unavailable="${esc(s.unavailable)}"><span>${esc(s.sound)}</span><span class="setting-value" aria-hidden="true">${esc(s.off)}</span></button>
+        <fieldset id="camera-controls" disabled>
+          <legend>${esc(s.camera)}</legend>
+          <div class="camera-modes">
+            <label><input type="radio" name="camera-mode" value="auto" checked> ${esc(s.auto)}</label>
+            <label><input type="radio" name="camera-mode" value="pointer"> ${esc(s.pointer)}</label>
+            <label hidden><input type="radio" name="camera-mode" value="sensor" disabled> ${esc(s.sensor)}</label>
+          </div>
+          <button type="button" id="camera-center" hidden>${esc(s.center)}</button>
+          <p role="status" data-wait="${esc(s.sensorWait)}" data-fallback="${esc(s.sensorFallback)}"></p>
+        </fieldset>
       </div>
     </details>`;
 }
@@ -153,6 +163,7 @@ function page(lang, nativeName) {
   ${posters}
   <canvas id="orbit-sky"></canvas>
 </div>
+<div id="look-surface" role="region" aria-label="${esc(t.settings.lookHint)}" tabindex="0" hidden></div>
 <main id="main" tabindex="-1">
   <div id="hud" class="hero">
     <div class="hud-caption"><span class="tape-code" aria-hidden="true"></span>${esc(siteHost)}<span class="caption-rule" aria-hidden="true"></span><span class="call-sign" aria-hidden="true">PK / 01–${count}</span></div>

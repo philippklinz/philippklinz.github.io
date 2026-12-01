@@ -3,7 +3,11 @@
   "settings": {
     "title": "Flight settings", "animation": "Animation", "pause": "Pause", "play": "Play", "still": "Still image",
     "speed": "Flight speed", "slower": "Decrease flight speed", "faster": "Increase flight speed",
-    "sound": "Cabin sound", "on": "On", "off": "Off", "unavailable": "Unavailable"
+    "sound": "Cabin sound", "on": "On", "off": "Off", "unavailable": "Unavailable",
+    "camera": "Camera control", "auto": "Auto", "pointer": "Mouse / touch", "sensor": "Device motion",
+    "center": "Centre view", "lookHint": "Drag the flight view or use the arrow keys to look around.",
+    "sensorWait": "Hold your device in your starting position.",
+    "sensorFallback": "Device motion is unavailable. Drag to look around."
   },
   "orbit": {"index": "Index", "view": "Orbital view", "choose": "Choose", "sun": "Sun", "venus": "Venus", "mars": "Mars", "jupiter": "Jupiter", "saturn": "Saturn", "neptune": "Neptune", "loading": "Orbital view loading progress", "chart": "Loading sky chart", "optics": "Aligning optics", "contact": "Visual contact", "still": "Still view ready", "unavailable": "Orbital view unavailable"},
   "meta": {"title": "Philipp Klinz — Skills & interests", "shareImageAlt": "A rendered solar prominence: golden threads of plasma arch between two bright patches on the Sun’s surface."},

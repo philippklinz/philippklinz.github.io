@@ -104,9 +104,9 @@ vec3 photosphere(vec3 n,float mu){
 void main(){
   vec2 screen=(2.*gl_FragCoord.xy-viewport)/viewport.y;
   vec3 ray=normalize(camera*vec3(screen*lens,1.));
-  float along=-dot(eye,ray);vec3 tangent=eye+along*ray;
+  float along=-dot(eye,ray);vec3 tangent=eye+max(0.,along)*ray;
   float h=length(tangent)-1.,alt=max(0.,h),pixel=2.*lens/viewport.y;
-  vec3 rim=normalize(tangent);
+  vec3 rim=tangent/max(length(tangent),1.e-6);
   vec2 limb=rim.xy*181.+rim.z*vec2(83.,-129.);
   float brush=noise(limb+2.*noise(limb*.24)+time*.024);
   float hair=exp(-alt/(.0020+.0045*(brush+.5)));

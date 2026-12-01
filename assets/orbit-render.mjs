@@ -1,4 +1,5 @@
 import { flightFrame, flights, neptuneSystem } from './orbit-flight.mjs';
+import { composeBasis } from './orbit-look.mjs';
 import { granuleMap, sunFragment, prominenceMesh, prominenceVertex, prominenceFragment } from './orbit-sun.mjs';
 import { iceBankMap, neptuneFragment } from './orbit-neptune.mjs';
 import { marsFragment, marsMeterFragment } from './orbit-mars.mjs';
@@ -27,7 +28,8 @@ float noise(vec2 p){
 void planetRay(vec3 o,vec3 d,out float depth,out float altitude,out float tangent) {
   o.y/=polar; d.y/=polar;
   float dd=dot(d,d); tangent=-dot(o,d)/dd;
-  float impact=length(o+tangent*d);
+  // Atmospheres belong to the forward ray, not a second limb behind the eye.
+  float impact=length(o+max(tangent,0.)*d);
   altitude=impact-1.;
   depth=tangent-sqrt(max(0.,(1.-impact)*(1.+impact))/dd);
 }
@@ -390,10 +392,11 @@ export function createSolarRenderer(canvas) {
       }
       return loading.get(id);
     }
-    return {dispose,maxSide,prepare,loadMaps,draw(id,width,height,seconds){
+    return {dispose,maxSide,prepare,loadMaps,draw(id,width,height,seconds,look=null){
       if(!Object.hasOwn(flights,id))throw Error('Unknown flight');
       if(canvas.width!==width || canvas.height!==height){canvas.width=width;canvas.height=height;}
       const loc=prepare(id), f=flightFrame(id,width/height,seconds);
+      if(look)f.basis=composeBasis(f.basis,look);
       if(id==='mars')meterMars(f);
       gl.viewport(0,0,width,height);cameraUniforms(loc,f,width,height);gl.uniform1f(loc.time,seconds);
       if(id==='sun'){

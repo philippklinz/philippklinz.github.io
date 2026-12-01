@@ -3,7 +3,11 @@
   "settings": {
     "title": "Ustawienia lotu", "animation": "Animacja", "pause": "Wstrzymaj", "play": "Wznów", "still": "Obraz statyczny",
     "speed": "Tempo lotu", "slower": "Zmniejsz tempo lotu", "faster": "Zwiększ tempo lotu",
-    "sound": "Szum kabiny", "on": "Włączony", "off": "Wyłączony", "unavailable": "Niedostępny"
+    "sound": "Szum kabiny", "on": "Włączony", "off": "Wyłączony", "unavailable": "Niedostępny",
+    "camera": "Sterowanie kamerą", "auto": "Auto", "pointer": "Mysz / dotyk", "sensor": "Czujniki urządzenia",
+    "center": "Wyśrodkuj widok", "lookHint": "Przeciągnij widok lotu lub użyj klawiszy strzałek, aby się rozejrzeć.",
+    "sensorWait": "Przytrzymaj urządzenie w pozycji wyjściowej.",
+    "sensorFallback": "Brak danych z czujników. Przeciągnij widok myszą lub palcem."
   },
   "orbit": {"index": "Indeks", "view": "Widok z orbity", "choose": "Wybierz", "sun": "Słońce", "venus": "Wenus", "mars": "Mars", "jupiter": "Jowisz", "saturn": "Saturn", "neptune": "Neptun", "loading": "Postęp wczytywania widoku z orbity", "chart": "Wczytywanie mapy nieba", "optics": "Ustawianie optyki", "contact": "Kontakt wzrokowy", "still": "Podgląd statyczny gotowy", "unavailable": "Widok z orbity jest niedostępny"},
   "meta": {"title": "Philipp Klinz — Umiejętności i zainteresowania", "shareImageAlt": "Wizualizacja Słońca: złote włókna plazmy tworzą łuk między dwoma jasnymi obszarami na jego powierzchni."},

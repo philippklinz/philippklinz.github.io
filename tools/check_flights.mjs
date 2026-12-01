@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {flightFrame,flights,clearance,posterTime,marsSystem,neptuneSystem} from '../assets/orbit-flight.mjs';
+import {composeBasis,dragRotation,screenPose,relativeLook} from '../assets/orbit-look.mjs';
 
 const dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0);
 function project(f,aspect,ray){
@@ -78,6 +79,25 @@ test('Sun: the cockpit cue and a small change in attitude are confined to each c
     assert(Math.max(...angles)-Math.min(...angles)>.002,'visible buffet inside the crown');
     assert(angles.every(p=>Math.abs(p-trim)<Math.PI/180),'less than a degree of pitch');
   }
+});
+test('Free look: turn back towards the plasma crown from the same point on the orbit',()=>{
+  const aspect=16/9,f=flightFrame('sun',aspect,flights.sun.encounter+3);
+  const toCrown=f.field.slice(6).map((v,i)=>v*(1+f.eruption[0])-f.eye[i]);
+  const [x,y,z]=[0,3,6].map(i=>dot(toCrown,f.basis.slice(i,i+3)));
+  assert(z<0,'the crown has passed behind the guided camera');
+  const look=dragRotation(Math.atan2(x,z),Math.atan2(y,Math.hypot(x,z)));
+  const [u,v,depth]=project({...f,basis:composeBasis(f.basis,look)},aspect,toCrown);
+  assert(depth>0 && Math.abs(u)<1e-10 && Math.abs(v)<1e-10);
+});
+test('Device look: portrait and landscape agree on straight ahead, and turning right looks right',()=>{
+  const portrait=screenPose(0,90,0,0),landscape=screenPose(90,0,-90,90);
+  const close=(a,b)=>a.forEach((v,i)=>assert(Math.abs(v-b[i])<1e-10));
+  // Same upright screen in space after the OS rotates its layout.
+  close(relativeLook(portrait,landscape),[1,0,0,0,1,0,0,0,1]);
+  for(const [neutral,turned] of [[portrait,screenPose(270,90,0,0)],[landscape,screenPose(0,0,-90,90)]]){
+    close(relativeLook(neutral,turned).slice(6),[1,0,0]);
+  }
+  close(relativeLook(portrait,screenPose(0,120,0,0)).slice(6),[0,.5,Math.sqrt(.75)]);
 });
 test('Venus: a moonless cloud limb bisects the disk; the whole Sun fits in both posters',()=>{
   for(const aspect of [1080/1920,2560/1440]){
