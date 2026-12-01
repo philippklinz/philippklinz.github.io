@@ -253,6 +253,7 @@ summary::-webkit-details-marker { display: none; }
 .footer-menu[open] .chevron { transform: rotate(135deg); }
 .footer-options {
   position: absolute; inset-inline-end: 0; inset-block-end: calc(100% + var(--orbit-line-space)); min-width: 9.5rem;
+  max-block-size: calc(100dvh - var(--controls-space)); overflow-y: auto; overscroll-behavior: contain;
   padding: .2rem; border: 1px solid var(--mo-border); background: var(--mo-bg);
 }
 .footer-choice {
@@ -268,7 +269,6 @@ summary::-webkit-details-marker { display: none; }
 .settings-panel {
   --setting-inset: .55rem;
   inline-size: min(16rem, calc(100vw - var(--gutter) - var(--gutter)));
-  max-block-size: calc(100dvh - var(--controls-space)); overflow-y: auto; overscroll-behavior: contain;
   font: .78rem/1.35 var(--mo-mono);
 }
 .settings-heading {
@@ -314,6 +314,15 @@ button.setting-row { padding-inline-end: var(--setting-inset); }
 .not-found article { border-top: 1px solid var(--mo-border); padding-block: 1.5rem; }
 .not-found .eyebrow { color: var(--instrument); font: .8rem var(--mo-mono); }
 .not-found h2 { margin: .6rem 0; }
+@media screen and (max-width: 760px), screen and (any-pointer: coarse) {
+  /* The flight has its own reader and menu scrollports. Lock the outer page
+     from the first paint, but leave the unenhanced, continuous dossier scrollable. */
+  html:is(.orbit-boot, :has(#hud.is-enhanced)) { overflow: hidden; overscroll-behavior: none; }
+  html:is(.orbit-boot, :has(#hud.is-enhanced)) > .orbit-body {
+    position: fixed; inset: 0; min-block-size: 0; block-size: 100dvh;
+    overflow: clip;
+  }
+}
 @media (min-width: 761px) and (max-width: 1120px) {
   .hero { width: 62vw; margin-left: var(--gutter); }
 }
