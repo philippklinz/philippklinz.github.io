@@ -4,6 +4,7 @@ import { granuleMap, sunFragment, prominenceMesh, prominenceVertex, prominenceFr
 import { iceBankMap, neptuneFragment } from './orbit-neptune.mjs';
 import { uranusFragment } from './orbit-uranus.mjs';
 import { marsFragment, marsMeterFragment } from './orbit-mars.mjs';
+import { mercuryFragment, mercuryMeterFragment } from './orbit-mercury.mjs';
 
 // All bodies share one camera, one distant light, and distances in planet radii.
 // Analytic ray intersections avoid polygon silhouettes even at very close range.
@@ -241,6 +242,7 @@ void main(){
 
 export const mapURL = new URL('./solar/jupiter-cassini.v1.webp',import.meta.url).href;
 const maps={
+  mercury:['mercury-loi.v1.webp','mercury-mdis.v1.png'].map(file=>new URL(`./solar/${file}`,import.meta.url).href),
   jupiter:[mapURL],
   mars:['mars-viking.v1.webp','mars-mola.v1.png'].map(file=>new URL(`./solar/${file}`,import.meta.url).href)
 };
@@ -248,7 +250,8 @@ export function createSolarRenderer(canvas) {
   const gl=canvas.getContext('webgl',{alpha:false,depth:true,antialias:false,stencil:false,powerPreference:'low-power'});
   if(!gl) throw Error('WebGL unavailable');
   const programs=[], textures=[], buffers=[];
-  let quad, planets, neptune, uranus, mars, marsMeter, meterTarget, star, threads, strands, elements, indexCount, spacing, active;
+  let quad, planets, neptune, uranus, mars, marsMeter, mercury, mercuryMeter, meterTarget, star, threads, strands, elements, indexCount, spacing, active;
+  const rockyMaps={};
   let cupola,cupolaLoad,abortCupola,disposed=false;
   function dispose(){
     disposed=true;abortCupola?.abort();
@@ -295,6 +298,20 @@ export function createSolarRenderer(canvas) {
       if(aniso)gl.texParameterf(gl.TEXTURE_2D,aniso.TEXTURE_MAX_ANISOTROPY_EXT,Math.min(8,gl.getParameter(aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
     }
     filter();
+    function ensureMeter(){
+      if(meterTarget)return;
+      const tex=texture(6);
+      gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);
+      const target=gl.createFramebuffer();if(!target)throw Error('Exposure meter unavailable');
+      gl.bindFramebuffer(gl.FRAMEBUFFER,target);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,tex,0);
+      const complete=gl.checkFramebufferStatus(gl.FRAMEBUFFER)===gl.FRAMEBUFFER_COMPLETE;
+      gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+      if(!complete){gl.deleteFramebuffer(target);throw Error('Exposure meter unavailable');}
+      meterTarget=target;
+    }
     function prepare(id){
       if(id==='sun' && !star){
         const pass=program(sunFragment,['cells','field','eruption','age']);
@@ -310,24 +327,18 @@ export function createSolarRenderer(canvas) {
         gl.texImage2D(gl.TEXTURE_2D,0,gl.LUMINANCE,size,size,0,gl.LUMINANCE,gl.UNSIGNED_BYTE,pixels);filter();
       }else if(id==='uranus' && !uranus){
         uranus=program(planetSpace+uranusFragment,['sol','polar','solarRadius','directSun','spin']);
+      }else if(id==='mercury' && !mercury){
+        ensureMeter();
+        mercuryMeter=program(planetSpace+mercuryMeterFragment,['sol','polar','solarRadius','mdis','spin']);
+        mercury=program(planetSpace+mercuryFragment,['sol','polar','solarRadius','loi','mdis','spin','starMeter']);
       }else if(id==='mars' && !mars){
-        const pass=program(planetSpace+marsFragment,['sol','polar','solarRadius','viking','mola','spin','starMeter']);
+        ensureMeter();
         marsMeter=program(planetSpace+marsMeterFragment,['sol','polar','solarRadius','mola','spin']);
-        const tex=texture(6);
-        gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
-        gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);
-        gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);
-        meterTarget=gl.createFramebuffer();if(!meterTarget)throw Error('Mars exposure meter unavailable');
-        gl.bindFramebuffer(gl.FRAMEBUFFER,meterTarget);
-        gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,tex,0);
-        const complete=gl.checkFramebufferStatus(gl.FRAMEBUFFER)===gl.FRAMEBUFFER_COMPLETE;
-        gl.bindFramebuffer(gl.FRAMEBUFFER,null);
-        if(!complete)throw Error('Mars exposure meter unavailable');
-        mars=pass;
-      }else if(id!=='sun' && id!=='neptune' && id!=='uranus' && id!=='mars' && !planets){
+        mars=program(planetSpace+marsFragment,['sol','polar','solarRadius','viking','mola','spin','starMeter']);
+      }else if((id==='saturn' || id==='venus' || id==='jupiter') && !planets){
         planets=program(fragment,['sol','moonA','moonB','polar','solarRadius','directSun','saturn','venus','photo']);
       }
-      const pass=id==='sun'?star:id==='neptune'?neptune:id==='uranus'?uranus:id==='mars'?mars:planets;
+      const pass=id==='sun'?star:id==='neptune'?neptune:id==='uranus'?uranus:id==='mars'?mars:id==='mercury'?mercury:planets;
       if(active!==pass){
         active=pass;gl.useProgram(pass.prog);gl.uniform1i(pass.loc.grain,1);
         gl.bindBuffer(gl.ARRAY_BUFFER,quad);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
@@ -336,8 +347,15 @@ export function createSolarRenderer(canvas) {
           gl.uniform1i(pass.loc.cirrus,3);
           gl.uniform2fv(pass.loc.iceTip,neptuneSystem.iceTip);
           gl.uniform1f(pass.loc.iceHeight,neptuneSystem.iceHeight);
-        }else if(pass===mars){
-          gl.uniform1i(pass.loc.viking,4);gl.uniform1i(pass.loc.mola,5);gl.uniform1i(pass.loc.starMeter,6);
+        }else if(pass===mercury || pass===mars){
+          // Both rocky worlds reuse the same units so even an eight-unit
+          // WebGL 1 device has room for the Cupola materials in slot 7.
+          if(rockyMaps[id]){
+            gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,rockyMaps[id].colour);
+            gl.activeTexture(gl.TEXTURE5);gl.bindTexture(gl.TEXTURE_2D,rockyMaps[id].height);
+          }
+          gl.uniform1i(pass===mars?pass.loc.viking:pass.loc.loi,4);
+          gl.uniform1i(pass===mars?pass.loc.mola:pass.loc.mdis,5);gl.uniform1i(pass.loc.starMeter,6);
         }else if(pass===planets)gl.uniform1i(pass.loc.photo,0);
       }
       return pass.loc;
@@ -346,15 +364,15 @@ export function createSolarRenderer(canvas) {
       gl.uniform2f(loc.viewport,width,height);gl.uniform1f(loc.lens,f.lens);
       gl.uniform3fv(loc.eye,f.eye);gl.uniformMatrix3fv(loc.camera,false,f.basis);
     }
-    // Measure the ray from the spacecraft to the Sun once per Mars frame.
-    // The full-resolution pass samples one texel; no CPU readback or history.
-    function meterMars(f){
-      const l=marsMeter.loc;gl.useProgram(marsMeter.prog);
+    // One texel measures the finite solar disk above each rocky skyline.
+    function meterTerrain(f,id){
+      const pass=id==='mars'?marsMeter:mercuryMeter,l=pass.loc;gl.useProgram(pass.prog);
       gl.bindFramebuffer(gl.FRAMEBUFFER,meterTarget);gl.viewport(0,0,1,1);
       gl.uniform3fv(l.eye,f.eye);gl.uniform3fv(l.sol,f.sun);gl.uniform2fv(l.spin,f.spin);
-      gl.uniform1f(l.polar,f.polar);gl.uniform1f(l.solarRadius,f.sunRad);gl.uniform1i(l.mola,5);
+      gl.uniform1f(l.polar,f.polar);gl.uniform1f(l.solarRadius,f.sunRad);
+      gl.uniform1i(id==='mars'?l.mola:l.mdis,5);
       gl.drawArrays(gl.TRIANGLES,0,3);
-      gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.useProgram(mars.prog);
+      gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.useProgram(active.prog);
     }
     function activeRegionUniforms(loc,f){
       gl.uniformMatrix3fv(loc.field,false,f.field);gl.uniform4fv(loc.eruption,f.eruption);gl.uniform1f(loc.age,f.age);
@@ -373,26 +391,32 @@ export function createSolarRenderer(canvas) {
       gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);filter();
     }
     const loading=new Map();
+    function terrainAtlas(image,slot){
+      if(image.width!==2048 || image.height!==1536 || limit<image.width)throw Error('Unsupported terrain atlas');
+      const tex=texture(slot);
+      gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL,gl.NONE);
+      try{gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,image);}
+      finally{gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL,gl.BROWSER_DEFAULT_WEBGL);}
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+      return tex;
+    }
     function loadMaps(id){
       if(!maps[id])return;
       if(!loading.has(id)){
         let timer;
         const deadline=new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('Map timed out')),8500);});
         const images=maps[id].map(async src=>{const img=new Image();img.src=src;await img.decode();return img;});
-         const ready=Promise.race([Promise.all(images),deadline]).then(([image,relief])=>{
+        const ready=Promise.race([Promise.all(images),deadline]).then(([image,relief])=>{
           if(disposed)throw Error('Flight renderer disposed');
+          active=null; // a late upload can change a shared texture binding
           if(id==='jupiter'){
             gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,photo);colourMap(image);
           }else{
-            if(relief.width!==2048 || relief.height!==1536 || limit<relief.width)throw Error('Unsupported MOLA atlas');
-            texture(4);colourMap(image);texture(5);
-            gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL,gl.NONE);
-            try{gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,relief);}
-            finally{gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL,gl.BROWSER_DEFAULT_WEBGL);}
-            gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
-            gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
-            gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
-            gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+            const colour=texture(4);colourMap(image);
+            rockyMaps[id]={colour,height:terrainAtlas(relief,5)};
           }
         }).catch(e=>{loading.delete(id);throw e;}).finally(()=>clearTimeout(timer));
         loading.set(id,ready);
@@ -413,15 +437,16 @@ export function createSolarRenderer(canvas) {
       const aspect=width/height,loc=prepare(id),f=flightFrame(id,aspect,seconds),guide=f.basis;
       if(seated && cupola)f.lens=cupola.lens(aspect);
       if(look)f.basis=composeBasis(f.basis,look);
-      if(id==='mars')meterMars(f);
+      const rocky=id==='mercury' || id==='mars';
+      if(rocky)meterTerrain(f,id);
       gl.viewport(0,0,width,height);cameraUniforms(loc,f,width,height);gl.uniform1f(loc.time,seconds);
       if(id==='sun'){
         activeRegionUniforms(loc,f);
       }else{
         gl.uniform3fv(loc.sol,f.sun);
         gl.uniform1f(loc.polar,f.polar);gl.uniform1f(loc.solarRadius,f.sunRad);
-        if(id!=='mars')gl.uniform1f(loc.directSun,f.sunlight);
-        if(id==='mars'){
+        if(!rocky)gl.uniform1f(loc.directSun,f.sunlight);
+        if(rocky){
           gl.uniform2fv(loc.spin,f.spin);
         }else if(id==='neptune'){
           gl.uniform2fv(loc.weather,f.weather);

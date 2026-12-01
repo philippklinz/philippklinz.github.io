@@ -131,7 +131,8 @@ function enterObservatory(canvas) {
     if(!w || !h){setFlareAlarm(false);return false;}
     // Shade the moving granulation at CSS resolution on large displays; spend
     // extra device pixels on smaller ones. Posters export at their full size.
-    const budget=current==='mars'?1600*900:current==='sun'?Math.min(8294400,Math.max(1280*720,w*h)):8294400;
+    const terrain=current==='mars' || current==='mercury';
+    const budget=terrain?1600*900:current==='sun'?Math.min(8294400,Math.max(1280*720,w*h)):8294400;
     const scale=Math.min(devicePixelRatio||1,2,renderer.maxSide/Math.max(w,h),Math.sqrt(budget/(w*h)));
     const view=renderer.draw(current,Math.max(1,Math.round(w*scale)),Math.max(1,Math.round(h*scale)),elapsed,look.offset,cupolaWanted && !cupolaError);
     setFlareAlarm(view.flareContact>0 && shouldRun());

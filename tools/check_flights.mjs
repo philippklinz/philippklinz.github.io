@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-import {flightFrame,flights,clearance,posterTime,marsSystem,neptuneSystem,uranusSystem} from '../assets/orbit-flight.mjs';
+import {flightFrame,flights,clearance,posterTime,mercurySystem,marsSystem,neptuneSystem,uranusSystem} from '../assets/orbit-flight.mjs';
 import {composeBasis,dragRotation,screenPose,relativeLook,uprightReference,seatedLook} from '../assets/orbit-look.mjs';
 import {readCupola,cupolaLens} from '../assets/orbit-cupola.mjs';
 
@@ -25,7 +25,7 @@ for(const [id,shot] of Object.entries(flights)){
       assert(Math.abs(clearance(f.eye,f.sun,f.polar).distance)<1e-8);
     }
     const degrees=2*first.sunRad*180/Math.PI;
-    const apparentDiameter={venus:.7367,mars:.3497,jupiter:.102,saturn:.0556,uranus:.0278,neptune:.0177};
+    const apparentDiameter={mercury:1.3767,venus:.7367,mars:.3497,jupiter:.102,saturn:.0556,uranus:.0278,neptune:.0177};
     assert(Math.abs(degrees-apparentDiameter[id])<.002);
   });
 }
@@ -141,6 +141,27 @@ test('Cupola: finite seat stops, with the same 72° short-edge field in portrait
     const [x,y,z]=seatedLook(dragRotation(yaw*rad,pitch*rad)).slice(6);
     assert(Math.abs(Math.atan2(x,z)/rad-Math.max(-30,Math.min(30,yaw)))<1e-8);
     assert(Math.abs(Math.asin(y)/rad-Math.max(-20,Math.min(20,pitch)))<1e-8);
+  }
+});
+test('Mercury: the stable dawn view gives way to a low pass over Rachmaninoff',()=>{
+  const {radius,altitude,basin}=mercurySystem,rad=Math.PI/180;
+  for(const a of [320/844,1080/1920,1,16/9,21/9]){
+    const at=t=>flightFrame('mercury',a,t),first=at(0),dawn=at(flights.mercury.sunrise);
+    assert.deepEqual(first.basis,dawn.basis,'no pan across the rising disk');
+    assert.equal(first.moons.length,0);
+    const still=at(posterTime('mercury')),[sx,sy,sz]=project(still,a,still.sun),r=still.sunRad/(sz*still.lens);
+    assert(sz>0 && Math.abs(sx)+r/a<1 && Math.abs(sy)+r<1,'entire photosphere in both wallpaper framings');
+    for(const f of [still,at(60)]){
+      assert(Math.abs((Math.hypot(...f.eye)-1)*radius-altitude)<1e-8);
+      const lon=basin[0]+Math.atan2(f.spin[1],f.spin[0]),lat=basin[1];
+      // Check the ~290 km enclosing rim, not just a label at its centre.
+      for(let j=0;j<12;j++){
+        const l=lon+3.45*rad*Math.cos(j*Math.PI/6)/Math.cos(lat),b=lat+3.45*rad*Math.sin(j*Math.PI/6);
+        const n=[Math.cos(b)*Math.sin(l),Math.sin(b),Math.cos(b)*Math.cos(l)];
+        const ray=n.map((v,i)=>v-f.eye[i]),[x,y,z]=project(f,a,ray);
+        assert(dot(n,ray)<0 && z>0 && Math.max(Math.abs(x),Math.abs(y))<1,'basin in view above the geometric horizon');
+      }
+    }
   }
 });
 test('Venus: a moonless cloud limb bisects the disk; the whole Sun fits in both posters',()=>{

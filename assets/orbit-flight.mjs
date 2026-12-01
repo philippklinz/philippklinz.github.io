@@ -7,6 +7,12 @@ const dot = (a,b) => a.reduce((s,v,i)=>s+v*b[i],0);
 const blend = (a,b,x,y) => a.map((v,i)=>v*x+b[i]*y);
 const cross = (a,b) => [a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
 const solarOrbit=1.42, encounter=30; // solar radii; seconds of composed flight
+// The MESSENGER DEM uses a 2439.4 km sphere. This is a composed dawn pass
+// near the northern peak-ring basin, not a reconstruction of MESSENGER's orbit.
+export const mercurySystem={radius:2439.4,gm:22031.87,altitude:300,day:58.646*86400,
+  dawn:53.7*rad,basin:[57.6*rad,27.6*rad],dawnScale:6,cruiseScale:13};
+const mercuryDistance=1+mercurySystem.altitude/mercurySystem.radius;
+const mercuryMotion=Math.sqrt(mercurySystem.gm/(mercurySystem.radius+mercurySystem.altitude)**3);
 // Uranus: +Y is the spin axis; the main rings are in XZ. The camera climbs
 // from a grazing view of that plane to a high-latitude view of the ring system.
 export const uranusSystem={radius:25559, gm:5793950, orbit:3.9, day:17.24*3600,
@@ -27,6 +33,8 @@ export const defaultFlight = 'saturn';
 export const flights = {
   sun: { number:'00', posterVersion:2, distance:solarOrbit, latitude:8, lens:.36,
     rate:Math.acos(1/solarOrbit)/encounter, encounter },
+  mercury: {number:'01', distance:mercuryDistance, polar:1, au:.38710, lens:.19,
+    rate:mercuryMotion*mercurySystem.dawnScale, sunrise:11, moons:[]},
   // For Venus the visible radius is the opaque cloud deck, not the rocky surface.
   venus: { number:'02', distance:1.62, polar:1,
     au:.72333, latitude:9, lens:.235, rate:.0028, sunrise:6.5, roll:-.22,
@@ -54,8 +62,8 @@ export const posterFormats = {
   tall: {label:'Tall', width:1080, height:1920}
 };
 export const solarAsset = (id,format,ext='webp') => `assets/solar/${id}-${format}.v${flights[id].posterVersion??1}.${ext}`;
-// Catch the first jets, Olympus dawn, or the open rings from high above Uranus.
-export const posterTime = id => id==='sun'?9:id==='mars'?10.5:id==='uranus'?126:18;
+// Catch the first jets, the sunlit Rachmaninoff rim, Olympus dawn or Uranus's open rings.
+export const posterTime = id => id==='sun'?9:id==='mercury'?46:id==='mars'?10.5:id==='uranus'?126:18;
 
 function axes(f,theta) {
   const l=f.latitude*rad, start=[0,Math.sin(l),Math.cos(l)], east=[1,0,0];
@@ -98,7 +106,7 @@ function sunriseDirection(f) {
   }
   return blend(radial,az,-Math.cos(hi),Math.sin(hi));
 }
-const suns=Object.fromEntries(Object.entries(flights).filter(([id,f])=>f.au && id!=='mars').map(([id,f])=>[id,sunriseDirection(f)]));
+const suns=Object.fromEntries(Object.entries(flights).filter(([,f])=>f.limbAngle!=null).map(([id,f])=>[id,sunriseDirection(f)]));
 
 // The active region starts at the apparent limb. Its radial axis intersects
 // the orbit ahead of the eye. Both the prominence and its ejecta use this one
@@ -123,6 +131,40 @@ const turn=(v,axis,a)=>blend(blend(v,cross(axis,v),Math.cos(a),Math.sin(a)),axis
 function speedRamp(t,duration){
   const s=Math.max(0,Math.min(1,t/duration));
   return duration*s*s*s*(1-.5*s)+Math.max(0,t-duration);
+}
+// The tangent point at contact, the spacecraft and the eastern Sun share
+// one plane. Aim the ground track past (not through) the basin centre so
+// the camera can follow the double rim on the approach and again in profile.
+const mercuryPass=(()=>{
+  const {dawn,basin}=mercurySystem,up=surface(dawn,basin[1]-1*rad),sun=surface(dawn+Math.PI/2,0);
+  const radial=unit(blend(up,sun,1,-Math.sqrt(mercuryDistance**2-1)));
+  const axis=unit(cross(radial,surface(basin[0],basin[1]+3.0*rad)));
+  return {up,sun,radial,axis};
+})();
+function mercuryFrame(aspect,seconds){
+  const f=flights.mercury,s=mercurySystem,{up:pole,sun,radial:start,axis}=mercuryPass;
+  const clock=(seconds-f.sunrise)*s.dawnScale+(s.cruiseScale-s.dawnScale)*speedRamp(seconds-18,40);
+  const radial=turn(start,axis,clock*mercuryMotion),eye=radial.map(v=>v*f.distance);
+  const spin=clock*2*Math.PI/s.day,basin=surface(s.basin[0]+spin,s.basin[1]);
+  // Hold a star-fixed horizon at sunrise. Pan down to the actual basin,
+  // then ease back to a forward, low oblique survey for the rest of the orbit.
+  const pan=smooth(17,52,seconds),release=smooth(59,83,seconds);
+  const chase=unit(blend(cross(axis,radial),radial,.86,-.51));
+  const towardBasin=unit(blend(basin,eye,1,-1));
+  const look=unit(blend(sun,unit(blend(towardBasin,chase,1-release,release)),1-pan,pan));
+  // Use the cross-track axis for a continuous roll reference even near nadir.
+  const side0=unit(cross(sun,pole)),side=unit(blend(side0,axis,1-pan,-pan));
+  const up0=unit(cross(side,look)),r0=cross(look,up0);
+  const wide=smooth(.6,1.55,aspect),mix=(a,b,t)=>a+(b-a)*t;
+  const roll=mix(mix(.27,.42,wide),.16,pan);
+  const r=blend(r0,up0,Math.cos(roll),Math.sin(roll)),u=cross(r,look);
+  const lens=mix(mix(.30,f.lens,wide),.52/Math.min(1,aspect),pan);
+  const x=mix(mix(.71,.78,wide),mix(.50,.62,wide),pan),y=mix(mix(.14,.36,wide),.50,pan);
+  const forward=unit(blend(blend(look,r,1,-(2*x-1)*lens*aspect),u,1,-(1-2*y)*lens));
+  const right=unit(cross(forward,u)),up=cross(right,forward);
+  const {distance,t}=clearance(eye,sun,1),sunRad=Math.asin(sunRadius/(AU*f.au));
+  return {eye,basis:[...right,...up,...forward],sun,lens,sunRad,polar:1,moons:f.moons,
+    spin:[Math.cos(spin),Math.sin(spin)],sunlight:diskAbove(distance/(Math.max(t,.001)*sunRad))};
 }
 // In the equatorial frame choose ecliptic north perpendicular to the distant
 // Sun and 97.77° from the spin pole. Keeping that reference upright lets the
@@ -242,6 +284,7 @@ function sunFrame(aspect,seconds) {
 
 export function flightFrame(id, aspect, seconds) {
   if(id==='sun')return sunFrame(aspect,seconds);
+  if(id==='mercury')return mercuryFrame(aspect,seconds);
   if(id==='mars')return marsFrame(aspect,seconds);
   if(id==='uranus')return uranusFrame(aspect,seconds);
   const f=flights[id], phase=seconds*f.rate, orbit=axes(f,phase);
