@@ -174,19 +174,35 @@ function marsFrame(aspect,seconds){
 }
 function sunFrame(aspect,seconds) {
   const f=flights.sun, {radial,tangent}=axes(f,seconds*f.rate);
-  const wide=smooth(.60,1.55,aspect), dip=Math.acos(1/f.distance)+.15-.16*wide;
-  const track=blend(tangent,radial,Math.cos(dip),-Math.sin(dip));
-  const forward=unit(blend(track,unit(cross(track,radial)),1,-(.12+.39*wide)*aspect*f.lens));
-  const right=unit(cross(forward,radial)), up=cross(right,forward), roll=-.16;
-  const basis=[...blend(right,up,Math.cos(roll),Math.sin(roll)),
-    ...blend(up,right,Math.cos(roll),-Math.sin(roll)),...forward];
+  const eye=radial.map(v=>v*f.distance);
   const age=seconds%(2*Math.PI/f.rate), u=Math.max(0,(age-2)/(encounter-2));
   // Start *on* the surface, with zero height and zero radial velocity. Material
   // advances separately from the two fixed feet; only later can it fill the crown.
   const lift=u<=1 ? u*u*(1+1.6*(1-u)**2) : 2*u-1;
   const height=(f.distance-1)*lift, span=.077, width=.012+.019*Math.min(u,1.6);
   const emission=1-smooth(36,49,age);
-  return {eye:radial.map(v=>v*f.distance),basis,lens:f.lens,
+  // The rendered central strand crests at (1 + height) along the site's radial.
+  // Cross its surrounding sheath before the core; use one contact for motion and sound.
+  const gap=Math.hypot(...blend(eye,site.radial,1,-(1+height)));
+  const flareContact=emission*(1-smooth(.4*width,2.4*width,gap));
+
+  const wide=smooth(.60,1.55,aspect), dip=Math.acos(1/f.distance)+.15-.16*wide;
+  const track=blend(tangent,radial,Math.cos(dip),-Math.sin(dip));
+  let forward=unit(blend(track,unit(cross(track,radial)),1,-(.12+.39*wide)*aspect*f.lens));
+  let right=unit(cross(forward,radial)),up=cross(right,forward),roll=-.16;
+  if(flareContact>0){
+    // A low buffet with a finer vibration. Sampling flight time makes a paused
+    // or revisited frame identical, regardless of render rate.
+    const t=age-encounter;
+    const yaw=flareContact*(.007*Math.sin(12*t+.8)+.0025*Math.sin(29*t+1.3));
+    const pitch=flareContact*(.0058*Math.sin(16.1*t-1)+.0026*Math.sin(27.4*t-.4));
+    roll+=flareContact*(.0095*Math.sin(8*t+.75)+.0032*Math.sin(20*t+.5));
+    forward=unit(blend(blend(forward,right,1,yaw),up,1,pitch));
+    right=unit(cross(forward,up));up=cross(right,forward);
+  }
+  const basis=[...blend(right,up,Math.cos(roll),Math.sin(roll)),
+    ...blend(up,right,Math.cos(roll),-Math.sin(roll)),...forward];
+  return {eye,basis,lens:f.lens,flareContact,
     field,eruption:[height,span,width,emission],fronts:[smooth(2,13,age),smooth(3.6,16,age)],age};
 }
 

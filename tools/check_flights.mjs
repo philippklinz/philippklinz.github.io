@@ -62,6 +62,23 @@ test('Sun: the ejection lifts off a visible limb, crosses the orbit in 3D, and p
     }
   }
 });
+test('Sun: the cockpit cue and a small change in attitude are confined to each crossing',()=>{
+  const {rate,encounter}=flights.sun, period=2*Math.PI/rate;
+  const at=t=>flightFrame('sun',16/9,t);
+  // Pitch relative to the local horizon removes the steady motion of the orbit.
+  const pitch=f=>Math.asin(dot(f.basis.slice(6),f.eye)/Math.hypot(...f.eye)),trim=pitch(at(0));
+  for(const lap of [0,period]){
+    const pass=offset=>at(lap+encounter+offset);
+    for(const offset of [-3,3]){
+      assert.equal(pass(offset).flareContact,0);
+      assert(Math.abs(pitch(pass(offset))-trim)<1e-10);
+    }
+    assert.equal(pass(0).flareContact,1);
+    const angles=Array.from({length:21},(_,i)=>pitch(pass((i-10)/10)));
+    assert(Math.max(...angles)-Math.min(...angles)>.002,'visible buffet inside the crown');
+    assert(angles.every(p=>Math.abs(p-trim)<Math.PI/180),'less than a degree of pitch');
+  }
+});
 test('Venus: a moonless cloud limb bisects the disk; the whole Sun fits in both posters',()=>{
   for(const aspect of [1080/1920,2560/1440]){
     const contact=flightFrame('venus',aspect,flights.venus.sunrise);

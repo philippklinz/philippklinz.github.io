@@ -425,6 +425,7 @@ export function createSolarRenderer(canvas) {
         gl.drawElements(gl.TRIANGLES,indexCount,gl.UNSIGNED_SHORT,0);
         gl.disable(gl.BLEND);gl.disableVertexAttribArray(1);
       }
+      return f;
     }};
   }catch(e){dispose();throw e;}
 }

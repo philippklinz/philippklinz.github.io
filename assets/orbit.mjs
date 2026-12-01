@@ -30,7 +30,7 @@ function enterObservatory(canvas) {
   }
   slower.addEventListener('click',()=>stepRate(-1));
   faster.addEventListener('click',()=>stepRate(1));
-  setupCabinSound(settings.querySelector('#cabin-sound'));
+  const setFlareAlarm=setupCabinSound(settings.querySelector('#cabin-sound'));
   settings.hidden=false;
 
   function loadRoute(){
@@ -82,20 +82,21 @@ function enterObservatory(canvas) {
   }
   function stop() {
     clearTimeout(timer);cancelAnimationFrame(raf);
-    lastFrame=null;
+    lastFrame=null;setFlareAlarm(false);
   }
   function draw() {
     const w=canvas.clientWidth,h=canvas.clientHeight;
-    if(!w || !h)return false;
+    if(!w || !h){setFlareAlarm(false);return false;}
     // Shade the moving granulation at CSS resolution on large displays; spend
     // extra device pixels on smaller ones. Posters export at their full size.
     const budget=current==='mars'?1600*900:current==='sun'?Math.min(8294400,Math.max(1280*720,w*h)):8294400;
     const scale=Math.min(devicePixelRatio||1,2,renderer.maxSide/Math.max(w,h),Math.sqrt(budget/(w*h)));
-    renderer.draw(current,Math.max(1,Math.round(w*scale)),Math.max(1,Math.round(h*scale)),elapsed);
+    const view=renderer.draw(current,Math.max(1,Math.round(w*scale)),Math.max(1,Math.round(h*scale)),elapsed);
+    setFlareAlarm(view.flareContact>0 && shouldRun());
     return true;
   }
   function frame(now) {
-    if(!shouldRun())return;
+    if(!shouldRun()){stop();return;}
     // Loading time is not flight time. A missed frame on a slow device
     // must not skip from unlit footpoints straight to a mature flare.
     if(lastFrame!==null){

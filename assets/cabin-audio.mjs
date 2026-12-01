@@ -46,26 +46,57 @@ export function createCabinMix(ctx){
   return master;
 }
 
+// One short chirp and its silent gap. The audio engine repeats it at cockpit
+// speed while contact lasts, even if the flight is in slow motion or at 8×.
+function alarmPulse(ctx){
+  const rate=16000,duration=.082,buffer=ctx.createBuffer(1,Math.round(rate*.165),rate);
+  const samples=buffer.getChannelData(0);
+  for(let i=0;i<duration*rate;i++){
+    const t=i/rate,edge=Math.min(1,t/.006,(duration-t)/.014);
+    const phase=2*Math.PI*(930*t+1.45*(1-Math.exp(-t/.014)));
+    samples[i]=.21*edge*edge*(3-2*edge)*(Math.sin(phase)+.16*Math.sin(2*phase));
+  }
+  return buffer;
+}
+
 export function setupCabinSound(button){
   const Audio=window.AudioContext||window.webkitAudioContext, value=button.querySelector('.setting-value');
   let ctx, master, enabled=false, command=0, idleTimer;
+  let crossing=false, pulse, alarm;
+  function syncAlarm(){
+    const on=crossing && enabled && !document.hidden && ctx?.state==='running';
+    if(on && !alarm){
+      pulse??=alarmPulse(ctx);
+      const source=ctx.createBufferSource(),gain=ctx.createGain();
+      source.buffer=pulse;source.loop=true;
+      source.connect(gain).connect(master);
+      source.onended=()=>{source.disconnect();gain.disconnect();};
+      source.start();alarm={source,gain};
+    }else if(!on && alarm){
+      const now=ctx.currentTime;
+      alarm.gain.gain.setTargetAtTime(0,now,.003);
+      alarm.source.stop(document.hidden?now:now+.018);
+      alarm=null;
+    }
+  }
   function show(){
     button.setAttribute('aria-pressed',String(enabled));
     value.textContent=button.disabled?button.dataset.unavailable:enabled?button.dataset.on:button.dataset.off;
   }
   button.disabled=!Audio;show();
-  if(!Audio)return;
+  if(!Audio)return ()=>{};
 
   function release(){
-    ++command;clearTimeout(idleTimer);enabled=false;
+    ++command;clearTimeout(idleTimer);enabled=false;crossing=false;syncAlarm();
     if(ctx)ctx.close().catch(()=>{});
-    ctx=null;master=null;show();
+    ctx=null;master=null;pulse=null;show();
   }
   async function sync(){
     const mine=++command;
     clearTimeout(idleTimer);
     try {
       if(!enabled || document.hidden){
+        syncAlarm();
         if(!ctx)return;
         master.gain.setTargetAtTime(0,ctx.currentTime,.045);
         if(document.hidden){
@@ -76,11 +107,11 @@ export function setupCabinSound(button){
         return;
       }
       if(!ctx){
-        ctx=new Audio({latencyHint:'playback'});
+        ctx=new Audio({latencyHint:'interactive'});
         master=createCabinMix(ctx);
       }
       await ctx.resume();
-      if(mine===command)master.gain.setTargetAtTime(.55,ctx.currentTime,.18);
+      if(mine===command){master.gain.setTargetAtTime(.55,ctx.currentTime,.18);syncAlarm();}
     }catch{
       if(mine===command){button.disabled=true;release();}
     }
@@ -88,4 +119,7 @@ export function setupCabinSound(button){
   button.addEventListener('click',()=>{enabled=!enabled;show();sync();});
   document.addEventListener('visibilitychange',()=>{if(ctx)sync();});
   window.addEventListener('pagehide',release);
+  return active=>{
+    if(active!==crossing){crossing=active;syncAlarm();}
+  };
 }
