@@ -209,7 +209,9 @@ summary::-webkit-details-marker { display: none; }
 }
 .control-hud {
   --control-inset-inline: var(--control-inset);
-  display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0,8.5rem);
+  --readout-track: minmax(0,8.5rem);
+  display: grid; grid-auto-flow: column;
+  grid-auto-columns: var(--readout-track) var(--readout-track) var(--readout-track) 2.75rem;
   background: rgb(14 18 18 / .96); padding-block-start: var(--orbit-line-space);
 }
 #orbit-progress {
@@ -229,7 +231,7 @@ summary::-webkit-details-marker { display: none; }
   margin: 0; padding: var(--control-inset) var(--control-inset-inline); border: 0; appearance: none; background: transparent;
   color: var(--mo-text); font: inherit; text-align: start; cursor: pointer;
 }
-.control-hud > :is(button,details):not(:last-child) { border-inline-end: 1px solid var(--mo-border); }
+.control-hud > :is(button,details):not([hidden]) ~ details { border-inline-start: 1px solid var(--mo-border); }
 .control-hud .module-label { margin: 0; padding-inline: .48rem; }
 .control-value {
   flex: 1; display: flex; align-items: center; justify-content: space-between; gap: .4rem;
@@ -254,6 +256,32 @@ summary::-webkit-details-marker { display: none; }
 }
 .footer-choice:is(:hover,:focus-visible) { color: var(--mo-accent-active); background: var(--mo-surface); }
 .footer-choice[aria-current="page"] { border-color: var(--mo-accent); background: #30291e; font-weight: 700; }
+.gear-key { flex: 1; display: grid; place-items: center; background: var(--mo-surface); color: var(--mo-accent); }
+.gear-icon { inline-size: 1.4rem; block-size: 1.4rem; }
+#flight-settings[open] .gear-key, .footer-trigger:is(:hover,:focus-visible) .gear-key { background: #303532; color: var(--mo-accent-active); }
+.settings-panel {
+  inline-size: min(16rem, calc(100vw - var(--gutter) - var(--gutter)));
+  max-block-size: calc(100dvh - var(--controls-space)); overflow-y: auto; overscroll-behavior: contain;
+  font: .78rem/1.35 var(--mo-mono);
+}
+.settings-heading {
+  padding: .3rem .55rem; color: var(--rail-ink); background: #d1d0be;
+  text-transform: uppercase; font-weight: 700; letter-spacing: .06em;
+}
+.setting-row {
+  display: flex; justify-content: space-between; align-items: center; gap: .5rem;
+  inline-size: 100%; min-block-size: 2.75rem; padding: 0 .55rem; text-align: start;
+}
+.settings-panel button { border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.settings-panel .setting-row + .setting-row { border-block-start: 1px solid var(--mo-border); }
+.setting-value, .speed-stepper output { color: var(--mo-accent); font-weight: 700; }
+.setting-row[aria-pressed="true"] .setting-value { color: var(--instrument); }
+.speed-stepper { display: flex; align-items: center; }
+.speed-stepper button { width: 2.5rem; min-height: 2.75rem; font-size: 1rem; color: var(--mo-accent); }
+.speed-stepper output { min-width: 5ch; text-align: center; }
+.settings-panel button:enabled:is(:hover,:focus-visible) { background: #303532; color: var(--mo-accent-active); }
+.settings-panel button:focus-visible { outline-offset: -3px; }
+.settings-panel button:disabled { opacity: .6; cursor: default; }
 
 .not-found { margin: 4rem auto; width: min(42rem, calc(100% - 2rem)); }
 .not-found :is(h1, h2) { color: var(--mo-text-strong); line-height: 1.2; letter-spacing: -.025em; }
@@ -289,7 +317,7 @@ summary::-webkit-details-marker { display: none; }
 }
 @media (max-width: 580px) {
   .footer { inset-inline: var(--gutter); inline-size: auto; max-inline-size: var(--stack-max); }
-  .control-hud { grid-auto-columns: minmax(max-content, 1fr); }
+  .control-hud { --readout-track: minmax(max-content, 1fr); }
 }
 @media (max-width: 430px) {
   #orbit-picker .footer-options { inset-inline: 0 auto; }
@@ -301,6 +329,10 @@ summary::-webkit-details-marker { display: none; }
 }
 @media (max-width: 400px) {
   .hero-tabs a { font-size: .76rem; }
+}
+@media (max-width: 365px) {
+  /* Keep the language name, the complete orbit label and the gear's touch target. */
+  .control-hud:has(#flight-settings:not([hidden])) .languages summary .readout-code { display: none; }
 }
 @media (max-width: 345px) {
   .control-hud { --control-inset-inline: 2px; }

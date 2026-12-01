@@ -110,6 +110,24 @@ function orbitalDownloads(t,prefix) {
               <dl class="download-list">${rows}</dl>
             </section>`;
 }
+function flightSettings(s) {
+  const gear = icon('<path d="m10 2-.6 2.6-1.6.7L5.5 4 3.9 5.6l1.3 2.2-.7 1.6L2 10v4l2.5.6.7 1.6-1.3 2.2L5.5 20l2.3-1.3 1.6.7.6 2.6h4l.6-2.6 1.6-.7 2.3 1.3 1.6-1.6-1.3-2.2.7-1.6L22 14v-4l-2.5-.6-.7-1.6 1.3-2.2L18.5 4l-2.3 1.3-1.6-.7L14 2Z"/><circle cx="12" cy="12" r="3.3"/>', 'gear-icon');
+  return `<details id="flight-settings" class="footer-menu" name="footer-menus" hidden>
+      <summary class="footer-trigger" aria-label="${esc(s.title)}" title="${esc(s.title)}"><span class="gear-key">${gear}</span></summary>
+      <div class="footer-options settings-panel" role="group" aria-labelledby="settings-title">
+        <div class="settings-heading" id="settings-title">${esc(s.title)}</div>
+        <button type="button" class="setting-row" id="flight-playback" disabled data-play="${esc(s.play)}" data-pause="${esc(s.pause)}" data-still="${esc(s.still)}"><span>${esc(s.animation)}</span><span class="setting-value">${esc(s.pause)}</span></button>
+        <div class="setting-row" role="group" aria-labelledby="speed-label">
+          <span id="speed-label">${esc(s.speed)}</span><span class="speed-stepper">
+            <button type="button" id="flight-slower" aria-label="${esc(s.slower)}" disabled>−</button>
+            <output id="flight-speed" aria-labelledby="speed-label">1×</output>
+            <button type="button" id="flight-faster" aria-label="${esc(s.faster)}" disabled>+</button>
+          </span>
+        </div>
+        <button type="button" class="setting-row" id="cabin-sound" aria-pressed="false" disabled data-on="${esc(s.on)}" data-off="${esc(s.off)}" data-unavailable="${esc(s.unavailable)}"><span>${esc(s.sound)}</span><span class="setting-value" aria-hidden="true">${esc(s.off)}</span></button>
+      </div>
+    </details>`;
+}
 function page(lang, nativeName) {
   const t = catalogue[lang];
   const prefix = lang === 'en' ? './' : '../';
@@ -213,6 +231,7 @@ function page(lang, nativeName) {
       <summary class="footer-trigger" aria-label="${esc(t.ui.language)}: ${esc(nativeName)}">${readout(t.ui.language, lang, nativeName)}</summary>
       <nav class="footer-options" aria-label="${esc(t.ui.language)}">${languageLinks}</nav>
     </details>
+    ${flightSettings(t.settings)}
   </div>
 </footer>
 <script type="importmap">${JSON.stringify({ imports })}</script>

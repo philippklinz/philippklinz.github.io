@@ -1,14 +1,37 @@
 import { defaultFlight, flights } from './orbit-flight.mjs';
 import { createSolarRenderer } from './orbit-render.mjs';
+import { setupCabinSound } from './cabin-audio.mjs';
 
 function enterObservatory(canvas) {
   const doc=document, root=doc.body, reduced=matchMedia('(prefers-reduced-motion: reduce)');
   const menu=doc.querySelector('#orbit-picker'), trigger=menu.querySelector('summary');
   const choices=[...menu.querySelectorAll('[data-flight]')], meter=doc.querySelector('#orbit-progress');
+  const settings=doc.querySelector('#flight-settings'), playback=settings.querySelector('#flight-playback');
+  const slower=settings.querySelector('#flight-slower'), faster=settings.querySelector('#flight-faster');
+  const speed=settings.querySelector('#flight-speed'), rates=[.25,.5,1,2,4,8];
   const scene=canvas.parentElement;
   let current, ticket=0, renderer, lost=false;
-  let raf=0, timer=0, startAt=0, elapsed=0, lastFrame=null, playing=false;
+  let raf=0, timer=0, startAt=0, elapsed=0, lastFrame=null, liveReady=false;
+  let paused=false, rateIndex=rates.indexOf(1);
   const wantsLive=()=>!reduced.matches && !navigator.connection?.saveData && !lost;
+  const shouldRun=()=>liveReady && !paused && !doc.hidden && wantsLive();
+
+  function showPlayback(available){
+    playback.disabled=!available;
+    playback.querySelector('.setting-value').textContent=!available?playback.dataset.still:paused?playback.dataset.play:playback.dataset.pause;
+    slower.disabled=!available || rateIndex===0;faster.disabled=!available || rateIndex===rates.length-1;
+    const rate=rates[rateIndex];
+    speed.value=`${rate===.25?'¼':rate===.5?'½':rate}×`;
+  }
+  playback.addEventListener('click',()=>{paused=!paused;showPlayback(true);resume();});
+  function stepRate(delta){
+    rateIndex=Math.max(0,Math.min(rates.length-1,rateIndex+delta));
+    lastFrame=null;showPlayback(true);
+  }
+  slower.addEventListener('click',()=>stepRate(-1));
+  faster.addEventListener('click',()=>stepRate(1));
+  setupCabinSound(settings.querySelector('#cabin-sound'));
+  settings.hidden=false;
 
   function loadRoute(){
     const params=new URLSearchParams(location.search), sceneId=params.get('scene');
@@ -72,24 +95,25 @@ function enterObservatory(canvas) {
     return true;
   }
   function frame(now) {
-    if(!playing || doc.hidden || !wantsLive())return;
+    if(!shouldRun())return;
     // Loading time is not flight time. A missed frame on a slow device
     // must not skip from unlit footpoints straight to a mature flare.
     if(lastFrame!==null){
       const dt=Math.max(0,now-lastFrame)/1000;
-      elapsed+=current==='sun'?Math.min(.12,dt):dt;
+      elapsed+=(current==='sun'?Math.min(.12,dt):dt)*rates[rateIndex];
     }
     lastFrame=now;draw();
     timer=setTimeout(()=>{raf=requestAnimationFrame(frame);},33);
   }
   function resume() {
     stop();
-    if(!playing || doc.hidden || !wantsLive())return;
+    if(!shouldRun())return;
     raf=requestAnimationFrame(frame);
   }
-  async function load(id,start=startAt) {
+  async function load(id,start,flightTime=start) {
     const mine=++ticket;
-    stop();playing=false;startAt=start;elapsed=start;current=id;
+    stop();liveReady=false;startAt=start;elapsed=flightTime;current=id;
+    showPlayback(wantsLive());
     updateLabel(id);
     stage(0,'chart');
 
@@ -112,6 +136,7 @@ function enterObservatory(canvas) {
       try {live=draw();} catch {live=false;}
     }
     if(!live){
+      showPlayback(false);
       const ready=await still;
       if(mine!==ticket)return;
       if(!ready){stage(2,'unavailable');return;}
@@ -119,7 +144,7 @@ function enterObservatory(canvas) {
     scene.querySelector('.is-current')?.classList.remove('is-current');
     next.classList.add('is-current');
     canvas.classList.toggle('lit',live);
-    playing=live;
+    liveReady=live;showPlayback(live);
     stage(3,live?'contact':'still');
     scene.classList.remove('is-dark');
     resume();
@@ -132,13 +157,14 @@ function enterObservatory(canvas) {
     loadRoute();
   });
   window.addEventListener('popstate',loadRoute);
-  reduced.addEventListener('change',()=>load(current));
+  const refreshView=()=>load(current,startAt,elapsed);
+  reduced.addEventListener('change',refreshView);
   doc.addEventListener('visibilitychange',resume);
-  new ResizeObserver(()=>{if(playing && !doc.hidden)draw();}).observe(canvas);
+  new ResizeObserver(()=>{if(liveReady && !doc.hidden)draw();}).observe(canvas);
   canvas.addEventListener('webglcontextlost',event=>{
-    event.preventDefault();lost=true;renderer=undefined;load(current);
+    event.preventDefault();lost=true;renderer=undefined;refreshView();
   });
-  canvas.addEventListener('webglcontextrestored',()=>{lost=false;load(current);});
+  canvas.addEventListener('webglcontextrestored',()=>{lost=false;refreshView();});
   scene.classList.add('is-managed');
   loadRoute();
 }
