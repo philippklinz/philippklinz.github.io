@@ -102,6 +102,42 @@ test('Mars: Olympus breaks the limb to the left of the rising disk; the camera t
     assert(alt>f.sunRad && horizon>alt+f.sunRad,'a sunlit plain whose direct light is blocked by the western scarp');
   }
 });
+test('Mars: the prograde impulse joins the low pass to a bound ellipse',()=>{
+  const {radius,gm,day,departure,apoapsisAltitude}=marsSystem;
+  const at=t=>flightFrame('mars',1,t),rp=flights.mars.distance*radius,ra=radius+apoapsisAltitude;
+  function velocity(t){
+    const a=at(t),b=at(t+.01);
+    // Measure physical seconds from the motion of the mapped ground, so the
+    // energy check also catches a mismatch between the spin and flight clocks.
+    const angle=Math.atan2(a.spin[0]*b.spin[1]-a.spin[1]*b.spin[0],dot(a.spin,b.spin));
+    return b.eye.map((v,i)=>(v-a.eye[i])*radius/(angle*day/(2*Math.PI)));
+  }
+  const before=velocity(departure-.01),after=velocity(departure);
+  assert(dot(before,after)/(Math.hypot(...before)*Math.hypot(...after))>.99999,'tangential burn');
+  assert(Math.hypot(...after)>1.15*Math.hypot(...before),'speed gain at departure');
+  assert(Math.abs(Math.hypot(...at(departure).eye)*radius-rp)<1e-6);
+  assert(Math.abs(Math.hypot(...at(272).eye)*radius-ra)<3,'first apoapsis');
+  for(const t of [departure,130,220,272,385,424,900,3600]){
+    const r=Math.hypot(...at(t).eye)*radius,v=velocity(t);
+    assert(r>=rp-1e-6 && r<=ra+1e-6);
+    assert(Math.abs(dot(v,v)-gm*(2/r-2/(rp+ra)))<.003,'coasting orbital energy');
+  }
+});
+test('Mars: the whole disk stays in frame as the Sun sets on the inbound leg',()=>{
+  for(const aspect of [320/844,1080/1920,1,16/9,21/9]){
+    const at=t=>flightFrame('mars',aspect,t),outer=at(272),crescent=at(370),night=at(380);
+    assert(Math.hypot(...outer.eye)>Math.hypot(...crescent.eye) && Math.hypot(...crescent.eye)>Math.hypot(...night.eye));
+    assert.equal(crescent.sunlight,1);assert.equal(night.sunlight,0);
+    const [sx,sy,sz]=project(crescent,aspect,crescent.sun);
+    assert(sz>0 && Math.max(Math.abs(sx),Math.abs(sy))<1,'approaching solar disk is visible');
+    for(const f of [outer,crescent,night]){
+      const [x,y,z]=project(f,aspect,f.eye.map(v=>-v)),w=aspect*f.lens,h=f.lens;
+      // Distance from the planet centre to the nearest side of each pair of
+      // frustum planes, in equatorial radii. Include even the unlit limb.
+      assert(z>0 && (1-Math.abs(x))*z*w/Math.hypot(1,w)>1 && (1-Math.abs(y))*z*h/Math.hypot(1,h)>1);
+    }
+  }
+});
 test('Neptune: the visible high ice clears the shadow before the observer sees the solar disk',()=>{
   const {iceHeight:height,iceTip:[lon,lat]}=neptuneSystem,{polar,sunrise}=flights.neptune;
   const iceAt=t=>{

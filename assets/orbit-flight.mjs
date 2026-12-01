@@ -15,7 +15,8 @@ export const neptuneSystem={
 };
 const neptuneRate=neptuneSystem.timeScale*Math.sqrt(neptuneSystem.gm/(neptuneSystem.orbit*neptuneSystem.radius)**3);
 export const marsSystem={radius:3396.19,gm:42828.4,day:88642.7,
-  summit:[226.97*rad,17.34*rad], dawnMeridian:222.8*rad};
+  summit:[226.97*rad,17.34*rad], dawnMeridian:222.8*rad,
+  departure:96, apoapsisAltitude:7500}; // flight seconds; km above the reference equator
 
 export const defaultFlight = 'saturn';
 export const flights = {
@@ -109,27 +110,62 @@ function marsEncounter(){
 }
 const olympus=marsEncounter();
 const turn=(v,axis,a)=>blend(blend(v,cross(axis,v),Math.cos(a),Math.sin(a)),axis,1,dot(v,axis)*(1-Math.cos(a)));
+// Integral of a smoothstep in speed: one physical clock for the orbit and
+// the rotating terrain, including when seeking directly into the outer arc.
+function speedRamp(t,duration){
+  const s=Math.max(0,Math.min(1,t/duration));
+  return duration*s*s*s*(1-.5*s)+Math.max(0,t-duration);
+}
+function marsClock(seconds){
+  // 2.8× at sunrise, 14× over Olympus, then up to 64× on the long outer arc.
+  const delta=seconds-flights.mars.sunrise;
+  return 2.8*delta+11.2*speedRamp(delta-3,25)+50*speedRamp(seconds-marsSystem.departure,60);
+}
+function marsTransfer(){
+  const {distance:rp,rate}=flights.mars,ra=1+marsSystem.apoapsisAltitude/marsSystem.radius;
+  const epoch=marsClock(marsSystem.departure),peri=turn(olympus.radial,olympus.axis,epoch*rate);
+  const a=(rp+ra)/2;
+  return {epoch,peri,prograde:cross(olympus.axis,peri),a,b:Math.sqrt(rp*ra),e:(ra-rp)/(ra+rp),
+    meanMotion:Math.sqrt(marsSystem.gm/(a*marsSystem.radius)**3)};
+}
+const marsEllipse=marsTransfer();
+function marsEye(physical){
+  const {epoch,peri,prograde,a,b,e,meanMotion}=marsEllipse;
+  if(physical<=epoch)return turn(olympus.radial,olympus.axis,physical*flights.mars.rate).map(v=>v*flights.mars.distance);
+  // The prograde impulse makes the last point of the circular pass the
+  // periapsis of a bound ellipse. Solve Kepler's equation, with Mars at a focus.
+  const M=(meanMotion*(physical-epoch))%(2*Math.PI);
+  let E=M;
+  for(let i=0;i<5;i++)E-=(E-e*Math.sin(E)-M)/(1-e*Math.cos(E));
+  return blend(peri,prograde,a*(Math.cos(E)-e),b*Math.sin(E));
+}
 function marsFrame(aspect,seconds){
   const f=flights.mars, {axis,sun}=olympus, delta=seconds-f.sunrise;
-  // A slow contact, then a time-compressed overflight. Integrate the speed
-  // ramp once: the ground and spacecraft use the very same physical clock.
-  const s=Math.min(1,Math.max(0,(delta-3)/25));
-  const physical=2.8*delta+11.2*(25*s*s*s*(1-.5*s)+Math.max(0,delta-28));
-  const phase=physical*f.rate;
-  const eye=turn(olympus.radial,axis,phase).map(v=>v*f.distance);
+  const physical=marsClock(seconds),eye=marsEye(physical),radial=unit(eye);
   const spin=physical*(2*Math.PI/marsSystem.day);
   const wide=smooth(.6,1.55,aspect),mix=(p,q)=>p+(q-p)*wide;
-  // Hold attitude against the stars at contact, then follow the shadow across
-  // the western apron before returning smoothly to a limb-tracking camera.
-  const slew=phase*smooth(.06,.45,Math.abs(phase));
-  const focus=smooth(4,30,delta)*(1-smooth(97,151,delta));
-  const ahead=turn(sun,axis,slew),vertical=unit(blend(turn(olympus.n,axis,slew),unit(eye),1-focus,focus));
-  const lens=mix(.31,f.lens)+focus*mix(.10,.092);
-  const lookAt=surface(marsSystem.summit[0]-.084+spin,marsSystem.summit[1]);
-  const look=unit(blend(ahead,unit(blend(lookAt,eye,1,-1)),1-focus,focus));
+  const focus=smooth(4,30,delta),reveal=smooth(0,60,seconds-marsSystem.departure);
+  const pullBack=(near,far)=>near+(far-near)*reveal;
+  // At first the camera is fixed against the stars. Track the western apron
+  // for the shadow pass, then let that point recede into the centre of Mars.
+  const apron=surface(marsSystem.summit[0]-.084+spin,marsSystem.summit[1]);
+  let look=unit(blend(apron,eye,1-reveal,-1));
+  let vertical=blend(radial,cross(radial,axis),1-reveal,reveal);
+  if(focus<1){
+    const phase=physical*f.rate,slew=phase*smooth(.06,.45,Math.abs(phase));
+    look=unit(blend(turn(sun,axis,slew),look,1-focus,focus));
+    vertical=unit(blend(turn(olympus.n,axis,slew),vertical,1-focus,focus));
+  }
+  // Frame the globe on the shorter screen axis. Widen on descent and bring
+  // the disk to the optical centre so the eclipse has stars on every side.
+  const apparent=1/Math.sqrt(dot(eye,eye)-1); // tangent of Mars's angular radius
+  const lens=pullBack(mix(.31,f.lens)+focus*mix(.10,.092),(.46+.32*apparent)/Math.min(aspect,1));
+  const night=smooth(.30,.85,-dot(radial,sun));
+  const anchorX=pullBack(mix(.80,.79)-focus*mix(.29,.14),.50+.15*wide*(1-night));
+  const anchorY=pullBack(mix(.155,.49)+focus*mix(.32,-.04),.50-mix(.16,.04)*(1-night));
+  const roll=pullBack(mix(.47,1.00)+focus*mix(.44,.07),.20);
   const along=unit(cross(look,vertical)),normal=cross(along,look);
-  const roll=mix(.47,1.00)+focus*mix(.44,.07),r=blend(along,normal,Math.cos(roll),Math.sin(roll)),u=cross(r,look);
-  const anchorX=mix(.80,.79)-focus*mix(.29,.14),anchorY=mix(.155,.49)+focus*mix(.32,-.04);
+  const r=blend(along,normal,Math.cos(roll),Math.sin(roll)),u=cross(r,look);
   const forward=unit(blend(blend(look,r,1,-(2*anchorX-1)*aspect*lens),u,1,-(1-2*anchorY)*lens));
   const right=unit(cross(forward,u)),up=cross(right,forward);
   const {distance,t}=clearance(eye,sun,f.polar),sunRad=Math.asin(sunRadius/(AU*f.au));
