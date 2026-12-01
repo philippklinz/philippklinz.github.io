@@ -33,7 +33,7 @@ export const defaultFlight = 'saturn';
 export const flights = {
   sun: { number:'00', posterVersion:2, distance:solarOrbit, latitude:8, lens:.36,
     rate:Math.acos(1/solarOrbit)/encounter, encounter },
-  mercury: {number:'01', distance:mercuryDistance, polar:1, au:.38710, lens:.19,
+  mercury: {number:'01', posterVersion:2, distance:mercuryDistance, polar:1, au:.38710, lens:.19,
     rate:mercuryMotion*mercurySystem.dawnScale, sunrise:11, moons:[]},
   // For Venus the visible radius is the opaque cloud deck, not the rocky surface.
   venus: { number:'02', distance:1.62, polar:1,
