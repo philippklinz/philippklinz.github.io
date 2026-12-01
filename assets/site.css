@@ -241,6 +241,7 @@ summary::-webkit-details-marker { display: none; }
 .control-value b, .footer-choice b { color: var(--mo-accent); }
 #content-toggle .module-label { background: var(--instrument); }
 .footer-menu { position: relative; min-inline-size: 0; }
+.footer-menu > .footer-trigger { block-size: 100%; }
 .footer-trigger:is(:hover,:focus-visible) .control-value, .footer-menu[open] .control-value { background: #303532; color: var(--mo-accent-active); }
 .footer-trigger:focus-visible { outline-offset: -2px; }
 .chevron { flex: none; width: .39rem; height: .39rem; border: solid var(--mo-accent); border-width: 1px 1px 0 0; transform: rotate(-45deg); }
@@ -260,24 +261,27 @@ summary::-webkit-details-marker { display: none; }
 .gear-icon { inline-size: 1.4rem; block-size: 1.4rem; }
 #flight-settings[open] .gear-key, .footer-trigger:is(:hover,:focus-visible) .gear-key { background: #303532; color: var(--mo-accent-active); }
 .settings-panel {
+  --setting-inset: .55rem;
   inline-size: min(16rem, calc(100vw - var(--gutter) - var(--gutter)));
   max-block-size: calc(100dvh - var(--controls-space)); overflow-y: auto; overscroll-behavior: contain;
   font: .78rem/1.35 var(--mo-mono);
 }
 .settings-heading {
-  padding: .3rem .55rem; color: var(--rail-ink); background: #d1d0be;
+  padding: .3rem var(--setting-inset); color: var(--rail-ink); background: #d1d0be;
   text-transform: uppercase; font-weight: 700; letter-spacing: .06em;
 }
 .setting-row {
   display: flex; justify-content: space-between; align-items: center; gap: .5rem;
-  inline-size: 100%; min-block-size: 2.75rem; padding: 0 .55rem; text-align: start;
+  inline-size: 100%; min-block-size: 2.75rem; padding: 0; padding-inline-start: var(--setting-inset); text-align: start;
 }
+button.setting-row { padding-inline-end: var(--setting-inset); }
 .settings-panel button { border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; }
 .settings-panel .setting-row + .setting-row { border-block-start: 1px solid var(--mo-border); }
 .setting-value, .speed-stepper output { color: var(--mo-accent); font-weight: 700; }
 .setting-row[aria-pressed="true"] .setting-value { color: var(--instrument); }
 .speed-stepper { display: flex; align-items: center; }
-.speed-stepper button { width: 2.5rem; min-height: 2.75rem; font-size: 1rem; color: var(--mo-accent); }
+.speed-stepper button { width: 2.5rem; min-height: 2.75rem; padding-inline: var(--setting-inset); text-align: start; font-size: 1rem; color: var(--mo-accent); }
+.speed-stepper button:last-child { text-align: end; }
 .speed-stepper output { min-width: 5ch; text-align: center; }
 .settings-panel button:enabled:is(:hover,:focus-visible) { background: #303532; color: var(--mo-accent-active); }
 .settings-panel button:focus-visible { outline-offset: -3px; }
