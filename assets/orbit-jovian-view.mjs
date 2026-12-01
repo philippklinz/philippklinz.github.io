@@ -47,7 +47,7 @@ void main(){
       vec3 ray=rayAt(gl_FragCoord.xy);float t,h,mid;planetRay(eye,ray,t,h,mid);
       float clearSky=smoothstep(.03,.16,h)*smoothstep(solarRadius,2.*solarRadius,length(ray-sol));
       if(clearSky>0.){
-        vec3 sky=clamp(vec3(.021,.024,.028)+exposedStars(ray,2.*lens/viewport.y,directSun,vec3(0.)),0.,1.);
+        vec3 sky=clamp(vec3(.021,.024,.028)+exposedSky(directSun,0.),0.,1.);
         vec3 combined=pow(mix(pow(sky,vec3(2.2)),pow(avg,vec3(2.2)),area),vec3(1./2.2));
         rgb=mix(rgb,combined-(1.-area)*sky,clearSky);
       }
@@ -71,7 +71,7 @@ void main(){
 
 export function createJovianView(gl,program,space){
   const {prog,loc}=program(space+fragment,['sol','polar','moon','tint','projected','moonLight','directSun']);
-  return function draw(f,w,h){
+  return function draw(f,w,h,deep){
     const b=f.basis,scale=h/(2*f.lens),queue=[];
     for(const [index,m] of f.moons.entries()){
       const x=m[0]-f.eye[0],y=m[1]-f.eye[1],z=m[2]-f.eye[2],r=m[3];
@@ -92,7 +92,7 @@ export function createJovianView(gl,program,space){
     gl.useProgram(prog);
     gl.uniform3fv(loc.eye,f.eye);gl.uniform3fv(loc.sol,f.sun);gl.uniformMatrix3fv(loc.camera,false,b);
     gl.uniform2f(loc.viewport,w,h);gl.uniform1f(loc.lens,f.lens);gl.uniform1f(loc.polar,f.polar);
-    gl.uniform1f(loc.directSun,f.sunlight);
+    gl.uniform1f(loc.directSun,f.sunlight);gl.uniform1i(loc.celestialMap,7);gl.uniform1f(loc.deepNight,deep);
     gl.enable(gl.SCISSOR_TEST);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
     for(const q of queue){
       gl.scissor(q.left,q.bottom,q.w,q.h);gl.uniform4fv(loc.moon,q.m);

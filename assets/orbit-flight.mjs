@@ -32,28 +32,28 @@ export const marsSystem={radius:3396.19,gm:42828.4,day:88642.7,
 
 export const defaultFlight = 'saturn';
 export const flights = {
-  sun: { number:'00', posterVersion:2, distance:solarOrbit, latitude:8, lens:.36,
+  sun: { number:'00', posterVersion:3, distance:solarOrbit, latitude:8, lens:.36,
     rate:Math.acos(1/solarOrbit)/encounter, encounter },
-  mercury: {number:'01', posterVersion:2, distance:mercuryDistance, polar:1, au:.38710, lens:.19,
+  mercury: {number:'01', posterVersion:3, distance:mercuryDistance, polar:1, au:.38710, lens:.19,
     rate:mercuryMotion*mercurySystem.dawnScale, sunrise:11, moons:[]},
   // For Venus the visible radius is the opaque cloud deck, not the rocky surface.
-  venus: { number:'02', posterVersion:2, distance:1.62, polar:1,
+  venus: { number:'02', posterVersion:3, distance:1.62, polar:1,
     au:.72333, latitude:9, lens:.235, rate:.0028, sunrise:6.5, roll:-.22,
     limbAngle:.20, edge:[.65,.72], pitch:[-.076,.035], moons:[] },
-  mars: { number:'04', posterVersion:3, distance:1.17, polar:3376.2/marsSystem.radius, au:1.52368, lens:.151,
+  mars: { number:'04', posterVersion:4, distance:1.17, polar:3376.2/marsSystem.radius, au:1.52368, lens:.151,
     rate:Math.sqrt(marsSystem.gm/(1.17*marsSystem.radius)**3), sunrise:10, moons:[] },
-  jupiter: { number:'05', posterVersion:5, distance:1.94, polar:66854/71492,
+  jupiter: { number:'05', posterVersion:6, distance:1.94, polar:66854/71492,
     au:5.20, latitude:-12, lens:.235, rate:.0034, sunrise:5.5, roll:-.115,
     limbAngle:-.286741317, edge:[.52,.74], pitch:[-.305,-.085],
      moons:jovianSatellites },
-  saturn: { number:'06', posterVersion:5, distance:3.25, polar:54364/60268,
+  saturn: { number:'06', posterVersion:6, distance:3.25, polar:54364/60268,
     au:9.58, latitude:24, lens:.26, rate:.0029, sunrise:6.5, roll:.155,
     limbAngle:.25, edge:[.71,.665], pitch:[-.122,-.013],
     moons:[[20.27,.04273,160,15.945], [8.74,.01267,166,4.518]] }, // Titan, Rhea
-  uranus: { number:'07', distance:uranusSystem.orbit, polar:24973/uranusSystem.radius,
+  uranus: { number:'07', posterVersion:2, distance:uranusSystem.orbit, polar:24973/uranusSystem.radius,
     au:19.2, latitude:72, lens:.194, rate:uranusSystem.dawnScale*uranusMotion, sunrise:9,
     limbAngle:-1.13, phase0:uranusSystem.startPhase, moons:[] },
-  neptune: { number:'08', posterVersion:4, distance:neptuneSystem.orbit, polar:24341/neptuneSystem.radius,
+  neptune: { number:'08', posterVersion:5, distance:neptuneSystem.orbit, polar:24341/neptuneSystem.radius,
     au:30.07, latitude:-17, lens:.26, rate:neptuneRate, sunrise:11, roll:-1.17,
     limbAngle:.28, limbOffset:[.928,.64], pitch:[.110,.344], moons:[] }
 };
@@ -109,6 +109,44 @@ function sunriseDirection(f) {
 const suns=Object.fromEntries(Object.entries(flights).filter(([,f])=>f.limbAngle!=null).map(([id,f])=>[id,sunriseDirection(f)]));
 // One spacecraft revolution corresponds to one physical circular orbital period.
 const jovianClock=flights.jupiter.rate*Math.sqrt((flights.jupiter.distance*jupiterGravity.radius)**3/jupiterGravity.gm);
+
+// The diffuse band needs longer darkness than a point source. Use the share
+// of the previous 45 flight seconds spent in planetary umbra; this makes
+// a direct link, a paused frame and slow motion agree. Short moon and ring
+// occultations still bring back the bright stars via the live exposure meter.
+const umbraCache=new Map();
+export function diffuseExposure(id,seconds,frame){
+  if(id==='sun')return 0;
+  const window=45,block=window*Math.floor(seconds/window);
+  let span=umbraCache.get(id);
+  if(span?.block!==block){
+    const f=flights[id],start=block-window,end=block+window;
+    const dark=at=>{
+      const t=Math.max(0,at); // the opening view starts dark-adapted
+      const eye=f.limbAngle!=null && id!=='uranus' ? axes(f,t*f.rate).radial.map(x=>x*f.distance) : flightFrame(id,1,t).eye;
+      const ray=clearance(eye,frame.sun,frame.polar);
+      return ray.t>0 && ray.distance < -ray.t*frame.sunRad;
+    };
+    // At cruise the whole Uranian shadow lasts only 11 flight seconds.
+    // Find both contacts even when both ends of the lookback are in sunlight.
+    const intervals=[];let entered=dark(start)?start:null;
+    for(let t=start+5;t<=end;t+=5){
+      const inside=dark(t);
+      if(inside===(entered!==null))continue;
+      let lo=t-5,hi=t;
+      for(let i=0;i<12;i++){
+        const mid=(lo+hi)/2;if(dark(mid)===inside)hi=mid;else lo=mid;
+      }
+      const contact=(lo+hi)/2;
+      if(inside)entered=contact;else{intervals.push([entered,contact]);entered=null;}
+    }
+    if(entered!==null)intervals.push([entered,end]);
+    span={block,intervals};umbraCache.set(id,span);
+  }
+  let total=0;
+  for(const [a,b] of span.intervals)total+=Math.max(0,Math.min(seconds,b)-Math.max(seconds-window,a));
+  return .055+.945*smooth(0,window,total);
+}
 
 // The active region starts at the apparent limb. Its radial axis intersects
 // the orbit ahead of the eye. Both the prominence and its ejecta use this one

@@ -64,7 +64,7 @@ void main(){
   float aa=max(.00001,pixel*along),ground=along>0.?1.-smoothstep(-.5*aa,.5*aa,h):0.;
   float light=directSun*sunlightThroughRings(eye,0.);
   float px=pixel*pow(max(.1,dot(ray,camera[2])),1.5);
-  vec3 col=vec3(.009,.013,.020)+exposedStars(ray,px,light,vec3(.39,.46,.54));
+  vec3 col=vec3(.009,.013,.020)+exposedSky(light,.18);
   // A 0.0278-degree Sun: filter disk area into the optical spot, including
   // when the photosphere is smaller than one pixel in the wide ring reveal.
   float r2=solarRadius*solarRadius;

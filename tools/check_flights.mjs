@@ -1,10 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-import {flightFrame,flights,clearance,posterTime,mercurySystem,marsSystem,neptuneSystem,uranusSystem} from '../assets/orbit-flight.mjs';
+import {flightFrame,flights,clearance,diffuseExposure,posterTime,mercurySystem,marsSystem,neptuneSystem,uranusSystem} from '../assets/orbit-flight.mjs';
 import {composeBasis,dragRotation,screenPose,relativeLook,uprightReference,seatedLook} from '../assets/orbit-look.mjs';
 import {readCupola,cupolaLens} from '../assets/orbit-cupola.mjs';
 import {jovianSatellites} from '../assets/orbit-jovian.mjs';
+import {unpackStars} from '../assets/orbit-sky.mjs';
+import {icrfBasis,icrfToScene} from '../assets/orbit-sky-frame.mjs';
 
 const dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0);
 function project(f,aspect,ray){
@@ -344,4 +346,52 @@ test('Jupiter: the off-screen Sun passes behind Europa as seen from the camera',
   assert(at(170).sunlight>0 && at(170).sunlight<1,'partial eclipse');
   assert.equal(eclipse.sunlight,0);
   assert.equal(at(180).sunlight,1);
+});
+test('Sky: the shipped catalogue locates Orion’s belt, retains photometry and advances high proper motion to J2000',async()=>{
+  const file=await readFile(new URL('../assets/sky/bright-stars.v1.bin',import.meta.url));
+  const points=unpackStars(file.buffer.slice(file.byteOffset,file.byteOffset+file.byteLength));
+  assert.equal(points.length/5,8926);
+  const deg=Math.PI/180;
+  for(const [name,ra,de,v,bv] of [
+    ['Mintaka',83.00167,-.29909,2.25,-.175],['Alnilam',84.05339,-1.20192,1.69,-.184],
+    ['Alnitak',85.18970,-1.94258,1.74,-.199],['Betelgeuse',88.79294,7.40706,.45,1.500],
+    ['Rigel',78.63447,-8.20164,.18,-.030],['61 Cyg A',316.72476,38.74942,5.20,1.069]
+  ]){
+    const dir=[Math.cos(ra*deg)*Math.cos(de*deg),Math.sin(ra*deg)*Math.cos(de*deg),Math.sin(de*deg)];
+    const hits=[];
+    for(let i=0;i<points.length;i+=5){
+      // Half a quantisation step is 9.9″ in RA, 4.9″ in declination.
+      if(Math.hypot(...dir.map((n,j)=>points[i+j]-n))<12*deg/3600)hits.push(i);
+    }
+    assert.equal(hits.length,1,`${name} missing or drawn twice`);
+    assert(Math.abs(points[hits[0]+3]-v)<.001 && Math.abs(points[hits[0]+4]-bv)<.001,name);
+  }
+});
+test('Sky: all eight scene frames preserve handedness, and a head turn projects the same inertial direction',()=>{
+  const ray=[0,1,0]; // RA 6h, declination 0
+  for(const id of Object.keys(flights)){
+    const b=icrfBasis(id),x=b.slice(0,3),y=b.slice(3,6),z=b.slice(6);
+    const xy=[x[1]*y[2]-x[2]*y[1],x[2]*y[0]-x[0]*y[2],x[0]*y[1]-x[1]*y[0]];
+    assert(Math.abs(dot(xy,z)-1)<1e-12,id);
+    const world=icrfToScene(id,ray),f=flightFrame(id,390/844,173);
+    for(const look of [dragRotation(-.4,-.17),relativeLook(screenPose(30,90,0,0),screenPose(40,102,-10,0))]){
+      const camera=composeBasis(f.basis,look),inertial=composeBasis(b,camera);
+      for(const i of [0,3,6])assert(Math.abs(dot(world,camera.slice(i,i+3))-dot(ray,inertial.slice(i,i+3)))<1e-12,id);
+    }
+  }
+});
+test('Sky: a brief totality restores point sources; the diffuse band needs sustained planetary shadow',()=>{
+  const at=(id,t,aspect=16/9)=>diffuseExposure(id,t,flightFrame(id,aspect,t));
+  assert.equal(flightFrame('jupiter',1,173).sunlight,0);
+  assert(at('jupiter',173)<.07 && at('jupiter',1584)>.9);
+  assert.equal(at('sun',9),0);
+  // Traverse Saturn's shadow edge; direct links and replay in portrait agree.
+  const times=[1966,1975,1988,2008,2020],gains=times.map(t=>at('saturn',t));
+  assert(gains[0]<.07 && gains[2]>.45 && gains[2]<.6 && gains[4]===1);
+  assert(gains.every((v,i)=>!i || v>gains[i-1]));
+  for(let i=times.length-1;i>=0;i--)assert.equal(at('saturn',times[i],390/844),gains[i]);
+  // An 11 s Uranian umbra falls entirely between the ends of the lookback.
+  const partial=at('uranus',362);
+  assert(partial>.14 && partial<.25 && Math.abs(at('uranus',380)-partial)<.001);
+  assert(at('uranus',401)<.07);
 });

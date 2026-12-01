@@ -105,7 +105,7 @@ void main(){
   // the immediate neighbourhood of the Sun a cooler, almost pearl core.
   vec3 air=mix(vec3(.86,.47,.222),vec3(.72,.79,.86),.83*exp(-17.*sd));
   vec2 meter=texture2D(starMeter,vec2(.5)).rg;
-  vec3 sky=vec3(.009,.013,.020)+exposedStars(ray,pixel,meter.r,vec3(0.));
+  vec3 sky=vec3(.009,.013,.020)+exposedSky(meter.r,0.);
   vec3 col=mix(sky,air,haze);
   float disk=1.-smoothstep(solarRadius-.5*pixel,solarRadius+.5*pixel,sd);
   col+=disk*vec3(1.,.992,.96)*directThrough(tau);

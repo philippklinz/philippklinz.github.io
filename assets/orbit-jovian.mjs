@@ -1,3 +1,4 @@
+import {icrfToScene} from './orbit-sky-frame.mjs';
 // Geometric Jupiter-centred ICRF states at 2026-02-20 12:24 TDB, km and km/s.
 // One Horizons epoch for the eight regular satellites. Sources and axes: NOTICE.md.
 export const jupiterGravity={radius:71492,gm:126686534};
@@ -13,16 +14,8 @@ export const jovianSatellites=[
   ['Callisto',504,2410.30,7179.28340,[.24,.19,.16],[-307354.248945,1681714.437596,787931.715936,-8.1043565741,-1.1125326387,-.6449735020]]
 ].map(([name,id,radius,gm,tint,state])=>({name,id,radius,gm,tint,state}));
 
-const rad=Math.PI/180,ra=268.056595*rad,dec=64.495303*rad;
-// +Y is the north pole. A single longitude offset aligns the entire system
-// with the site's composed spacecraft and dawn. No per-moon phase offsets.
-const angle=137.362600*rad,C=Math.cos(angle),S=Math.sin(angle);
-function toScene(x,y,z){
-  const xy=x*Math.cos(ra)+y*Math.sin(ra),node=y*Math.cos(ra)-x*Math.sin(ra);
-  const along=z*Math.cos(dec)-xy*Math.sin(dec),north=z*Math.sin(dec)+xy*Math.cos(dec);
-  return [C*along+S*node,north,C*node-S*along];
-}
-const epoch=Float64Array.from(jovianSatellites.flatMap(({state:s})=>[...toScene(...s.slice(0,3)),...toScene(...s.slice(3))]));
+const epoch=Float64Array.from(jovianSatellites.flatMap(({state:s})=>
+  [...icrfToScene('jupiter',s.slice(0,3)),...icrfToScene('jupiter',s.slice(3))]));
 const {radius:R,gm:GM}=jupiterGravity;
 const J2=.014696572,J4=-.000586609,J6=.000034198;
 function derivative(s,out){

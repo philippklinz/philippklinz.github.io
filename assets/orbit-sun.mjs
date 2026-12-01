@@ -1,3 +1,5 @@
+import {celestialLightGLSL} from './orbit-sky.mjs';
+
 // A periodic field of bright convective cells separated by narrow cool lanes.
 // Bake it once on entering the solar orbit so the GPU can mip-filter the lanes
 // even as they become much smaller than a pixel at the limb.
@@ -38,6 +40,7 @@ uniform mat3 camera,field;
 uniform vec4 eruption; // apex altitude, foot half-separation, bundle width, activity
 uniform float lens,time,age;
 uniform sampler2D grain,cells;
+${celestialLightGLSL}
 const float tau=6.2831853;
 float noise(vec2 p){
   vec2 f=fract(p);f=f*f*(3.-2.*f);
@@ -111,7 +114,8 @@ void main(){
   float brush=noise(limb+2.*noise(limb*.24)+time*.024);
   float hair=exp(-alt/(.0020+.0045*(brush+.5)));
   float corona=.29*exp(-21.*alt)+.030*exp(-4.*alt);
-  vec3 col=vec3(.014,.008,.011)+vec3(.98,.24,.058)*corona+vec3(1.,.49,.105)*(.62*hair);
+  // The same inertial sky, seen through the solar exposure/filter.
+  vec3 col=vec3(.014,.008,.011)+celestialLight(.001,0.)+vec3(.98,.24,.058)*corona+vec3(1.,.49,.105)*(.62*hair);
   vec3 siteOffset=rim-field[2];
   col+=vec3(.24,.029,.007)*exp(-13.*alt-14.*dot(siteOffset,siteOffset));
   if(along>0. && h<pixel*along){

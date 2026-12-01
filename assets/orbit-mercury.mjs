@@ -111,7 +111,7 @@ void main(){
   vec4 meter=texture2D(starMeter,vec2(.5));
   float hit;
   float land=surfaceHit(o,d,.55*pixel,hit);
-  vec3 col=vec3(.004,.005,.008)+meter.g*exposedStars(ray,pixel,0.,vec3(0.));
+  vec3 col=vec3(.004,.005,.008)+celestialLight(meter.g,meter.g);
   float disk=1.-smoothstep(solarRadius-.5*pixel,solarRadius+.5*pixel,sd);
   float r=min(1.,sd/solarRadius),photosphere=.91+.09*sqrt(1.-r*r);
   col=mix(col,vec3(1.,.992,.959)*photosphere,disk);

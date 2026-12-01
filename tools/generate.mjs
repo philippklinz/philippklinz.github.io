@@ -221,6 +221,8 @@ function page(lang, nativeName) {
                 <li><a href="https://pds-geosciences.wustl.edu/missions/mgs/megdr.html" title="${esc(t.credits.marsRelief)}">Mars Global Surveyor · NASA/GSFC/MOLA</a></li>
                 <li><a href="https://science.nasa.gov/photojournal/cassinis-best-maps-of-jupiter-cylindrical-map/" title="${esc(t.credits.jupiterMap)} · PIA07782">Cassini · NASA/JPL/Space Science Institute</a></li>
                 <li><a href="https://ssd.jpl.nasa.gov/horizons/">Horizons · NASA/JPL Solar System Dynamics</a></li>
+                <li><a href="https://www.cosmos.esa.int/web/hipparcos/catalogues">Hipparcos &amp; Tycho · ESA (1997)</a></li>
+                <li><a href="https://svs.gsfc.nasa.gov/4851/" lang="en">Deep Star Maps 2020 · NASA/Goddard SVS, Ernie Wright · ESA/Gaia/DPAC</a></li>
                 <li>${esc(t.credits.orbitalImplementation)}</li>
               </ul>
             </section>

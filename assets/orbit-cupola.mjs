@@ -125,8 +125,8 @@ export async function loadCupola(gl,{program,buffer,texture,filter},signal){
   if(!response.ok)throw Error('Cupola model unavailable');
   const model=readCupola(await response.arrayBuffer()),images=await Promise.all(model.images.map(decodeNormal));
   if(signal.aborted || gl.isContextLost())throw Error('Cupola load interrupted');
-  // All GPU work is synchronous after decode. Slot 7 is reserved for this
-  // pass; the flight's maps, including the Mars exposure meter in 6, stay bound.
+  // Slot 7 holds cabin detail during this pass. The exterior rebinds its
+  // celestial image on the next draw; the other flight maps stay bound.
   const pass=program(fragment,['head','aspect','base','finish','detail','relief','lightDir','illumination'],vertex,
     {point:0,normal:1,uv:2,colour:3,tangent:4});
   let maps;

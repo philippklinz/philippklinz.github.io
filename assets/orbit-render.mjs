@@ -1,4 +1,4 @@
-import { flightFrame, flights, neptuneSystem } from './orbit-flight.mjs';
+import { flightFrame, flights, neptuneSystem, diffuseExposure } from './orbit-flight.mjs';
 import { composeBasis } from './orbit-look.mjs';
 import { granuleMap, sunFragment, prominenceMesh, prominenceVertex, prominenceFragment } from './orbit-sun.mjs';
 import { iceBankMap, neptuneFragment } from './orbit-neptune.mjs';
@@ -6,6 +6,7 @@ import { uranusFragment } from './orbit-uranus.mjs';
 import { marsFragment, marsMeterFragment } from './orbit-mars.mjs';
 import { mercuryFragment, mercuryMeterFragment } from './orbit-mercury.mjs';
 import { createJovianView } from './orbit-jovian-view.mjs';
+import { celestialLightGLSL, createCelestialSky } from './orbit-sky.mjs';
 
 // All bodies share one camera, one distant light, and distances in planet radii.
 // Analytic ray intersections avoid polygon silhouettes even at very close range.
@@ -36,18 +37,7 @@ void planetRay(vec3 o,vec3 d,out float depth,out float altitude,out float tangen
   altitude=impact-1.;
   depth=tangent-sqrt(max(0.,(1.-impact)*(1.+impact))/dd);
 }
-float starlight(vec3 ray,float pixel){
-  vec2 p=vec2(atan(ray.x,ray.z),asin(ray.y))*104.;
-  vec2 cell=floor(p), centre=.12+.76*vec2(hash(cell+1.3),hash(cell+7.8));
-  float s=hash(cell+22.);
-  float radius=max(pixel*104.*.80,.037);
-  return step(.78,s)*(.08+.50*pow(hash(cell-8.),3.))*exp(-dot(fract(p)-centre,fract(p)-centre)/(radius*radius));
-}
-// A single camera exposure for the entire star field, including off-screen Sun.
-vec3 exposedStars(vec3 ray,float pixel,float lightAtEye,vec3 daylight){
-  vec3 gain=mix(2.8*vec3(.84,.90,1.),daylight,sqrt(clamp(lightAtEye,0.,1.)));
-  return gain*starlight(ray,pixel);
-}
+${celestialLightGLSL}
 `;
 // Mercury measures the crescent behind its terrain; Venus has an analytic
 // cloud limb. Both lenses take its equivalent radius and centre in disk units.
@@ -177,7 +167,7 @@ vec3 venusView(vec3 ray,float pixel,float t,float h,float ground,float sd,float 
   float hazeLight=.06+.94*smoothstep(-.15,.045,dot(tangentPoint,sol));
   vec3 pearl=mix(vec3(.37,.41,.46),vec3(1.,.91,.74),forwardScatter)*hazeLight;
   // Expose for daylight once 3% of the photosphere clears the opaque clouds.
-  vec3 sky=vec3(.009,.012,.016)+exposedStars(ray,pixel,smoothstep(0.,.03,directSun),vec3(0.));
+  vec3 sky=vec3(.009,.012,.016)+exposedSky(smoothstep(0.,.03,directSun),0.);
   vec3 col=sky*through+pearl*(1.-exp(-tau));
   // A cloud-exposed camera clips the white photosphere. Only attenuation
   // along the grazing ray can reveal some of its natural limb darkening.
@@ -232,8 +222,7 @@ void main(){
     if(tr>0.)transmitted*=exp(-ringDensity(length(eye.xz+tr*sol.xz),.001)/abs(sol.y));
   }
   // At Jupiter's daylight exposure the stars disappear completely.
-  vec3 daylight=saturn>.5 ? .78*vec3(.92,.94,1.) : vec3(0.);
-  vec3 col=vec3(.021,.024,.028)+exposedStars(ray,pixel,transmitted,daylight);
+  vec3 col=vec3(.021,.024,.028)+exposedSky(transmitted,saturn>.5 ? .15 : 0.);
   col+=gold*(.18+.31*key)*air*rimLight;
   col=mix(col,vec3(1.,.988,.90),disk);
   float depth=1.e5;
@@ -288,9 +277,9 @@ export function createSolarRenderer(canvas) {
   const programs=[], textures=[], buffers=[];
   let quad, planets, neptune, uranus, mars, marsMeter, mercury, mercuryMeter, meterTarget, star, threads, strands, elements, indexCount, spacing, active;
   const rockyMaps={};
-  let jovianView,cupola,cupolaLoad,abortCupola,disposed=false;
+  let sky,jovianView,cupola,cupolaLoad,abortCupola,disposed=false;
   function dispose(){
-    disposed=true;abortCupola?.abort();
+    disposed=true;abortCupola?.abort();sky?.dispose();
     if(meterTarget)gl.deleteFramebuffer(meterTarget);
     textures.forEach(t=>gl.deleteTexture(t));buffers.forEach(b=>gl.deleteBuffer(b));programs.forEach(p=>gl.deleteProgram(p));
   }
@@ -309,7 +298,7 @@ export function createSolarRenderer(canvas) {
       if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(prog));
     }catch(e){gl.deleteProgram(prog);throw e;}
     programs.push(prog);
-    return {prog,loc:Object.fromEntries(['viewport','eye','camera','lens','time','grain',...names].map(k=>[k,gl.getUniformLocation(prog,k)]))};
+    return {prog,loc:Object.fromEntries(['viewport','eye','camera','lens','time','grain','celestialMap','deepNight',...names].map(k=>[k,gl.getUniformLocation(prog,k)]))};
   }
   try {
     function buffer(target,data){
@@ -377,7 +366,7 @@ export function createSolarRenderer(canvas) {
       if(id==='jupiter' && !jovianView)jovianView=createJovianView(gl,program,planetSpace);
       const pass=id==='sun'?star:id==='neptune'?neptune:id==='uranus'?uranus:id==='mars'?mars:id==='mercury'?mercury:planets;
       if(active!==pass){
-        active=pass;gl.useProgram(pass.prog);gl.uniform1i(pass.loc.grain,1);
+        active=pass;gl.useProgram(pass.prog);gl.uniform1i(pass.loc.grain,1);gl.uniform1i(pass.loc.celestialMap,7);
         gl.bindBuffer(gl.ARRAY_BUFFER,quad);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
         if(pass===star)gl.uniform1i(pass.loc.cells,2);
         else if(pass===neptune){
@@ -385,8 +374,8 @@ export function createSolarRenderer(canvas) {
           gl.uniform2fv(pass.loc.iceTip,neptuneSystem.iceTip);
           gl.uniform1f(pass.loc.iceHeight,neptuneSystem.iceHeight);
         }else if(pass===mercury || pass===mars){
-          // Both rocky worlds reuse the same units so even an eight-unit
-          // WebGL 1 device has room for the Cupola materials in slot 7.
+          // Both rocky worlds reuse the same units. The sky and the optional
+          // cabin take turns using slot 7, even on an eight-unit device.
           if(rockyMaps[id]){
             gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,rockyMaps[id].colour);
             gl.activeTexture(gl.TEXTURE5);gl.bindTexture(gl.TEXTURE_2D,rockyMaps[id].height);
@@ -415,7 +404,8 @@ export function createSolarRenderer(canvas) {
       gl.uniformMatrix3fv(loc.field,false,f.field);gl.uniform4fv(loc.eruption,f.eruption);gl.uniform1f(loc.age,f.age);
     }
     const limit=gl.getParameter(gl.MAX_TEXTURE_SIZE);
-    const maxSide=Math.min(4096,gl.getParameter(gl.MAX_RENDERBUFFER_SIZE),...gl.getParameter(gl.MAX_VIEWPORT_DIMS));
+    const maxSide=Math.min(4096,limit,gl.getParameter(gl.MAX_RENDERBUFFER_SIZE),...gl.getParameter(gl.MAX_VIEWPORT_DIMS));
+    sky=createCelestialSky(gl,{program,buffer,texture,quad,limit});
     function colourMap(image){
       let input=image;
       if(image.width>limit){
@@ -440,7 +430,7 @@ export function createSolarRenderer(canvas) {
       gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
       return tex;
     }
-    function loadMaps(id){
+    function loadBodyMaps(id){
       if(!maps[id])return;
       if(!loading.has(id)){
         let timer;
@@ -460,6 +450,7 @@ export function createSolarRenderer(canvas) {
       }
       return loading.get(id);
     }
+    const loadMaps=id=>Promise.all([sky.load(),loadBodyMaps(id)]);
     function prepareCupola(){
       if(!cupolaLoad){
         const controller=abortCupola=new AbortController(),timer=setTimeout(()=>controller.abort(),25000);
@@ -471,9 +462,12 @@ export function createSolarRenderer(canvas) {
     return {dispose,maxSide,prepare,loadMaps,prepareCupola,get hasCupola(){return !!cupola;},draw(id,width,height,seconds,look=null,seated=false){
       if(!Object.hasOwn(flights,id))throw Error('Unknown flight');
       if(canvas.width!==width || canvas.height!==height){canvas.width=width;canvas.height=height;}
-      const aspect=width/height,loc=prepare(id),f=flightFrame(id,aspect,seconds),guide=f.basis;
+      const aspect=width/height,f=flightFrame(id,aspect,seconds),guide=f.basis;
       if(seated && cupola)f.lens=cupola.lens(aspect);
       if(look)f.basis=composeBasis(f.basis,look);
+      if(sky.draw(id,f,width,height))active=null;
+      const loc=prepare(id),deep=diffuseExposure(id,seconds,f);
+      gl.uniform1f(loc.deepNight,deep);
       const rocky=id==='mercury' || id==='mars';
       if(rocky)meterTerrain(f,id);
       gl.viewport(0,0,width,height);cameraUniforms(loc,f,width,height);gl.uniform1f(loc.time,seconds);
@@ -496,7 +490,7 @@ export function createSolarRenderer(canvas) {
         }
       }
       gl.drawArrays(gl.TRIANGLES,0,3);
-      if(id==='jupiter'){jovianView(f,width,height);gl.useProgram(active.prog);}
+      if(id==='jupiter'){jovianView(f,width,height,deep);gl.useProgram(active.prog);}
       if(id==='sun' && f.eruption[0]>0 && f.eruption[3]>0){
         active=threads;gl.useProgram(threads.prog);
         const l=threads.loc;cameraUniforms(l,f,width,height);activeRegionUniforms(l,f);

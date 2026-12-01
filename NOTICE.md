@@ -30,6 +30,30 @@ To reproduce the two assets offline: `node tools/mercury_atlas.mjs DEM.jp2 LOW_I
 
 **Cupola:** the owner supplied `assets/cupola-proportionen-v3.glb` (SHA-256 `c1a06e1905d35bc4e8eadbf55eca590a82962d45364ae26c2155ede06ea88c19`) as the cabin model for this site. Its four materials include vertex-coloured cassette trim and three embedded normal maps. The GLB is used as delivered.
 
+### Shared sky
+
+The following credits apply to all eight live views, including the Cupola, and their WebP stills and PNG wallpapers.
+
+- **Individual stars:** ESA (1997), [The Hipparcos and Tycho Catalogues](https://www.cosmos.esa.int/web/hipparcos/catalogues), ESA SP-1200, via [CDS VizieR I/239](https://vizier.cfa.harvard.edu/viz-bin/VizieR?-source=I/239). `bright-stars.v1.bin` contains 8,870 Hipparcos entries with measured positions and 56 additional Tycho entries through Johnson V = 6.5. Hipparcos takes precedence for shared HIP identifiers. Available proper motions advance the ICRS positions from J1991.25 to J2000. Each eight-byte record stores quantised right ascension, declination, V and B−V; three missing colours use B−V = 0.60.
+- **Unresolved light and dust lanes:** [NASA/Goddard Scientific Visualization Studio, *Deep Star Maps 2020*](https://svs.gsfc.nasa.gov/4851/), visualization by Ernie Wright. The map uses data from the European Space Agency's [Gaia mission](https://www.cosmos.esa.int/web/gaia), processed by the Gaia Data Processing and Analysis Consortium (DPAC). The source is the [4096×2048 celestial Milky Way background](https://svs.gsfc.nasa.gov/vis/a000000/a004800/a004851/milkyway_2020_4k.exr), SHA-256 `2eb802d6e68d170b410f766c7fec07f7518619f6b6708fdc81e9302d93e74fdb`. SVS supplies this layer **without the bright Hipparcos/Tycho foreground**. North is up and RA increases leftwards from 0h at the centre. `milky-way.v1.webp` uses its area-resampled, lightly smoothed luminance at 2048×1024; the silver tone and dark adaptation are the site's rendering.
+- **Orientation:** `assets/orbit-sky-frame.mjs` uses the J2000 constant pole and reference-meridian terms from the [NAIF planetary constants kernel](https://naif.jpl.nasa.gov/pub/naif/generic_kernels/pck/pck00011.tpc). Jupiter uses the composed longitude of its Horizons moon system. Each scene is fixed relative to the celestial sphere; the flybys do not model an observer at a present-day terrestrial location.
+
+To reproduce the browser assets, download the build inputs into a scratch directory. From the repository root, with `src` set to that directory:
+
+```sh
+for table in hip_main tyc_main; do
+  sort=HIP; [ "$table" = tyc_main ] && sort=TYC
+  curl -fsSG 'https://vizier.cfa.harvard.edu/viz-bin/asu-tsv' \
+    --data-urlencode "-source=I/239/$table" --data-urlencode '-out.max=unlimited' \
+    --data-urlencode '-out=HIP,TYC,Vmag,RAICRS,DEICRS,pmRA,pmDE,B-V' \
+    --data-urlencode 'Vmag=<=6.5' --data-urlencode "-sort=$sort" -o "$src/$table.tsv"
+done
+curl -fsSL 'https://svs.gsfc.nasa.gov/vis/a000000/a004800/a004851/milkyway_2020_4k.exr' -o "$src/milkyway_2020_4k.exr"
+node tools/celestial_atlas.mjs "$src/hip_main.tsv" "$src/tyc_main.tsv" "$src/milkyway_2020_4k.exr" assets/sky
+```
+
+Only the last command is needed offline (Node and FFmpeg with OpenEXR and libwebp). The two checked-in outputs are 71,416 and 128,192 bytes respectively. No catalogue service or NASA download is used at runtime.
+
 ## Portrait
 
 `assets/philipp-klinz.jpg` is the unmodified `jupp-.jpg` supplied by the site owner for this personal website. The owner identified the photographer as [Jolly Schwarz](https://jollyschwarz.com/). No separate reuse licence has been supplied. Publication here does not grant permission to reuse the photograph elsewhere.
