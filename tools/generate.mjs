@@ -139,6 +139,7 @@ function flightSettings(s) {
 }
 function page(lang, nativeName) {
   const t = catalogue[lang];
+  const docsLang = lang === 'pl' ? 'en' : lang; // GitHub Docs has no Polish edition.
   const prefix = lang === 'en' ? './' : '../';
   // A module's query isn't inherited by its relative imports. Map them in the HTML, too.
   const imports = Object.fromEntries(modules.map(path => [prefix + path, prefix + path + assetQuery]));
@@ -222,6 +223,14 @@ function page(lang, nativeName) {
               </ul>
             </section>
             ${orbitalDownloads(t,prefix)}
+            <section class="legal-section" aria-labelledby="hosting">
+              <h3 id="hosting">${esc(t.legal.hosting.title)}</h3>
+              ${t.legal.hosting.paragraphs.map(p => `<p>${esc(p)}</p>`).join('\n              ')}
+              <ul>
+                <li><a href="https://docs.github.com/${docsLang}/pages/getting-started-with-github-pages/what-is-github-pages#data-collection" hreflang="${docsLang}">${esc(t.legal.hosting.pagesLink)}</a></li>
+                <li><a href="https://docs.github.com/${docsLang}/site-policy/privacy-policies/github-general-privacy-statement" hreflang="${docsLang}">${esc(t.legal.hosting.privacyLink)}</a></li>
+              </ul>
+            </section>
           </div>
         </section>
       </div>

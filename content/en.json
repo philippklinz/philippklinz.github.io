@@ -33,7 +33,18 @@
   "legal": {
     "title": "Legal notice", "projectNotice": "This website is non-commercial and does not constitute an offer. Please direct all project enquiries through my employer.",
     "noTracking": "No cookies, no tracking.", "disclosure": "Disclosure under § 25(5) of the Austrian Media Act (MedienG).",
-    "contact": "Media owner and contact", "owner": "Media owner", "residence": "Place of residence", "place": "Vienna, 17th district, Austria", "email": "Email"
+    "contact": "Media owner and contact", "owner": "Media owner", "residence": "Place of residence", "place": "Vienna, 17th district, Austria", "email": "Email",
+    "hosting": {
+      "title": "Hosting on GitHub Pages",
+      "paragraphs": [
+        "I use GitHub Pages to host my personal website and its downloadable orbital images. The provider is GitHub, Inc., 88 Colin P. Kelly Jr. St., San Francisco, CA 94107, USA.",
+        "When you open a page or download an image, GitHub receives your IP address so it can send the file to your browser. GitHub stores the address in its server logs for security purposes, even if you are not signed in to GitHub. I have no access to those logs and do not track your visits.",
+        "GitHub says that how long it keeps the data depends on the purpose of processing and its legal obligations. It may process the data in the United States. For transfers from the EU, GitHub cites safeguards including the EU-US Data Privacy Framework and the European Commission’s standard contractual clauses.",
+        "My legitimate interest in using this hosting service is to keep the site secure and available (Article 6(1)(f) GDPR). You can object to this processing at any time on grounds relating to your particular situation (Article 21(1) GDPR). You can contact me at the email address above."
+      ],
+      "pagesLink": "What data GitHub Pages collects when you visit",
+      "privacyLink": "GitHub Privacy Statement: your rights and how to contact GitHub"
+    }
   },
   "downloads": {"title": "Orbital views to download", "wide": "Download landscape PNG", "tall": "Download portrait PNG"},
   "books": {"title": "Three favourite books"}

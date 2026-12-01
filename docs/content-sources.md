@@ -14,6 +14,8 @@ The owner supplied the opening notice: “Nicht-kommerzielle Website, kein Angeb
 
 The owner supplied “Keine Cookies, kein Tracking.” as a separate paragraph before the disclosure.
 
+The final section, after the wallpaper downloads, adapts the owner's [OPR GitHub Pages template](https://opr.vc/docs/hosting/github_pages/) for this personal site. The German heading “Hosing auf GitHub Pages” follows the owner's wording. [GitHub's Pages documentation](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection) confirms security logging of visitors' IP addresses even when signed out; it does not specify a fixed retention period. The provider's address, retention criteria, transfer safeguards and privacy contacts are from the [GitHub Privacy Statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement). The notice distinguishes GitHub's logs from the owner's no-tracking statement.
+
 ## Skills and profile
 
 The owner subsequently approved these changes to all three skills lists: remove the ten-years experience entry, combine HTML/CSS/JavaScript as “HTML / CSS / JS”, replace the software group's APIs/backend entry with VHDL, and combine MariaDB/MySQL as “MariaDB / MySQL”.
