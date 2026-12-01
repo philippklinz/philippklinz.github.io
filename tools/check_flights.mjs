@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {flightFrame,flights,clearance,posterTime,marsSystem,neptuneSystem} from '../assets/orbit-flight.mjs';
-import {composeBasis,dragRotation,screenPose,relativeLook} from '../assets/orbit-look.mjs';
+import {composeBasis,dragRotation,screenPose,relativeLook,uprightReference} from '../assets/orbit-look.mjs';
 
 const dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0);
 function project(f,aspect,ray){
@@ -89,15 +89,22 @@ test('Free look: turn back towards the plasma crown from the same point on the o
   const [u,v,depth]=project({...f,basis:composeBasis(f.basis,look)},aspect,toCrown);
   assert(depth>0 && Math.abs(u)<1e-10 && Math.abs(v)<1e-10);
 });
-test('Device look: portrait and landscape agree on straight ahead, and turning right looks right',()=>{
-  const portrait=screenPose(0,90,0,0),landscape=screenPose(90,0,-90,90);
+test('Device look: upright at eye level matches Auto even after a flat or tilted start',()=>{
   const close=(a,b)=>a.forEach((v,i)=>assert(Math.abs(v-b[i])<1e-10));
-  // Same upright screen in space after the OS rotates its layout.
-  close(relativeLook(portrait,landscape),[1,0,0,0,1,0,0,0,1]);
-  for(const [neutral,turned] of [[portrait,screenPose(270,90,0,0)],[landscape,screenPose(0,0,-90,90)]]){
-    close(relativeLook(neutral,turned).slice(6),[1,0,0]);
+  // Same physical heading in portrait and both landscape orientations.
+  const portrait=tilt=>screenPose(35,tilt,0,0);
+  const left=tilt=>screenPose(125,0,-tilt,90);
+  const right=tilt=>screenPose(305,0,tilt,270);
+  for(const hold of [portrait,left,right]){
+    for(const start of [0,55,78,90]){
+      const neutral=uprightReference(hold(start));
+      close(relativeLook(neutral,hold(90)),[1,0,0,0,1,0,0,0,1]);
+      close(relativeLook(neutral,hold(0)).slice(6),[0,-1,0]);
+      close(relativeLook(neutral,hold(60)).slice(6),[0,-.5,Math.sqrt(.75)]);
+      close(relativeLook(neutral,screenPose(35,120,0,0)).slice(6),[0,.5,Math.sqrt(.75)]);
+      close(relativeLook(neutral,screenPose(305,90,0,0)).slice(6),[1,0,0]);
+    }
   }
-  close(relativeLook(portrait,screenPose(0,120,0,0)).slice(6),[0,.5,Math.sqrt(.75)]);
 });
 test('Venus: a moonless cloud limb bisects the disk; the whole Sun fits in both posters',()=>{
   for(const aspect of [1080/1920,2560/1440]){

@@ -8,7 +8,7 @@
     "lookHint": "Przeciągnij widok lotu lub użyj klawiszy strzałek, aby się rozejrzeć.",
     "sensorHttps": "Otwórz podgląd przez HTTPS, aby korzystać z czujników urządzenia.",
     "sensorUnsupported": "Ta przeglądarka nie udostępnia danych o orientacji urządzenia.",
-    "sensorWait": "Ustaw urządzenie w kierunku patrzenia i lekko je przechyl.",
+    "sensorWait": "Trzymaj ekran pionowo przed sobą, na wysokości oczu.",
     "sensorDenied": "Brak zgody na dostęp do czujników. Sprawdź uprawnienia witryny do korzystania z czujników ruchu i spróbuj ponownie.",
     "sensorFallback": "Brak odczytów orientacji. Sprawdź ustawienia czujników w przeglądarce i ponownie wybierz „Czujniki urządzenia”."
   },

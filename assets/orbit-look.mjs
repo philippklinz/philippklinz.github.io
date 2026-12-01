@@ -21,6 +21,15 @@ export function screenPose(alpha,beta,gamma,angle){
   return composeBasis(device,[c,-s,0,s,c,0,0,0,-1]);
 }
 export const relativeLook=(neutral,pose)=>composeBasis(transpose(neutral),pose);
+export function uprightReference(pose){
+  // Level the back-camera ray against gravity (+Z is up in sensor space).
+  // A phone lying flat has no viewing azimuth; its screen-right axis still
+  // gives a usable temporary bearing while the user lifts it.
+  let x=pose[6],y=pose[7];
+  if(Math.hypot(x,y)<.1){x=-pose[1];y=pose[0];}
+  const length=Math.hypot(x,y);x/=length;y/=length;
+  return [y,-x,0, 0,0,1, x,y,0]; // level right, world up, horizontal forward
+}
 
 export function setupLookControls(settings,surface,repaint){
   const group=settings.querySelector('#camera-controls'), radios=[...group.querySelectorAll('input')];
@@ -79,8 +88,11 @@ export function setupLookControls(settings,surface,repaint){
   function orient(){
     if(!angles)return;
     const pose=screenPose(...angles,screen.orientation?.angle??window.orientation??0);
-    if(neutral)offset=relativeLook(neutral,pose);
-    else {neutral=pose;offset=null;}
+    const level=neutral??uprightReference(pose);
+    // Latch only the heading, once the viewing ray is within 30° of level.
+    // Thereafter even a look straight up or down cannot reset straight ahead.
+    if(!neutral && Math.abs(pose[8])<=.5){neutral=level;message.textContent='';}
+    offset=relativeLook(level,pose);
     repaint();
   }
   function sample({type,alpha,beta,gamma}){
@@ -89,7 +101,8 @@ export function setupLookControls(settings,surface,repaint){
       // Some browsers deliver only absolute readings. Calibrate to the first
       // complete stream; never mix a compass heading with a relative heading.
       if(type!==source)neutral=null;
-      source=type;clearTimeout(deadline);deadline=0;message.textContent='';
+      source=type;clearTimeout(deadline);deadline=0;
+      if(neutral)message.textContent='';
     }
     if(type!==source)return;
     angles=[alpha,beta,gamma];orient();

@@ -8,7 +8,7 @@
     "lookHint": "Drag the flight view or use the arrow keys to look around.",
     "sensorHttps": "Open this preview over HTTPS to use device motion.",
     "sensorUnsupported": "This browser does not provide device orientation.",
-    "sensorWait": "Face the device forwards and tilt it slightly.",
+    "sensorWait": "Hold the screen upright in front of you at eye level.",
     "sensorDenied": "Sensor access was not granted. Check the site's motion sensor permission, then try again.",
     "sensorFallback": "No orientation readings received. Check the browser's sensor settings and select Device motion again."
   },

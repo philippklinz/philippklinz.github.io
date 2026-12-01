@@ -8,7 +8,7 @@
     "lookHint": "Zum Umsehen die Flugansicht ziehen oder die Pfeiltasten benutzen.",
     "sensorHttps": "Öffne die Vorschau über HTTPS, um die Gerätesensoren zu nutzen.",
     "sensorUnsupported": "Dieser Browser stellt die Geräteausrichtung nicht bereit.",
-    "sensorWait": "Halte dein Gerät in Blickrichtung und neige es leicht.",
+    "sensorWait": "Halte das Display senkrecht vor dein Gesicht, auf Augenhöhe.",
     "sensorDenied": "Sensorzugriff nicht erlaubt. Prüfe die Freigabe für Bewegungssensoren in den Website-Einstellungen und versuche es erneut.",
     "sensorFallback": "Keine Lagedaten empfangen. Prüfe die Sensorfreigabe im Browser und wähle „Gerätesensoren“ erneut."
   },
