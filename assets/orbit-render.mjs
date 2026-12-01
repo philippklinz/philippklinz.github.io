@@ -86,6 +86,31 @@ float ringDensity(float r,float width) {
   float encke=smoothstep(.001,.005+w,abs(r-2.214));
   return max(0.,(.21*c+1.29*b+.75*a*encke)*lanes);
 }
+// Mean transmission along an optical path of depth x; the limit at x=0
+// also covers equal solar and viewing elevations on opposite ring faces.
+float meanTransmission(float x){
+  return x<.01 ? 1.-.5*x : (1.-exp(-x))/x;
+}
+vec3 ringView(vec3 behind,vec3 ray,vec3 ring,float tau,float sunlight){
+  float viewDepth=tau/max(.11,abs(ray.y)),sunDepth=tau/max(.001,abs(sol.y));
+  float through=exp(-viewDepth),dense=smoothstep(.15,1.10,tau);
+  vec3 ice=mix(vec3(.60,.55,.47),vec3(.86,.80,.69),dense);
+  // Integrate single scattering through a particle layer. Reflected light
+  // enters and leaves through the same face; transmitted light must cross it.
+  float direct;
+  if(-ray.y*sol.y>0.){
+    direct=1.6*viewDepth*meanTransmission(viewDepth+sunDepth);
+  }else{
+    float forward=pow(max(0.,dot(ray,sol)),6.);
+    direct=(.94+.55*(1.-dense)*forward)*viewDepth*exp(-min(viewDepth,sunDepth))
+           *meanTransmission(abs(viewDepth-sunDepth));
+  }
+  // Weak fill from Saturn depends on the illuminated hemisphere seen by the
+  // particles and the planet's apparent area. Gaps contribute no ring light.
+  float planetPhase=.5+.5*dot(normalize(ring),sol);
+  float fill=(.045+.18*planetPhase/dot(ring,ring))*(1.-through);
+  return behind*through+ice*(sunlight*direct+fill);
+}
 void satellite(vec4 body,vec3 tint,vec3 ray,float pixel,inout vec3 col,inout float depth){
   vec3 delta=body.xyz-eye;
   float t=dot(delta,ray);
@@ -202,9 +227,7 @@ void main(){
       if(density>.001){
         float hit,sh,lightT;planetRay(ring,sol,hit,sh,lightT);
         float shadow=lightT>0. ? smoothstep(-.013,.013,sh) : 1.;
-        vec3 ice=mix(vec3(.42,.363,.301),vec3(.86,.80,.684),smoothstep(.13,1.12,density));
-        ice*=.19+.77*shadow;
-        col=mix(col,ice,1.-exp(-density/max(.11,abs(ray.y))));
+        col=ringView(col,ray,ring,density,shadow);
       }
     }
   }

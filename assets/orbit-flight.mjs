@@ -32,7 +32,7 @@ export const flights = {
     limbAngle:-.30, edge:[.82,.74], pitch:[-.305,-.085],
     // Planetocentric orbital radius, physical radius, phase, period in days.
     moons:[[9.39,.02183,139,3.551], [14.97,.03685,147.5,7.155]] }, // Europa, Ganymede
-  saturn: { number:'06', posterVersion:4, distance:3.25, polar:54364/60268,
+  saturn: { number:'06', posterVersion:5, distance:3.25, polar:54364/60268,
     au:9.58, latitude:24, lens:.26, rate:.0029, sunrise:6.5, roll:.155,
     limbAngle:.25, edge:[.71,.665], pitch:[-.122,-.013],
     moons:[[20.27,.04273,160,15.945], [8.74,.01267,166,4.518]] }, // Titan, Rhea
