@@ -303,6 +303,7 @@ button.setting-row { padding-inline-end: var(--setting-inset); }
 }
 .camera-modes input { margin: 0; accent-color: var(--mo-accent); }
 .camera-modes label:has(:checked) { color: var(--mo-accent); }
+.camera-modes label:has(input:disabled) { color: var(--mo-muted); cursor: default; }
 #camera-controls:disabled { opacity: .6; }
 #camera-controls:disabled label { cursor: default; }
 #camera-controls p { margin: 0; padding: .35rem var(--setting-inset); color: var(--mo-muted); }

@@ -6,8 +6,11 @@
     "sound": "Kabinengeräusch", "on": "Ein", "off": "Aus", "unavailable": "Nicht verfügbar",
     "camera": "Kamerasteuerung", "auto": "Auto", "pointer": "Maus / Finger", "sensor": "Gerätesensoren",
     "lookHint": "Zum Umsehen die Flugansicht ziehen oder die Pfeiltasten benutzen.",
-    "sensorWait": "Halte dein Gerät in der gewünschten Ausgangsposition.",
-    "sensorFallback": "Keine Sensordaten verfügbar. Ziehe zum Umsehen mit Maus oder Finger."
+    "sensorHttps": "Öffne die Vorschau über HTTPS, um die Gerätesensoren zu nutzen.",
+    "sensorUnsupported": "Dieser Browser stellt die Geräteausrichtung nicht bereit.",
+    "sensorWait": "Halte dein Gerät in Blickrichtung und neige es leicht.",
+    "sensorDenied": "Sensorzugriff nicht erlaubt. Prüfe die Freigabe für Bewegungssensoren in den Website-Einstellungen und versuche es erneut.",
+    "sensorFallback": "Keine Lagedaten empfangen. Prüfe die Sensorfreigabe im Browser und wähle „Gerätesensoren“ erneut."
   },
   "orbit": {"index": "Register", "view": "Orbitansicht", "choose": "Auswählen", "sun": "Sonne", "venus": "Venus", "mars": "Mars", "jupiter": "Jupiter", "saturn": "Saturn", "neptune": "Neptun", "loading": "Ladefortschritt der Orbitansicht", "chart": "Himmelskarte wird geladen", "optics": "Optik wird ausgerichtet", "contact": "Sichtkontakt", "still": "Standbild bereit", "unavailable": "Orbitansicht nicht verfügbar"},
   "meta": {"title": "Philipp Klinz — Fähigkeiten & Interessen", "shareImageAlt": "Gerenderte Sonnenansicht: Ein Bogen aus goldenen Plasmafäden verbindet zwei helle Stellen auf der Sonnenoberfläche."},

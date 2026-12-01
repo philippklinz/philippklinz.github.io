@@ -132,7 +132,7 @@ function flightSettings(s) {
             <label><input type="radio" name="camera-mode" value="pointer"> ${esc(s.pointer)}</label>
             <label hidden><input type="radio" name="camera-mode" value="sensor" disabled> ${esc(s.sensor)}</label>
           </div>
-          <p role="status" data-wait="${esc(s.sensorWait)}" data-fallback="${esc(s.sensorFallback)}"></p>
+          <p role="status" data-https="${esc(s.sensorHttps)}" data-unsupported="${esc(s.sensorUnsupported)}" data-wait="${esc(s.sensorWait)}" data-denied="${esc(s.sensorDenied)}" data-fallback="${esc(s.sensorFallback)}"></p>
         </fieldset>
       </div>
     </details>`;

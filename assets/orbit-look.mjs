@@ -26,11 +26,14 @@ export function setupLookControls(settings,surface,repaint){
   const group=settings.querySelector('#camera-controls'), radios=[...group.querySelectorAll('input')];
   const sensor=radios.find(el=>el.value==='sensor');
   const message=group.querySelector('[role="status"]'), Orientation=window.DeviceOrientationEvent;
-  const supported=window.isSecureContext && !!Orientation &&
-    (navigator.maxTouchPoints>0 || matchMedia('(any-pointer: coarse)').matches);
-  sensor.disabled=!supported;sensor.parentElement.hidden=!supported;
+  const touch=navigator.maxTouchPoints>0 || matchMedia('(any-pointer: coarse)').matches;
+  const supported=window.isSecureContext && !!Orientation;
+  const unavailable=window.isSecureContext?message.dataset.unsupported:message.dataset.https;
+  sensor.parentElement.hidden=!touch;sensor.disabled=!touch || !supported;
+  const events=['deviceorientation'];
+  if('ondeviceorientationabsolute' in window)events.push('deviceorientationabsolute');
   let mode='auto',live=false,offset=null,yaw=0,pitch=0,drag=null;
-  let permitted=false,listening=false,request=0,deadline=0,angles=null,neutral=null;
+  let permitted=false,listening=false,request=0,deadline=0,angles=null,neutral=null,source=null;
 
   function endDrag(){
     if(drag && surface.hasPointerCapture(drag.id))surface.releasePointerCapture(drag.id);
@@ -80,9 +83,15 @@ export function setupLookControls(settings,surface,repaint){
     else {neutral=pose;offset=null;}
     repaint();
   }
-  function sample({alpha,beta,gamma}){
-    if(![alpha,beta,gamma].every(Number.isFinite))return;
-    if(deadline){clearTimeout(deadline);deadline=0;message.textContent='';}
+  function sample({type,alpha,beta,gamma}){
+    if(!listening || ![alpha,beta,gamma].every(Number.isFinite))return;
+    if(deadline){
+      // Some browsers deliver only absolute readings. Calibrate to the first
+      // complete stream; never mix a compass heading with a relative heading.
+      if(type!==source)neutral=null;
+      source=type;clearTimeout(deadline);deadline=0;message.textContent='';
+    }
+    if(type!==source)return;
     angles=[alpha,beta,gamma];orient();
   }
   const screenEvents=screen.orientation?.addEventListener?screen.orientation:window;
@@ -96,28 +105,27 @@ export function setupLookControls(settings,surface,repaint){
     if(useSensor===listening)return;
     listening=useSensor;
     if(listening){
-      window.addEventListener('deviceorientation',sample);
+      for(const type of events)window.addEventListener(type,sample);
       screenEvents.addEventListener(screenChange,orient);
       message.textContent=message.dataset.wait;
-      deadline=setTimeout(sensorFallback,3000);
+      deadline=setTimeout(()=>sensorFallback(message.dataset.fallback),6000);
     }else{
-      window.removeEventListener('deviceorientation',sample);
+      for(const type of events)window.removeEventListener(type,sample);
       screenEvents.removeEventListener(screenChange,orient);
       clearTimeout(deadline);deadline=0;angles=null;
     }
   }
-  function sensorFallback(){
+  function sensorFallback(reason){
     const hadFocus=document.activeElement===sensor;
     setMode('pointer');
-    sensor.disabled=true;sensor.parentElement.hidden=true;
-    message.textContent=message.dataset.fallback;
+    message.textContent=reason;
     if(hadFocus)radios.find(el=>el.checked).focus();
   }
   async function setMode(next){
     const mine=++request;
     mode=next;angles=null;recenter();
     for(const input of radios)input.checked=input.value===mode;
-    message.textContent='';
+    message.textContent=touch && !supported?unavailable:'';
     refresh();
     if(mode!=='sensor' || permitted)return;
     try {
@@ -125,7 +133,7 @@ export function setupLookControls(settings,surface,repaint){
       if(Orientation.requestPermission && await Orientation.requestPermission()!=='granted')throw Error();
       if(mine!==request)return;
       permitted=true;refresh();
-    }catch{if(mine===request)sensorFallback();}
+    }catch{if(mine===request)sensorFallback(message.dataset.denied);}
   }
   for(const input of radios)input.addEventListener('change',()=>{if(input.checked)setMode(input.value);});
   document.addEventListener('visibilitychange',refresh);
