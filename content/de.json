@@ -35,7 +35,7 @@
     "disclosure": "Offenlegung gemäß § 25 Abs. 5 MedienG.",
     "contact": "Medieninhaber und Kontakt", "owner": "Medieninhaber", "residence": "Wohnort", "place": "Wien, 17. Bezirk, Österreich", "email": "E-Mail",
     "hosting": {
-      "title": "Hosing auf GitHub Pages",
+      "title": "Hosting auf GitHub Pages",
       "paragraphs": [
         "Ich nutze GitHub Pages für meine persönliche Website und die Orbitbilder zum Download. Anbieter ist GitHub, Inc., 88 Colin P. Kelly Jr. St., San Francisco, CA 94107, USA.",
         "Wenn Sie eine Seite aufrufen oder ein Bild herunterladen, erhält GitHub Ihre IP-Adresse, um die Datei an Ihren Browser zu senden. GitHub speichert die Adresse aus Sicherheitsgründen in Serverprotokollen, auch wenn Sie nicht bei GitHub angemeldet sind. Ich habe keinen Zugriff auf diese Protokolle.",
