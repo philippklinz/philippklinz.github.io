@@ -1,7 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
 import {flightFrame,flights,clearance,posterTime,marsSystem,neptuneSystem,uranusSystem} from '../assets/orbit-flight.mjs';
-import {composeBasis,dragRotation,screenPose,relativeLook,uprightReference} from '../assets/orbit-look.mjs';
+import {composeBasis,dragRotation,screenPose,relativeLook,uprightReference,seatedLook} from '../assets/orbit-look.mjs';
+import {readCupola,cupolaLens} from '../assets/orbit-cupola.mjs';
 
 const dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0);
 function project(f,aspect,ray){
@@ -104,6 +106,41 @@ test('Device look: upright at eye level matches Auto even after a flat or tilted
       close(relativeLook(neutral,screenPose(35,120,0,0)).slice(6),[0,.5,Math.sqrt(.75)]);
       close(relativeLook(neutral,screenPose(305,90,0,0)).slice(6),[1,0,0]);
     }
+  }
+});
+test('Cupola: the shipped mesh has an open centre and six separate open side windows from the seat',async()=>{
+  const file=await readFile(new URL('../assets/cupola-proportionen-v3.glb',import.meta.url));
+  const {parts,images}=readCupola(file.buffer.slice(file.byteOffset,file.byteOffset+file.byteLength));
+  assert(parts.some(p=>p.colours) && images.length===3,'authored trim colours and embedded relief');
+  const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+  const faces=[];
+  for(const p of parts){
+    for(let i=0;i<p.indices.length;i+=3){
+      const [a,b,c]=[0,1,2].map(k=>p.positions.subarray(p.indices[i+k]*3,p.indices[i+k]*3+3));
+      // Edge planes through the origin bound the cone of rays that hit this
+      // triangle. Negative determinants select CCW faces towards the seat.
+      const bc=cross(b,c);
+      if(dot(a,bc)<-1e-10)faces.push([bc,cross(c,a),cross(a,b)]);
+    }
+  }
+  const rad=Math.PI/180;
+  const obstructed=(angle,bearing)=>{
+    const r=Math.sin(angle*rad),ray=[r*Math.cos(bearing*rad),r*Math.sin(bearing*rad),-Math.cos(angle*rad)];
+    return faces.some(edges=>edges.every(edge=>dot(edge,ray)<1e-9));
+  };
+  assert(!obstructed(0,0),'no pane or cap across the seat axis');
+  for(let az=0;az<360;az+=60){
+    assert(!obstructed(30,az) && obstructed(35.5,az),'clear aperture bounded by the front rim');
+    assert(!obstructed(48,az) && obstructed(48,az+30),'six side windows separated by opaque struts');
+  }
+});
+test('Cupola: finite seat stops, with the same 72° short-edge field in portrait and landscape',()=>{
+  const rad=Math.PI/180;
+  for(const a of [390/844,1,16/9])assert(Math.abs(2*Math.atan(cupolaLens(a)*Math.min(1,a))/rad-72)<1e-9);
+  for(const [yaw,pitch] of [[0,0],[12,-9],[56,43],[-66,-46]]){
+    const [x,y,z]=seatedLook(dragRotation(yaw*rad,pitch*rad)).slice(6);
+    assert(Math.abs(Math.atan2(x,z)/rad-Math.max(-30,Math.min(30,yaw)))<1e-8);
+    assert(Math.abs(Math.asin(y)/rad-Math.max(-20,Math.min(20,pitch)))<1e-8);
   }
 });
 test('Venus: a moonless cloud limb bisects the disk; the whole Sun fits in both posters',()=>{

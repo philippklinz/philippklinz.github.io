@@ -4,6 +4,7 @@
     "title": "Ustawienia lotu", "animation": "Animacja", "pause": "Wstrzymaj", "play": "Wznów", "still": "Obraz statyczny",
     "speed": "Tempo lotu", "slower": "Zmniejsz tempo lotu", "faster": "Zwiększ tempo lotu",
     "sound": "Szum kabiny", "on": "Włączony", "off": "Wyłączony", "unavailable": "Niedostępny",
+    "cupola": "Widok z kopuły", "cupolaLoading": "Wczytywanie…", "cupolaRetry": "Spróbuj ponownie",
     "camera": "Sterowanie kamerą", "auto": "Auto", "pointer": "Mysz / dotyk", "sensor": "Czujniki urządzenia",
     "lookHint": "Przeciągnij widok lotu lub użyj klawiszy strzałek, aby się rozejrzeć.",
     "sensorHttps": "Otwórz podgląd przez HTTPS, aby korzystać z czujników urządzenia.",

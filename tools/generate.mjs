@@ -125,6 +125,7 @@ function flightSettings(s) {
           </span>
         </div>
         <button type="button" class="setting-row" id="cabin-sound" aria-pressed="false" disabled data-on="${esc(s.on)}" data-off="${esc(s.off)}" data-unavailable="${esc(s.unavailable)}"><span>${esc(s.sound)}</span><span class="setting-value" aria-hidden="true">${esc(s.off)}</span></button>
+        <button type="button" class="setting-row" id="cupola-view" aria-pressed="false" disabled data-on="${esc(s.on)}" data-off="${esc(s.off)}" data-unavailable="${esc(s.unavailable)}" data-loading="${esc(s.cupolaLoading)}" data-retry="${esc(s.cupolaRetry)}"><span>${esc(s.cupola)}</span><span class="setting-value">${esc(s.off)}</span></button>
         <fieldset id="camera-controls" disabled>
           <legend>${esc(s.camera)}</legend>
           <div class="camera-modes">

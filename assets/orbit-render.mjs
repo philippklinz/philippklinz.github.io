@@ -245,15 +245,17 @@ const maps={
   mars:['mars-viking.v1.webp','mars-mola.v1.png'].map(file=>new URL(`./solar/${file}`,import.meta.url).href)
 };
 export function createSolarRenderer(canvas) {
-  const gl=canvas.getContext('webgl',{alpha:false,depth:false,antialias:false,stencil:false,powerPreference:'low-power'});
+  const gl=canvas.getContext('webgl',{alpha:false,depth:true,antialias:false,stencil:false,powerPreference:'low-power'});
   if(!gl) throw Error('WebGL unavailable');
   const programs=[], textures=[], buffers=[];
   let quad, planets, neptune, uranus, mars, marsMeter, meterTarget, star, threads, strands, elements, indexCount, spacing, active;
+  let cupola,cupolaLoad,abortCupola,disposed=false;
   function dispose(){
+    disposed=true;abortCupola?.abort();
     if(meterTarget)gl.deleteFramebuffer(meterTarget);
     textures.forEach(t=>gl.deleteTexture(t));buffers.forEach(b=>gl.deleteBuffer(b));programs.forEach(p=>gl.deleteProgram(p));
   }
-  function program(fragmentSource,names,vertexSource=vertex){
+  function program(fragmentSource,names,vertexSource=vertex,attrs={point:0,strand:1}){
     const prog=gl.createProgram();
     try{
       for(const [type,src] of [[gl.VERTEX_SHADER,vertexSource],[gl.FRAGMENT_SHADER,fragmentSource]]){
@@ -263,7 +265,8 @@ export function createSolarRenderer(canvas) {
         }
         gl.attachShader(prog,s);gl.deleteShader(s);
       }
-      gl.bindAttribLocation(prog,0,'point');gl.bindAttribLocation(prog,1,'strand');gl.linkProgram(prog);
+      for(const [name,index] of Object.entries(attrs))gl.bindAttribLocation(prog,index,name);
+      gl.linkProgram(prog);
       if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(prog));
     }catch(e){gl.deleteProgram(prog);throw e;}
     programs.push(prog);
@@ -376,7 +379,8 @@ export function createSolarRenderer(canvas) {
         let timer;
         const deadline=new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('Map timed out')),8500);});
         const images=maps[id].map(async src=>{const img=new Image();img.src=src;await img.decode();return img;});
-        const ready=Promise.race([Promise.all(images),deadline]).then(([image,relief])=>{
+         const ready=Promise.race([Promise.all(images),deadline]).then(([image,relief])=>{
+          if(disposed)throw Error('Flight renderer disposed');
           if(id==='jupiter'){
             gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,photo);colourMap(image);
           }else{
@@ -395,10 +399,19 @@ export function createSolarRenderer(canvas) {
       }
       return loading.get(id);
     }
-    return {dispose,maxSide,prepare,loadMaps,draw(id,width,height,seconds,look=null){
+    function prepareCupola(){
+      if(!cupolaLoad){
+        const controller=abortCupola=new AbortController(),timer=setTimeout(()=>controller.abort(),25000);
+        cupolaLoad=import('./orbit-cupola.mjs').then(module=>module.loadCupola(gl,{program,buffer,texture,filter},controller.signal))
+          .then(pass=>{cupola=pass;}).catch(err=>{cupolaLoad=null;throw err;}).finally(()=>clearTimeout(timer));
+      }
+      return cupolaLoad;
+    }
+    return {dispose,maxSide,prepare,loadMaps,prepareCupola,get hasCupola(){return !!cupola;},draw(id,width,height,seconds,look=null,seated=false){
       if(!Object.hasOwn(flights,id))throw Error('Unknown flight');
       if(canvas.width!==width || canvas.height!==height){canvas.width=width;canvas.height=height;}
-      const loc=prepare(id), f=flightFrame(id,width/height,seconds);
+      const aspect=width/height,loc=prepare(id),f=flightFrame(id,aspect,seconds),guide=f.basis;
+      if(seated && cupola)f.lens=cupola.lens(aspect);
       if(look)f.basis=composeBasis(f.basis,look);
       if(id==='mars')meterMars(f);
       gl.viewport(0,0,width,height);cameraUniforms(loc,f,width,height);gl.uniform1f(loc.time,seconds);
@@ -432,6 +445,10 @@ export function createSolarRenderer(canvas) {
         gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_COLOR);
         gl.drawElements(gl.TRIANGLES,indexCount,gl.UNSIGNED_SHORT,0);
         gl.disable(gl.BLEND);gl.disableVertexAttribArray(1);
+      }
+      if(seated && cupola){
+        cupola.draw(f,guide,look,aspect);
+        active=null; // next flight pass rebinds the full-screen triangle
       }
       return f;
     }};

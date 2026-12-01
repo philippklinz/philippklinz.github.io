@@ -4,6 +4,7 @@
     "title": "Flugeinstellungen", "animation": "Animation", "pause": "Pause", "play": "Weiter", "still": "Standbild",
     "speed": "Flugtempo", "slower": "Flugtempo verringern", "faster": "Flugtempo erhöhen",
     "sound": "Kabinengeräusch", "on": "Ein", "off": "Aus", "unavailable": "Nicht verfügbar",
+    "cupola": "Cupola-Ansicht", "cupolaLoading": "Lädt …", "cupolaRetry": "Erneut versuchen",
     "camera": "Kamerasteuerung", "auto": "Auto", "pointer": "Maus / Finger", "sensor": "Gerätesensoren",
     "lookHint": "Zum Umsehen die Flugansicht ziehen oder die Pfeiltasten benutzen.",
     "sensorHttps": "Öffne die Vorschau über HTTPS, um die Gerätesensoren zu nutzen.",

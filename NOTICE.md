@@ -17,6 +17,8 @@ Source: [full-resolution TIFF](https://assets.science.nasa.gov/content/dam/scien
 
 **Uranus:** the live flight and both wallpaper formats are rendered from the site's procedural atmosphere and ring model. [NASA's Uranus facts](https://science.nasa.gov/uranus/facts/) inform the colour and obliquity; the [PDS ring table](https://pds-rings.seti.org/uranus/uranus_rings_table.html) supplies the main rings' radii, widths, optical depths and epsilon's eccentricity. The flight geometry, haze and cloud patterns are composed for this scene. No spacecraft photograph is used as a texture.
 
+**Cupola:** the owner supplied `assets/cupola-proportionen-v3.glb` (SHA-256 `c1a06e1905d35bc4e8eadbf55eca590a82962d45364ae26c2155ede06ea88c19`) as the cabin model for this site. Its four materials include vertex-coloured cassette trim and three embedded normal maps. The GLB is used as delivered.
+
 ## Portrait
 
 `assets/philipp-klinz.jpg` is the unmodified `jupp-.jpg` supplied by the site owner for this personal website. The owner identified the photographer as [Jolly Schwarz](https://jollyschwarz.com/). No separate reuse licence has been supplied. Publication here does not grant permission to reuse the photograph elsewhere.

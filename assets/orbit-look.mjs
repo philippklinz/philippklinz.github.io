@@ -12,6 +12,14 @@ const rx=t=>{const c=Math.cos(t),s=Math.sin(t);return [1,0,0,0,c,s,0,-s,c];};
 const ry=t=>{const c=Math.cos(t),s=Math.sin(t);return [c,0,-s,0,1,0,s,0,c];};
 const rz=t=>{const c=Math.cos(t),s=Math.sin(t);return [c,s,0,-s,c,0,0,0,1];};
 export const dragRotation=(yaw,pitch)=>composeBasis(ry(yaw),rx(-pitch));
+const seatYaw=30*rad,seatPitch=20*rad;
+const limit=(v,max)=>Math.max(-max,Math.min(max,v));
+export function seatedLook(pose){
+  // The viewed ray is the third column in cockpit space, including after
+  // screen rotation. Keep the seat level and inside the modelled openings.
+  const [x,y,z]=pose.slice(6);
+  return dragRotation(limit(Math.atan2(x,z),seatYaw),limit(Math.atan2(y,Math.hypot(x,z)),seatPitch));
+}
 export function screenPose(alpha,beta,gamma,angle){
   // DeviceOrientation is an intrinsic Z-X'-Y'' rotation, relative or absolute.
   // Rotate CSS screen axes into the device's natural orientation. Its +Z points
@@ -41,7 +49,7 @@ export function setupLookControls(settings,surface,repaint){
   sensor.parentElement.hidden=!touch;sensor.disabled=!touch || !supported;
   const events=['deviceorientation'];
   if('ondeviceorientationabsolute' in window)events.push('deviceorientationabsolute');
-  let mode='auto',live=false,offset=null,yaw=0,pitch=0,drag=null;
+  let mode='auto',live=false,seated=false,offset=null,yaw=0,pitch=0,drag=null;
   let permitted=false,listening=false,request=0,deadline=0,angles=null,neutral=null,source=null;
 
   function endDrag(){
@@ -49,8 +57,8 @@ export function setupLookControls(settings,surface,repaint){
     drag=null;surface.classList.remove('dragging');
   }
   function turn(dx,dy){
-    yaw=(yaw+dx)%(2*Math.PI);
-    pitch=Math.max(-89*rad,Math.min(89*rad,pitch+dy));
+    yaw=seated?limit(yaw+dx,seatYaw):(yaw+dx)%(2*Math.PI);
+    pitch=limit(pitch+dy,seated?seatPitch:89*rad);
     offset=dragRotation(yaw,pitch);repaint();
   }
   surface.addEventListener('pointerdown',e=>{
@@ -92,7 +100,8 @@ export function setupLookControls(settings,surface,repaint){
     // Latch only the heading, once the viewing ray is within 30° of level.
     // Thereafter even a look straight up or down cannot reset straight ahead.
     if(!neutral && Math.abs(pose[8])<=.5){neutral=level;message.textContent='';}
-    offset=relativeLook(level,pose);
+    const view=relativeLook(level,pose);
+    offset=seated?seatedLook(view):view;
     repaint();
   }
   function sample({type,alpha,beta,gamma}){
@@ -153,6 +162,11 @@ export function setupLookControls(settings,surface,repaint){
   setMode('auto');
   return {
     get offset(){return offset;},
+    setSeated(value){
+      if(seated===value)return;
+      seated=value;endDrag();recenter();
+      if(listening)orient();
+    },
     setLive(ready,available=ready){
       live=ready;group.disabled=!available;
       if(!available){setMode('auto');return;}

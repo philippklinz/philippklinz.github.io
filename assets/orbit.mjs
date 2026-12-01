@@ -8,12 +8,14 @@ function enterObservatory(canvas) {
   const menu=doc.querySelector('#orbit-picker'), trigger=menu.querySelector('summary');
   const choices=[...menu.querySelectorAll('[data-flight]')], meter=doc.querySelector('#orbit-progress');
   const settings=doc.querySelector('#flight-settings'), playback=settings.querySelector('#flight-playback');
+  const cupola=settings.querySelector('#cupola-view'),cupolaValue=cupola.querySelector('.setting-value');
   const slower=settings.querySelector('#flight-slower'), faster=settings.querySelector('#flight-faster');
   const speed=settings.querySelector('#flight-speed'), rates=[.25,.5,1,2,4,8];
   const scene=canvas.parentElement;
   let current, ticket=0, renderer, lost=false;
   let raf=0, lookRaf=0, timer=0, startAt=0, elapsed=0, lastFrame=null, liveReady=false;
   let paused=false, rateIndex=rates.indexOf(1);
+  let cupolaWanted=false,cupolaError=false,cupolaPending=null;
   const wantsLive=()=>!reduced.matches && !navigator.connection?.saveData && !lost;
   const shouldRun=()=>liveReady && !paused && !doc.hidden && wantsLive();
 
@@ -43,12 +45,41 @@ function enterObservatory(canvas) {
   });
   settings.hidden=false;
 
+  function syncCupola(){
+    const ready=liveReady && wantsLive(),requested=ready && cupolaWanted && !cupolaError;
+    const seated=!!(requested && renderer?.hasCupola),loading=requested && !seated;
+    cupola.disabled=!ready;
+    cupola.setAttribute('aria-pressed',String(requested));
+    cupola.setAttribute('aria-busy',String(loading));
+    cupolaValue.textContent=cupola.dataset[!ready?'unavailable':cupolaError?'retry':seated?'on':loading?'loading':'off'];
+    look.setSeated(seated);
+    if(loading && cupolaPending!==renderer){
+      const target=cupolaPending=renderer;
+      // Changing planets or cancelling the seat must never resurrect a stale
+      // view. Keep the decoded model for this context if it finishes while off.
+      target.prepareCupola().then(()=>{
+        if(cupolaPending===target){cupolaPending=null;syncCupola();}
+      },()=>{
+        if(cupolaPending===target){cupolaPending=null;cupolaError=cupolaWanted;syncCupola();}
+      });
+    }
+  }
+  cupola.addEventListener('click',()=>{
+    cupolaWanted=!cupolaWanted || cupolaError;cupolaError=false;
+    const url=new URL(location.href);
+    if(cupolaWanted)url.searchParams.set('cupola','on');else url.searchParams.delete('cupola');
+    try{history.replaceState(history.state,'',url);}catch{}
+    window.dispatchEvent(new Event('orbitviewchange'));
+    syncCupola();
+  });
   function loadRoute(){
     const params=new URLSearchParams(location.search), sceneId=params.get('scene');
+    const seated=params.get('cupola')==='on';
+    if(cupolaWanted!==seated){cupolaWanted=seated;cupolaError=false;}
     const id=Object.hasOwn(flights,sceneId)?sceneId:defaultFlight;
     const value=params.get('t'), seconds=Number(value);
     const start=/^\d+$/.test(value) && seconds<=3600?seconds:0;
-    if(id!==current || start!==startAt)load(id,start);
+    if(id!==current || start!==startAt)load(id,start);else syncCupola();
   }
   function updateLabel(id) {
     const entry=choices.find(a=>a.dataset.flight===id);
@@ -102,7 +133,7 @@ function enterObservatory(canvas) {
     // extra device pixels on smaller ones. Posters export at their full size.
     const budget=current==='mars'?1600*900:current==='sun'?Math.min(8294400,Math.max(1280*720,w*h)):8294400;
     const scale=Math.min(devicePixelRatio||1,2,renderer.maxSide/Math.max(w,h),Math.sqrt(budget/(w*h)));
-    const view=renderer.draw(current,Math.max(1,Math.round(w*scale)),Math.max(1,Math.round(h*scale)),elapsed,look.offset);
+    const view=renderer.draw(current,Math.max(1,Math.round(w*scale)),Math.max(1,Math.round(h*scale)),elapsed,look.offset,cupolaWanted && !cupolaError);
     setFlareAlarm(view.flareContact>0 && shouldRun());
     return true;
   }
@@ -126,6 +157,7 @@ function enterObservatory(canvas) {
     const mine=++ticket;
     stop();liveReady=false;startAt=start;elapsed=flightTime;current=id;
     look.setLive(false,wantsLive());
+    syncCupola();
     showPlayback(wantsLive());
     updateLabel(id);
     stage(0,'chart');
@@ -160,6 +192,7 @@ function enterObservatory(canvas) {
     canvas.classList.toggle('lit',live);
     liveReady=live;showPlayback(live);
     look.setLive(live);
+    syncCupola();
     stage(3,live?'contact':'still');
     scene.classList.remove('is-dark');
     resume();
@@ -174,10 +207,10 @@ function enterObservatory(canvas) {
   window.addEventListener('popstate',loadRoute);
   const refreshView=()=>load(current,startAt,elapsed);
   reduced.addEventListener('change',refreshView);
-  doc.addEventListener('visibilitychange',resume);
+  doc.addEventListener('visibilitychange',()=>{resume();if(paused && liveReady && !doc.hidden && wantsLive())draw();});
   new ResizeObserver(()=>{if(liveReady && !doc.hidden)draw();}).observe(canvas);
   canvas.addEventListener('webglcontextlost',event=>{
-    event.preventDefault();lost=true;renderer=undefined;refreshView();
+    event.preventDefault();lost=true;cupolaPending=null;cupolaError=false;renderer?.dispose();renderer=undefined;refreshView();
   });
   canvas.addEventListener('webglcontextrestored',()=>{lost=false;refreshView();});
   scene.classList.add('is-managed');
