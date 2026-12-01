@@ -49,7 +49,7 @@ export function setupLookControls(settings,surface,repaint){
   });
   surface.addEventListener('pointermove',e=>{
     if(drag?.id!==e.pointerId)return;
-    const scale=Math.PI/Math.max(240,Math.min(surface.clientWidth,surface.clientHeight));
+    const scale=60*rad/Math.max(240,Math.min(surface.clientWidth,surface.clientHeight));
     turn((drag.x-e.clientX)*scale,(e.clientY-drag.y)*scale);
     drag.x=e.clientX;drag.y=e.clientY;
   });
