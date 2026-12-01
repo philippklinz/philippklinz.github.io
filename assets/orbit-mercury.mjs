@@ -104,28 +104,6 @@ float reflectance(vec2 ll){
     v=mix(v,texture2D(loi,vec2(tile.x,.5*tile.y)).r,smoothstep(0.,.045,min(edge.x,edge.y)));
   return v;
 }
-vec3 lensGlare(vec3 ray,vec4 meter){
-  float radius=meter.r,flux=radius*radius;
-  if(radius==0. || length(ray-sol)>40.*solarRadius)return vec3(0.);
-  vec3 source=sol;
-  float vertical=0.;
-  if(radius<1.){
-    vec3 up=normalize(eye-dot(eye,sol)*sol);
-    vec2 centre=(255.*meter.ba-128.)/127.;
-    source=normalize(sol+solarRadius*(centre.x*up+centre.y*cross(sol,up)));
-    vertical=dot(ray-source,up)/solarRadius;
-  }
-  float d=length(ray-source)/solarRadius;
-  // The first sliver reaches a camera exposed for the stars. Let its bright
-  // core spread along the rim, then settle as the crescent grows. No history:
-  // pausing or seeking gives the same exposure as flying through this point.
-  float glint=(1.-exp(-80.*flux))*exp(-5.*flux);
-  float wide=.20+.80*sqrt(radius),high=.16+.84*radius;
-  float core=exp(-.90*(d*d/(wide*wide)+vertical*vertical*(1./(high*high)-1./(wide*wide))));
-  float inner=exp(-1.10*d),wing=exp(-.28*d);
-  return (.84*flux+1.36*glint)*(vec3(1.,.99,.96)*(1.02*core+.23*inner)
-                                   +vec3(1.,.86,.66)*(.28*inner+.077*wing));
-}
 void main(){
   vec2 screen=(2.*gl_FragCoord.xy-viewport)/viewport.y;
   vec3 ray=normalize(camera*vec3(screen*lens,1.)),o=body(eye),d=body(ray),light=body(sol);
@@ -157,6 +135,6 @@ void main(){
     col=mix(col,rock,land);
   }
   // Scattering happens in the optics, so it can spill across the foreground rim.
-  col+=lensGlare(ray,meter);
+  col+=crescentGlare(ray,meter.r,(255.*meter.ba-128.)/127.);
   gl_FragColor=vec4(col+(hash(gl_FragCoord.xy)-.5)/255.,1.);
 }`;

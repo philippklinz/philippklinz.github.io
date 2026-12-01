@@ -36,7 +36,7 @@ export const flights = {
   mercury: {number:'01', posterVersion:2, distance:mercuryDistance, polar:1, au:.38710, lens:.19,
     rate:mercuryMotion*mercurySystem.dawnScale, sunrise:11, moons:[]},
   // For Venus the visible radius is the opaque cloud deck, not the rocky surface.
-  venus: { number:'02', distance:1.62, polar:1,
+  venus: { number:'02', posterVersion:2, distance:1.62, polar:1,
     au:.72333, latitude:9, lens:.235, rate:.0028, sunrise:6.5, roll:-.22,
     limbAngle:.20, edge:[.65,.72], pitch:[-.076,.035], moons:[] },
   mars: { number:'04', posterVersion:3, distance:1.17, polar:3376.2/marsSystem.radius, au:1.52368, lens:.151,
@@ -320,9 +320,16 @@ export function flightFrame(id, aspect, seconds) {
     const phase=angle*rad+seconds*12*(2*Math.PI)/(period*86400);
     return [r*Math.sin(phase),0,r*Math.cos(phase),size];
   });
-  let sunlight=diskAbove(distance/(Math.max(t,.001)*sunRad));
+  const limbHeight=distance/(Math.max(t,.001)*sunRad);
+  let sunlight=diskAbove(limbHeight);
   for(const moon of moons)if(sunlight>0)sunlight*=moonTransmission(eye,sun,sunRad,moon);
   const frame={eye,basis,sun,moons,lens:f.lens,polar:f.polar,sunRad,sunlight};
+  if(id==='venus'){
+    // Centroid of the solar segment above the smooth cloud limb, in solar
+    // radii: its first moment divided by its area. A thin sliver tends to 1.
+    frame.crescentOffset=sunlight>0 && sunlight<1
+      ? Math.min(1,2*(1-limbHeight*limbHeight)**1.5/(3*Math.PI*sunlight)):0;
+  }
   if(neptune){
     const spin=seconds*neptuneSystem.timeScale*(2*Math.PI/neptuneSystem.day);
     // Schematic zonal drift relative to bulk rotation: westward at the

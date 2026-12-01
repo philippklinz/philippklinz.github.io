@@ -48,9 +48,34 @@ vec3 exposedStars(vec3 ray,float pixel,float lightAtEye,vec3 daylight){
   return gain*starlight(ray,pixel);
 }
 `;
-const fragment = planetSpace + `
+// Mercury measures the crescent behind its terrain; Venus has an analytic
+// cloud limb. Both lenses take its equivalent radius and centre in disk units.
+const crescentOptics = `
+vec3 crescentGlare(vec3 ray,float radius,vec2 centre){
+  float flux=radius*radius;
+  if(radius==0. || length(ray-sol)>40.*solarRadius)return vec3(0.);
+  vec3 source=sol;
+  float vertical=0.;
+  if(radius<1.){
+    vec3 up=normalize(eye-dot(eye,sol)*sol);
+    source=normalize(sol+solarRadius*(centre.x*up+centre.y*cross(sol,up)));
+    vertical=dot(ray-source,up)/solarRadius;
+  }
+  float d=length(ray-source)/solarRadius;
+  // The first sliver reaches a camera exposed for the stars. Let its bright
+  // core spread along the rim, then settle as the crescent grows. No history:
+  // pausing or seeking gives the same exposure as flying through this point.
+  float glint=(1.-exp(-80.*flux))*exp(-5.*flux);
+  float wide=.20+.80*sqrt(radius),high=.16+.84*radius;
+  float core=exp(-.90*(d*d/(wide*wide)+vertical*vertical*(1./(high*high)-1./(wide*wide))));
+  float inner=exp(-1.10*d),wing=exp(-.28*d);
+  return (.84*flux+1.36*glint)*(vec3(1.,.99,.96)*(1.02*core+.23*inner)
+                                   +vec3(1.,.86,.66)*(.28*inner+.077*wing));
+}
+`;
+const fragment = planetSpace + crescentOptics + `
 uniform vec4 moonA, moonB;
-uniform float saturn;
+uniform float saturn,crescentOffset;
 uniform bool venus;
 uniform sampler2D photo;
 const vec3 gold=vec3(1.,.709,.348);
@@ -150,7 +175,8 @@ vec3 venusView(vec3 ray,float pixel,float t,float h,float ground,float sd,float 
   vec3 tangentPoint=eye-dot(eye,ray)*ray;
   float hazeLight=.06+.94*smoothstep(-.15,.045,dot(tangentPoint,sol));
   vec3 pearl=mix(vec3(.37,.41,.46),vec3(1.,.91,.74),forwardScatter)*hazeLight;
-  vec3 sky=vec3(.009,.012,.016)+exposedStars(ray,pixel,directSun,vec3(0.));
+  // Expose for daylight once 3% of the photosphere clears the opaque clouds.
+  vec3 sky=vec3(.009,.012,.016)+exposedStars(ray,pixel,smoothstep(0.,.03,directSun),vec3(0.));
   vec3 col=sky*through+pearl*(1.-exp(-tau));
   // A cloud-exposed camera clips the white photosphere. Only attenuation
   // along the grazing ray can reveal some of its natural limb darkening.
@@ -165,9 +191,7 @@ vec3 venusView(vec3 ray,float pixel,float t,float h,float ground,float sd,float 
     float rim=exp(360.*min(h,0.))*(.50+.48*forwardScatter);
     col=mix(col,mix(deck,pearl,rim),ground);
   }
-  // Glare belongs to the camera, outside the geometric solar disk.
-  float edge=max(0.,sd-solarRadius);
-  return col+vec3(1.,.96,.87)*directSun*(.16*exp(-edge*270.)+.031*exp(-edge*42.));
+  return col+crescentGlare(ray,sqrt(directSun),vec2(crescentOffset,0.));
 }
 float saturnRimLight(vec3 ray){
   // In unit-sphere space each azimuth around the globe has one limb weight.
@@ -330,13 +354,13 @@ export function createSolarRenderer(canvas) {
       }else if(id==='mercury' && !mercury){
         ensureMeter();
         mercuryMeter=program(planetSpace+mercuryMeterFragment,['sol','polar','solarRadius','mdis','spin']);
-        mercury=program(planetSpace+mercuryFragment,['sol','polar','solarRadius','loi','mdis','spin','starMeter']);
+        mercury=program(planetSpace+crescentOptics+mercuryFragment,['sol','polar','solarRadius','loi','mdis','spin','starMeter']);
       }else if(id==='mars' && !mars){
         ensureMeter();
         marsMeter=program(planetSpace+marsMeterFragment,['sol','polar','solarRadius','mola','spin']);
         mars=program(planetSpace+marsFragment,['sol','polar','solarRadius','viking','mola','spin','starMeter']);
       }else if((id==='saturn' || id==='venus' || id==='jupiter') && !planets){
-        planets=program(fragment,['sol','moonA','moonB','polar','solarRadius','directSun','saturn','venus','photo']);
+        planets=program(fragment,['sol','moonA','moonB','polar','solarRadius','directSun','saturn','venus','crescentOffset','photo']);
       }
       const pass=id==='sun'?star:id==='neptune'?neptune:id==='uranus'?uranus:id==='mars'?mars:id==='mercury'?mercury:planets;
       if(active!==pass){
@@ -454,6 +478,7 @@ export function createSolarRenderer(canvas) {
           gl.uniform1f(loc.spin,f.spin);
         }else{
           if(f.moons.length){gl.uniform4fv(loc.moonA,f.moons[0]);gl.uniform4fv(loc.moonB,f.moons[1]);}
+          if(id==='venus')gl.uniform1f(loc.crescentOffset,f.crescentOffset);
           gl.uniform1i(loc.venus,id==='venus'?1:0);gl.uniform1f(loc.saturn,id==='saturn'?1:0);
         }
       }
