@@ -30,8 +30,10 @@ button, summary, a { touch-action: manipulation; }
 .orbit-body {
   --controls-bottom: max(clamp(.75rem, 3.4svh, 2.2rem), env(safe-area-inset-bottom));
   --control-height: 3.25rem;
+  --control-inset: 3px;
   --orbit-line: 3px;
-  --controls-space: calc(var(--controls-bottom) + var(--control-height) + var(--orbit-line) + 1.25rem);
+  --orbit-line-space: calc(var(--control-inset) + var(--orbit-line));
+  --controls-space: calc(var(--controls-bottom) + var(--control-height) + var(--orbit-line-space) + 1.25rem);
   --sky: clamp(4.3rem, 2.5rem + 5.6svh, 6.5rem);
   background: #000;
   position: relative; isolation: isolate; min-height: 100vh; min-height: 100svh;
@@ -206,11 +208,12 @@ summary::-webkit-details-marker { display: none; }
   inline-size: max-content; max-inline-size: calc(100% - var(--gutter) - var(--gutter));
 }
 .control-hud {
+  --control-inset-inline: var(--control-inset);
   display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0,7.75rem);
-  background: rgb(14 18 18 / .96); padding-block-start: var(--orbit-line);
+  background: rgb(14 18 18 / .96); padding-block-start: var(--orbit-line-space);
 }
 #orbit-progress {
-  position: absolute; inset: 0 0 auto; height: var(--orbit-line);
+  position: absolute; inset: var(--control-inset) var(--control-inset-inline) auto; height: var(--orbit-line);
   background: #38382e; pointer-events: none;
 }
 #orbit-progress::before {
@@ -223,7 +226,7 @@ summary::-webkit-details-marker { display: none; }
 .footer-trigger {
   display: flex; flex-direction: column; align-items: stretch;
   inline-size: 100%; min-inline-size: 0; min-block-size: var(--control-height);
-  margin: 0; padding: 3px; border: 0; appearance: none; background: transparent;
+  margin: 0; padding: var(--control-inset) var(--control-inset-inline); border: 0; appearance: none; background: transparent;
   color: var(--mo-text); font: inherit; text-align: start; cursor: pointer;
 }
 .control-hud > :is(button,details):not(:last-child) { border-inline-end: 1px solid var(--mo-border); }
@@ -241,7 +244,7 @@ summary::-webkit-details-marker { display: none; }
 .chevron { flex: none; width: .39rem; height: .39rem; border: solid var(--mo-accent); border-width: 1px 1px 0 0; transform: rotate(-45deg); }
 .footer-menu[open] .chevron { transform: rotate(135deg); }
 .footer-options {
-  position: absolute; inset-inline-end: 0; inset-block-end: calc(100% + 3px); min-width: 9.5rem;
+  position: absolute; inset-inline-end: 0; inset-block-end: calc(100% + var(--orbit-line-space)); min-width: 9.5rem;
   padding: .2rem; border: 1px solid var(--mo-border); background: var(--mo-bg);
 }
 .footer-choice {
@@ -294,7 +297,7 @@ summary::-webkit-details-marker { display: none; }
   .hero-tabs a { font-size: .76rem; }
 }
 @media (max-width: 345px) {
-  .footer-trigger { padding-inline: 2px; }
+  .control-hud { --control-inset-inline: 2px; }
   .control-hud .module-label, .control-value { padding-inline: .125rem; }
   .hero-tabs a { gap: .25rem; padding-inline: .25rem; }
 }
