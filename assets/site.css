@@ -268,10 +268,13 @@ summary::-webkit-details-marker { display: none; }
   .hero.is-enhanced .index-module { max-block-size: calc(100dvh - var(--reader-top) - .5rem); overflow-y: auto; }
 }
 @media (max-width: 760px) {
-  .orbit-body { --gutter: clamp(.8rem, 4vw, 1.55rem); }
+  .orbit-body {
+    --gutter: max(clamp(.8rem, 4vw, 1.55rem), env(safe-area-inset-left), env(safe-area-inset-right));
+    --stack-max: 33rem;
+  }
   #main { padding-inline: var(--gutter); }
   .hero {
-    width: min(100%, 33rem); margin-inline: 0; --caption-height: 2.5rem;
+    width: min(100%, var(--stack-max)); margin-inline: 0; --caption-height: 2.5rem;
     --preferred-sky: max(env(safe-area-inset-top), clamp(1rem, 8svh, 4.5rem));
   }
   .hero.is-enhanced {
@@ -284,9 +287,12 @@ summary::-webkit-details-marker { display: none; }
   .hero-panels { background: rgb(12 16 16 / .92); }
   .hud-caption { text-shadow: 0 1px 4px #000; }
 }
+@media (max-width: 580px) {
+  .footer { inset-inline: var(--gutter); inline-size: auto; max-inline-size: var(--stack-max); }
+  .control-hud { grid-auto-columns: minmax(max-content, 1fr); }
+}
 @media (max-width: 430px) {
   #orbit-picker .footer-options { inset-inline: 0 auto; }
-  .control-hud { grid-auto-columns: max-content; }
   .control-hud .module-label { padding-inline: .25rem; font-size: .62rem; letter-spacing: .045em; }
   .control-value { justify-content: flex-start; gap: .3rem; padding-inline: .25rem; font-size: .68rem; letter-spacing: 0; }
   #content-toggle .control-value { min-inline-size: 10ch; }
