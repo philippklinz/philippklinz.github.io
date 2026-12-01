@@ -33,8 +33,7 @@
   "legal": {
     "title": "Legal notice", "projectNotice": "This website is non-commercial and does not constitute an offer. Please direct all project enquiries through my employer.",
     "noTracking": "No cookies, no tracking.", "disclosure": "Disclosure under § 25(5) of the Austrian Media Act (MedienG).",
-    "contact": "Media owner and contact", "owner": "Media owner", "residence": "Place of residence", "place": "Vienna, 17th district, Austria", "email": "Email",
-    "privacyTitle": "Privacy Blah Blah", "hosting": "This website is hosted on GitHub Pages."
+    "contact": "Media owner and contact", "owner": "Media owner", "residence": "Place of residence", "place": "Vienna, 17th district, Austria", "email": "Email"
   },
   "downloads": {"title": "Orbital views to download", "wide": "Download landscape PNG", "tall": "Download portrait PNG"},
   "books": {"title": "Three favourite books"}

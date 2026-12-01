@@ -12,7 +12,7 @@ Checked on 2026-11-24: [§ 25 MedienG](https://www.ris.bka.gv.at/NormDokument.wx
 
 The owner supplied the opening notice: “Nicht-kommerzielle Website, kein Angebot, Projektanfragen nur über meinen Arbeitgeber.” It appears directly below the legal notice heading, with translations in English and Polish.
 
-The owner supplied “Keine Cookies, kein Tracking.” as a separate paragraph before the disclosure and requested the heading “Datenschutz-BlahBlah” for the GitHub Pages hosting note.
+The owner supplied “Keine Cookies, kein Tracking.” as a separate paragraph before the disclosure.
 
 ## Skills and profile
 

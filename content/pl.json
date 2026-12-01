@@ -33,8 +33,7 @@
   "legal": {
     "title": "Informacje prawne", "projectNotice": "Strona ma charakter niekomercyjny i nie stanowi oferty. Zapytania dotyczące projektów proszę kierować wyłącznie za pośrednictwem mojego pracodawcy.",
     "noTracking": "Bez plików cookie, bez śledzenia.", "disclosure": "Informacja zgodnie z § 25 ust. 5 austriackiej ustawy o mediach (MedienG).",
-    "contact": "Właściciel i kontakt", "owner": "Właściciel medium", "residence": "Miejsce zamieszkania", "place": "Wiedeń, 17. dzielnica, Austria", "email": "E-mail",
-    "privacyTitle": "Prywatność – bla, bla, bla", "hosting": "Ta strona jest hostowana w usłudze GitHub Pages."
+    "contact": "Właściciel i kontakt", "owner": "Właściciel medium", "residence": "Miejsce zamieszkania", "place": "Wiedeń, 17. dzielnica, Austria", "email": "E-mail"
   },
   "downloads": {"title": "Widoki z orbity do pobrania", "wide": "Pobierz plik PNG w orientacji poziomej", "tall": "Pobierz plik PNG w orientacji pionowej"},
   "books": {"title": "Trzy ulubione książki"}

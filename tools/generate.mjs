@@ -207,10 +207,6 @@ function page(lang, nativeName) {
               </dl>
             </section>
             <section class="legal-section">
-              <h3>${esc(t.legal.privacyTitle)}</h3>
-              <p>${esc(t.legal.hosting)}</p>
-            </section>
-            <section class="legal-section">
               <h3>${esc(t.credits.rights)}&nbsp;©&nbsp;Philipp&nbsp;Klinz</h3>
               <p>${esc(t.credits.reserved)}</p>
             </section>
