@@ -5,6 +5,7 @@ import { iceBankMap, neptuneFragment } from './orbit-neptune.mjs';
 import { uranusFragment } from './orbit-uranus.mjs';
 import { marsFragment, marsMeterFragment } from './orbit-mars.mjs';
 import { mercuryFragment, mercuryMeterFragment } from './orbit-mercury.mjs';
+import { createJovianView } from './orbit-jovian-view.mjs';
 
 // All bodies share one camera, one distant light, and distances in planet radii.
 // Analytic ray intersections avoid polygon silhouettes even at very close range.
@@ -236,8 +237,10 @@ void main(){
   col+=gold*(.18+.31*key)*air*rimLight;
   col=mix(col,vec3(1.,.988,.90),disk);
   float depth=1.e5;
-  satellite(moonA,vec3(.89,.78,.62),ray,pixel,col,depth);
-  satellite(moonB,vec3(.66,.61,.57),ray,pixel,col,depth);
+  if(saturn>.5){
+    satellite(moonA,vec3(.89,.78,.62),ray,pixel,col,depth);
+    satellite(moonB,vec3(.66,.61,.57),ray,pixel,col,depth);
+  }
   if(ground>0. && t<depth){
     vec3 p=eye+t*ray, n=normalize(p/vec3(1.,polar*polar,1.));
     float mu=dot(n,sol), shade=1.;
@@ -285,7 +288,7 @@ export function createSolarRenderer(canvas) {
   const programs=[], textures=[], buffers=[];
   let quad, planets, neptune, uranus, mars, marsMeter, mercury, mercuryMeter, meterTarget, star, threads, strands, elements, indexCount, spacing, active;
   const rockyMaps={};
-  let cupola,cupolaLoad,abortCupola,disposed=false;
+  let jovianView,cupola,cupolaLoad,abortCupola,disposed=false;
   function dispose(){
     disposed=true;abortCupola?.abort();
     if(meterTarget)gl.deleteFramebuffer(meterTarget);
@@ -371,6 +374,7 @@ export function createSolarRenderer(canvas) {
       }else if((id==='saturn' || id==='venus' || id==='jupiter') && !planets){
         planets=program(fragment,['sol','moonA','moonB','polar','solarRadius','directSun','saturn','venus','crescentOffset','photo']);
       }
+      if(id==='jupiter' && !jovianView)jovianView=createJovianView(gl,program,planetSpace);
       const pass=id==='sun'?star:id==='neptune'?neptune:id==='uranus'?uranus:id==='mars'?mars:id==='mercury'?mercury:planets;
       if(active!==pass){
         active=pass;gl.useProgram(pass.prog);gl.uniform1i(pass.loc.grain,1);
@@ -486,12 +490,13 @@ export function createSolarRenderer(canvas) {
         }else if(id==='uranus'){
           gl.uniform1f(loc.spin,f.spin);
         }else{
-          if(f.moons.length){gl.uniform4fv(loc.moonA,f.moons[0]);gl.uniform4fv(loc.moonB,f.moons[1]);}
+          if(id==='saturn'){gl.uniform4fv(loc.moonA,f.moons[0]);gl.uniform4fv(loc.moonB,f.moons[1]);}
           if(id==='venus')gl.uniform1f(loc.crescentOffset,f.crescentOffset);
           gl.uniform1i(loc.venus,id==='venus'?1:0);gl.uniform1f(loc.saturn,id==='saturn'?1:0);
         }
       }
       gl.drawArrays(gl.TRIANGLES,0,3);
+      if(id==='jupiter'){jovianView(f,width,height);gl.useProgram(active.prog);}
       if(id==='sun' && f.eruption[0]>0 && f.eruption[3]>0){
         active=threads;gl.useProgram(threads.prog);
         const l=threads.loc;cameraUniforms(l,f,width,height);activeRegionUniforms(l,f);

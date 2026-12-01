@@ -1,5 +1,6 @@
-// Distances inside a shot are in equatorial planet radii. Orbital phases are
-// composed for this flight, not ephemerides for a particular date.
+import {jupiterGravity,jovianPositions,jovianSatellites} from './orbit-jovian.mjs';
+// Distances inside a shot are in equatorial planet radii. Camera paths and
+// lighting are composed; the Jovian satellites share a dated Horizons epoch.
 const rad = Math.PI / 180;
 const AU = 149597870.7, sunRadius = 695700;
 const unit = a => { const n=Math.hypot(...a); return a.map(x=>x/n); };
@@ -41,11 +42,10 @@ export const flights = {
     limbAngle:.20, edge:[.65,.72], pitch:[-.076,.035], moons:[] },
   mars: { number:'04', posterVersion:3, distance:1.17, polar:3376.2/marsSystem.radius, au:1.52368, lens:.151,
     rate:Math.sqrt(marsSystem.gm/(1.17*marsSystem.radius)**3), sunrise:10, moons:[] },
-  jupiter: { number:'05', posterVersion:4, distance:1.94, polar:66854/71492,
+  jupiter: { number:'05', posterVersion:5, distance:1.94, polar:66854/71492,
     au:5.20, latitude:-12, lens:.235, rate:.0034, sunrise:5.5, roll:-.115,
-    limbAngle:-.30, edge:[.82,.74], pitch:[-.305,-.085],
-    // Planetocentric orbital radius, physical radius, phase, period in days.
-    moons:[[9.39,.02183,139,3.551], [14.97,.03685,147.5,7.155]] }, // Europa, Ganymede
+    limbAngle:-.286741317, edge:[.52,.74], pitch:[-.305,-.085],
+     moons:jovianSatellites },
   saturn: { number:'06', posterVersion:5, distance:3.25, polar:54364/60268,
     au:9.58, latitude:24, lens:.26, rate:.0029, sunrise:6.5, roll:.155,
     limbAngle:.25, edge:[.71,.665], pitch:[-.122,-.013],
@@ -107,6 +107,8 @@ function sunriseDirection(f) {
   return blend(radial,az,-Math.cos(hi),Math.sin(hi));
 }
 const suns=Object.fromEntries(Object.entries(flights).filter(([,f])=>f.limbAngle!=null).map(([id,f])=>[id,sunriseDirection(f)]));
+// One spacecraft revolution corresponds to one physical circular orbital period.
+const jovianClock=flights.jupiter.rate*Math.sqrt((flights.jupiter.distance*jupiterGravity.radius)**3/jupiterGravity.gm);
 
 // The active region starts at the apparent limb. Its radial axis intersects
 // the orbit ahead of the eye. Both the prominence and its ejecta use this one
@@ -316,7 +318,7 @@ export function flightFrame(id, aspect, seconds) {
     ...blend(up,right,Math.cos(roll),-Math.sin(roll)),...forward];
   const {distance,t}=clearance(eye,sun,f.polar);
   const sunRad=Math.asin(sunRadius/(AU*f.au));
-  const moons=f.moons.map(([r,size,angle,period])=>{
+  const moons=id==='jupiter'?jovianPositions(seconds*jovianClock):f.moons.map(([r,size,angle,period])=>{
     const phase=angle*rad+seconds*12*(2*Math.PI)/(period*86400);
     return [r*Math.sin(phase),0,r*Math.cos(phase),size];
   });
@@ -324,6 +326,15 @@ export function flightFrame(id, aspect, seconds) {
   let sunlight=diskAbove(limbHeight);
   for(const moon of moons)if(sunlight>0)sunlight*=moonTransmission(eye,sun,sunRad,moon);
   const frame={eye,basis,sun,moons,lens:f.lens,polar:f.polar,sunRad,sunlight};
+  if(id==='jupiter'){
+    // The light reaching a moon is independent of the light at the cockpit.
+    frame.moonLight=moons.map((m,i)=>{
+      const {distance,t}=clearance(m,sun,f.polar);
+      let light=diskAbove(distance/(Math.max(t,.001)*sunRad));
+      for(let j=0;j<moons.length && light>0;j++)if(j!==i)light*=moonTransmission(m,sun,sunRad,moons[j]);
+      return light;
+    });
+  }
   if(id==='venus'){
     // Centroid of the solar segment above the smooth cloud limb, in solar
     // radii: its first moment divided by its area. A thin sliver tends to 1.

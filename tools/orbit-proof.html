@@ -34,6 +34,7 @@
       const current=++generation;
       save.hidden = true;
       const view = format.value, id=planet.value, seconds=Number(clock.value), ext=encoding.value;
+      if(!clock.validity.valid){state.textContent=clock.validationMessage;return;}
       const {width:w,height:h} = posterFormats[view];
       try{await renderer.loadMaps(id);}catch(e){if(current===generation)state.textContent=String(e);return;}
       if(current!==generation)return;

@@ -30,6 +30,10 @@ function enterObservatory(canvas) {
   function stepRate(delta){
     rateIndex=Math.max(0,Math.min(rates.length-1,rateIndex+delta));
     lastFrame=null;showPlayback(true);
+    const url=new URL(location.href);
+    if(rates[rateIndex]===1)url.searchParams.delete('speed');else url.searchParams.set('speed',rates[rateIndex]);
+    try{history.replaceState(history.state,'',url);}catch{}
+    window.dispatchEvent(new Event('orbitviewchange'));
   }
   slower.addEventListener('click',()=>stepRate(-1));
   faster.addEventListener('click',()=>stepRate(1));
@@ -74,6 +78,9 @@ function enterObservatory(canvas) {
   });
   function loadRoute(){
     const params=new URLSearchParams(location.search), sceneId=params.get('scene');
+    const requestedRate=rates.indexOf(Number(params.get('speed')));
+    const nextRate=requestedRate<0?rates.indexOf(1):requestedRate;
+    if(rateIndex!==nextRate){rateIndex=nextRate;lastFrame=null;showPlayback(liveReady);}
     const seated=params.get('cupola')==='on';
     if(cupolaWanted!==seated){cupolaWanted=seated;cupolaError=false;}
     const id=Object.hasOwn(flights,sceneId)?sceneId:defaultFlight;

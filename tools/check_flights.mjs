@@ -4,6 +4,7 @@ import {readFile} from 'node:fs/promises';
 import {flightFrame,flights,clearance,posterTime,mercurySystem,marsSystem,neptuneSystem,uranusSystem} from '../assets/orbit-flight.mjs';
 import {composeBasis,dragRotation,screenPose,relativeLook,uprightReference,seatedLook} from '../assets/orbit-look.mjs';
 import {readCupola,cupolaLens} from '../assets/orbit-cupola.mjs';
+import {jovianSatellites} from '../assets/orbit-jovian.mjs';
 
 const dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0);
 function project(f,aspect,ray){
@@ -307,14 +308,31 @@ test('Neptune: star-locked sunrise while a prograde spacecraft overtakes the wea
   assert.equal(after.lens,saturn.lens);
   assert(Math.abs(after.sunRad/saturn.sunRad-.319)<.002);
 });
-test('at least one Galilean moon clears Jupiter and the image edge during sunrise',()=>{
-  for(const aspect of [390/844,16/9]){
+test('Jupiter: all eight moons reach their independent Horizons positions eight physical hours later',()=>{
+  // 2026-Feb-20 20:24 TDB, JUP365, rotated into the fixed scene frame (km).
+  const check=[[516,20772.9,-1.1,126395.8],[515,69550.7,-6.9,108586.7],
+    [505,26972.7,1163.7,179531.5],[514,-176080.6,3818.9,139843.1],
+    [501,129894.1,76.3,400124.5],[502,88584.4,1713.8,-659437.8],
+    [503,382073.4,752.2,-999108.8],[504,-1717244.7,-7575.,-775189.0]];
+  const flightTime=8*3600/15.602796877,far=flightFrame('jupiter',1,flightTime);
+  assert.equal(far.moons.length,8);
+  for(const [i,[id,x,y,z]] of check.entries()){
+    const m=far.moons[i];assert.equal(jovianSatellites[i].id,id);
+    assert(Math.hypot(m[0]*71492-x,m[1]*71492-y,m[2]*71492-z)<5,`position of ${id} off by over 5 km`);
+  }
+  flightFrame('jupiter',1,0); // Back/Forward, pause and 8× speed must not shift the phases.
+  flightFrame('jupiter',1,942.7);
+  assert.deepEqual(flightFrame('jupiter',390/844,flightTime).moons,far.moons);
+});
+test('Jupiter: Europa and Ganymede clear the limb together in the opening shot',()=>{
+  for(const aspect of [320/844,390/844,16/9]){
     const f=flightFrame('jupiter',aspect,8);
-    assert(f.moons.some(m=>{
+    for(const id of [502,503]){
+      const m=f.moons[jovianSatellites.findIndex(s=>s.id===id)];
       const delta=f.eye.map((v,i)=>m[i]-v), d=Math.hypot(...delta);
       const ray=delta.map(x=>x/d), [x,y,z]=project(f,aspect,ray);
-      return z>0 && Math.abs(x)<1 && Math.abs(y)<1 && clearance(f.eye,ray,f.polar).distance>0;
-    }));
+      assert(z>0 && Math.abs(x)<1 && Math.abs(y)<1 && clearance(f.eye,ray,f.polar).distance>0);
+    }
   }
 });
 test('Jupiter: the off-screen Sun passes behind Europa as seen from the camera',()=>{
