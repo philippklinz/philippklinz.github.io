@@ -24,13 +24,13 @@ export const relativeLook=(neutral,pose)=>composeBasis(transpose(neutral),pose);
 
 export function setupLookControls(settings,surface,repaint){
   const group=settings.querySelector('#camera-controls'), radios=[...group.querySelectorAll('input')];
-  const sensor=radios.find(el=>el.value==='sensor'), center=group.querySelector('#camera-center');
+  const sensor=radios.find(el=>el.value==='sensor');
   const message=group.querySelector('[role="status"]'), Orientation=window.DeviceOrientationEvent;
   const supported=window.isSecureContext && !!Orientation &&
     (navigator.maxTouchPoints>0 || matchMedia('(any-pointer: coarse)').matches);
   sensor.disabled=!supported;sensor.parentElement.hidden=!supported;
   let mode='auto',live=false,offset=null,yaw=0,pitch=0,drag=null;
-  let permitted=false,listening=false,request=0,deadline=0,angles=null,neutral=null,pose=null;
+  let permitted=false,listening=false,request=0,deadline=0,angles=null,neutral=null;
 
   function endDrag(){
     if(drag && surface.hasPointerCapture(drag.id))surface.releasePointerCapture(drag.id);
@@ -71,12 +71,11 @@ export function setupLookControls(settings,surface,repaint){
   });
 
   function recenter(){
-    yaw=0;pitch=0;offset=null;neutral=pose;repaint();
+    yaw=0;pitch=0;offset=null;neutral=null;repaint();
   }
-  center.addEventListener('click',recenter);
   function orient(){
     if(!angles)return;
-    pose=screenPose(...angles,screen.orientation?.angle??window.orientation??0);
+    const pose=screenPose(...angles,screen.orientation?.angle??window.orientation??0);
     if(neutral)offset=relativeLook(neutral,pose);
     else {neutral=pose;offset=null;}
     repaint();
@@ -116,9 +115,9 @@ export function setupLookControls(settings,surface,repaint){
   }
   async function setMode(next){
     const mine=++request;
-    mode=next;angles=null;pose=null;recenter();
+    mode=next;angles=null;recenter();
     for(const input of radios)input.checked=input.value===mode;
-    center.hidden=mode==='auto';message.textContent='';
+    message.textContent='';
     refresh();
     if(mode!=='sensor' || permitted)return;
     try {
@@ -136,7 +135,7 @@ export function setupLookControls(settings,surface,repaint){
     setLive(ready,available=ready){
       live=ready;group.disabled=!available;
       if(!available){setMode('auto');return;}
-      if(!ready){pose=null;recenter();}
+      if(!ready)recenter();
       refresh();
     }
   };

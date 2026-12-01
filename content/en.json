@@ -5,7 +5,7 @@
     "speed": "Flight speed", "slower": "Decrease flight speed", "faster": "Increase flight speed",
     "sound": "Cabin sound", "on": "On", "off": "Off", "unavailable": "Unavailable",
     "camera": "Camera control", "auto": "Auto", "pointer": "Mouse / touch", "sensor": "Device motion",
-    "center": "Centre view", "lookHint": "Drag the flight view or use the arrow keys to look around.",
+    "lookHint": "Drag the flight view or use the arrow keys to look around.",
     "sensorWait": "Hold your device in your starting position.",
     "sensorFallback": "Device motion is unavailable. Drag to look around."
   },

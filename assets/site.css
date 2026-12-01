@@ -302,10 +302,9 @@ button.setting-row { padding-inline-end: var(--setting-inset); }
   padding-inline: var(--setting-inset); cursor: pointer;
 }
 .camera-modes input { margin: 0; accent-color: var(--mo-accent); }
-.camera-modes label:has(:checked), .settings-panel #camera-center { color: var(--mo-accent); }
+.camera-modes label:has(:checked) { color: var(--mo-accent); }
 #camera-controls:disabled { opacity: .6; }
 #camera-controls:disabled label { cursor: default; }
-#camera-center { inline-size: 100%; min-block-size: 2.75rem; padding-inline: var(--setting-inset); text-align: end; }
 #camera-controls p { margin: 0; padding: .35rem var(--setting-inset); color: var(--mo-muted); }
 #camera-controls p:empty { padding: 0; }
 

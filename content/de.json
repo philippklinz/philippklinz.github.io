@@ -5,7 +5,7 @@
     "speed": "Flugtempo", "slower": "Flugtempo verringern", "faster": "Flugtempo erhöhen",
     "sound": "Kabinengeräusch", "on": "Ein", "off": "Aus", "unavailable": "Nicht verfügbar",
     "camera": "Kamerasteuerung", "auto": "Auto", "pointer": "Maus / Finger", "sensor": "Gerätesensoren",
-    "center": "Blick zentrieren", "lookHint": "Zum Umsehen die Flugansicht ziehen oder die Pfeiltasten benutzen.",
+    "lookHint": "Zum Umsehen die Flugansicht ziehen oder die Pfeiltasten benutzen.",
     "sensorWait": "Halte dein Gerät in der gewünschten Ausgangsposition.",
     "sensorFallback": "Keine Sensordaten verfügbar. Ziehe zum Umsehen mit Maus oder Finger."
   },

@@ -5,7 +5,7 @@
     "speed": "Tempo lotu", "slower": "Zmniejsz tempo lotu", "faster": "Zwiększ tempo lotu",
     "sound": "Szum kabiny", "on": "Włączony", "off": "Wyłączony", "unavailable": "Niedostępny",
     "camera": "Sterowanie kamerą", "auto": "Auto", "pointer": "Mysz / dotyk", "sensor": "Czujniki urządzenia",
-    "center": "Wyśrodkuj widok", "lookHint": "Przeciągnij widok lotu lub użyj klawiszy strzałek, aby się rozejrzeć.",
+    "lookHint": "Przeciągnij widok lotu lub użyj klawiszy strzałek, aby się rozejrzeć.",
     "sensorWait": "Przytrzymaj urządzenie w pozycji wyjściowej.",
     "sensorFallback": "Brak danych z czujników. Przeciągnij widok myszą lub palcem."
   },
