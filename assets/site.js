@@ -49,19 +49,16 @@
   function changeVisibility(visible) {
     const url = new URL(location.href);
     const offset = Math.round(readingArea()?.scrollTop || 0);
-    url.searchParams.delete('hud');
+    url.searchParams.set('hud', visible ? 'on' : 'off');
     url.searchParams.delete('hud-y');
-    if (!visible) {
-      url.searchParams.set('hud', 'off');
-      if (offset > 0) url.searchParams.set('hud-y', String(offset));
-    }
+    if (!visible && offset > 0) url.searchParams.set('hud-y', String(offset));
     setContentVisible(visible);
     try { history.replaceState(history.state, '', url); } catch (_) {}
     updateRouteLinks();
   }
-  function restoreVisibility() {
+  function restoreVisibility(target) {
     const params = new URLSearchParams(location.search);
-    const visible = params.get('hud') !== 'off';
+    const visible = params.has('hud') ? params.get('hud') === 'on' : Boolean(target);
     setContentVisible(visible);
     // A language switch loads a new document; restore the hidden record there too.
     const offset = Number(params.get('hud-y'));
@@ -160,7 +157,7 @@
         const body = readingArea();
         body.scrollTop += target.getBoundingClientRect().top - body.getBoundingClientRect().top - parseFloat(getComputedStyle(body).paddingTop);
       }
-      if (contentToggle) restoreVisibility();
+      if (contentToggle) restoreVisibility(target);
     };
     restoreSlide();
     window.addEventListener('hashchange', restoreSlide);

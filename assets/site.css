@@ -96,6 +96,7 @@ summary::-webkit-details-marker { display: none; }
 }
 /* Keep the dossier's layout and reading positions while observing the orbit. */
 .hero[inert] { visibility: hidden; }
+@media screen { .orbit-boot .hero:not(.is-enhanced) { visibility: hidden; } }
 .tape-code {
   width: 1.6rem; height: .68rem; display: block;
   background: var(--tape-stripe);

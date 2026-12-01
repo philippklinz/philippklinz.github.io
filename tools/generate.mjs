@@ -245,8 +245,8 @@ function page(lang, nativeName) {
 <footer class="footer">
   <div class="control-hud corners">
     <div id="orbit-progress" role="progressbar" aria-label="${esc(t.orbit.loading)}" aria-valuemin="0" aria-valuemax="3" aria-valuenow="3" aria-valuetext="${esc(t.orbit.still)}" data-chart="${esc(t.orbit.chart)}" data-optics="${esc(t.orbit.optics)}" data-contact="${esc(t.orbit.contact)}" data-still="${esc(t.orbit.still)}" data-unavailable="${esc(t.orbit.unavailable)}"></div>
-    <button id="content-toggle" class="footer-trigger" type="button" hidden aria-controls="hud" aria-expanded="true" data-hide="${esc(t.controls.hide)}" data-show="${esc(t.controls.show)}">
-      ${controlLabel(t.controls.content)}<span class="control-value">${esc(t.controls.hide)}</span>
+    <button id="content-toggle" class="footer-trigger" type="button" hidden aria-controls="hud" aria-expanded="false" data-hide="${esc(t.controls.hide)}" data-show="${esc(t.controls.show)}">
+      ${controlLabel(t.controls.content)}<span class="control-value">${esc(t.controls.show)}</span>
     </button>
     <details id="orbit-picker" class="footer-menu" name="footer-menus">
       <summary class="footer-trigger" data-label="${esc(t.orbit.view)}" aria-label="${esc(t.orbit.view)}">${readout(t.orbit.view, '', t.orbit.choose)}</summary>
