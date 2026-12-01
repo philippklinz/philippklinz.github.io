@@ -193,13 +193,19 @@ vec3 venusView(vec3 ray,float pixel,float t,float h,float ground,float sd,float 
   }
   return col+crescentGlare(ray,sqrt(directSun),vec2(crescentOffset,0.));
 }
-float saturnRimLight(vec3 ray){
+float giantRimLight(vec3 ray){
   // In unit-sphere space each azimuth around the globe has one limb weight.
   // Keep it constant from the cloud edge out through the fading haze.
-  vec3 scale=vec3(1.,1./polar,1.), axis=normalize(eye*scale), d=ray*scale;
+  vec3 scale=vec3(1.,1./polar,1.), o=eye*scale, axis=normalize(o), d=ray*scale;
   vec3 radial=d-axis*dot(d,axis);
-  float sunward=dot(radial,normalize(sol*scale))/max(length(radial),1.e-6);
-  return smoothstep(0.,.20,sunward);
+  vec3 azimuth=radial/max(length(radial),1.e-6);
+  float arc=smoothstep(0.,.20,dot(azimuth,normalize(sol*scale)));
+  if(saturn>.5)return arc;
+  // From Jupiter's close orbit even the projected sunward arc can be in
+  // darkness. At the true tangent point dot(point, o) = 1 on the unit sphere.
+  float k=1./length(o);
+  vec3 tangent=k*axis+sqrt(1.-k*k)*azimuth;
+  return arc*smoothstep(0.,.04,dot(normalize(tangent*scale),sol));
 }
 void main(){
   vec2 screen=(2.*gl_FragCoord.xy-viewport)/viewport.y;
@@ -217,7 +223,7 @@ void main(){
   }
   float key=exp(-sd*3.9);
   float air=exp(-max(0.,h)*120.)+.32*exp(-max(0.,h)*22.);
-  float rimLight=saturn>.5 ? saturnRimLight(ray) : 1.;
+  float rimLight=giantRimLight(ray);
   // Both the lens glare and the star exposure see the light through the rings.
   float transmitted=directSun;
   if(saturn>.5 && abs(sol.y)>.001){
@@ -239,12 +245,15 @@ void main(){
       float ringT=-p.y/sol.y;
       if(ringT>.001) shade=exp(-ringDensity(length(p.xz+ringT*sol.xz),.001)/max(.08,abs(sol.y)));
     }
-    // A lifted photographic night exposure leaves the belts legible under the HUD.
-    float twilight=.060+.32*smoothstep(-.86,-.13,mu)+.23*smoothstep(-.37,.12,mu);
+    // Keep Jupiter's dark cloud tops near black; the belts gain contrast
+    // as their own local Sun rises, independently of light at the spacecraft.
+    float twilight=saturn>.5 ? .060+.32*smoothstep(-.86,-.13,mu)+.23*smoothstep(-.37,.12,mu)
+                             : .004+.606*smoothstep(-.018,.42,mu);
     vec3 face=albedo(p)*(twilight + .96*sqrt(max(mu,0.))*shade)*vec3(1.,.96,.91);
     float inside=max(0.,-h);
-    face+=gold*(.08+.12*key)*exp(-inside*33.)*rimLight;
-    face=mix(face,vec3(1.,.854,.584),(.43+.46*key)*exp(-inside*255.)*rimLight);
+    float faceRim=saturn>.5 ? rimLight : min(rimLight,smoothstep(0.,.04,mu));
+    face+=gold*(.08+.12*key)*exp(-inside*33.)*faceRim;
+    face=mix(face,vec3(1.,.854,.584),(.43+.46*key)*exp(-inside*255.)*faceRim);
     col=mix(col,face,ground);depth=t;
   }
   if(saturn>.5 && abs(ray.y)>.0001){

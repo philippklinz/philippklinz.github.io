@@ -41,7 +41,7 @@ export const flights = {
     limbAngle:.20, edge:[.65,.72], pitch:[-.076,.035], moons:[] },
   mars: { number:'04', posterVersion:3, distance:1.17, polar:3376.2/marsSystem.radius, au:1.52368, lens:.151,
     rate:Math.sqrt(marsSystem.gm/(1.17*marsSystem.radius)**3), sunrise:10, moons:[] },
-  jupiter: { number:'05', posterVersion:3, distance:1.94, polar:66854/71492,
+  jupiter: { number:'05', posterVersion:4, distance:1.94, polar:66854/71492,
     au:5.20, latitude:-12, lens:.235, rate:.0034, sunrise:5.5, roll:-.115,
     limbAngle:-.30, edge:[.82,.74], pitch:[-.305,-.085],
     // Planetocentric orbital radius, physical radius, phase, period in days.
