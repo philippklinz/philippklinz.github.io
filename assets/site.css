@@ -315,9 +315,9 @@ button.setting-row { padding-inline-end: var(--setting-inset); }
 .not-found .eyebrow { color: var(--instrument); font: .8rem var(--mo-mono); }
 .not-found h2 { margin: .6rem 0; }
 @media screen and (max-width: 760px), screen and (any-pointer: coarse) {
-  /* The flight has its own reader and menu scrollports. Lock the outer page
-     from the first paint, but leave the unenhanced, continuous dossier scrollable. */
-  html:is(.orbit-boot, :has(#hud.is-enhanced)) { overflow: hidden; overscroll-behavior: none; }
+  /* The fixed cockpit has no page scroll range. Let the browser handle a
+     vertical pull at the top of the viewport for native pull-to-refresh. */
+  html:is(.orbit-boot, :has(#hud.is-enhanced)) { overflow: hidden auto; overscroll-behavior: none auto; }
   html:is(.orbit-boot, :has(#hud.is-enhanced)) > .orbit-body {
     position: fixed; inset: 0; min-block-size: 0; block-size: 100dvh;
     overflow: clip;
