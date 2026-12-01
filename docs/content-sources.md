@@ -12,6 +12,8 @@ Checked on 2026-11-24: [§ 25 MedienG](https://www.ris.bka.gv.at/NormDokument.wx
 
 The owner supplied the opening notice: “Nicht-kommerzielle Website, kein Angebot, Projektanfragen nur über meinen Arbeitgeber.” It appears directly below the legal notice heading, with translations in English and Polish.
 
+The owner supplied “Keine Cookies, kein Tracking.” as a separate paragraph before the disclosure and requested the heading “Datenschutz-BlahBlah” for the GitHub Pages hosting note.
+
 ## Skills and profile
 
 The owner subsequently approved these changes to all three skills lists: remove the ten-years experience entry, combine HTML/CSS/JavaScript as “HTML / CSS / JS”, replace the software group's APIs/backend entry with VHDL, and combine MariaDB/MySQL as “MariaDB / MySQL”.

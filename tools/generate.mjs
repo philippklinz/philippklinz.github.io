@@ -196,6 +196,7 @@ function page(lang, nativeName) {
           ${strip(3)}<div class="file-body legal-copy">
             <h2 id="imprint-title">${esc(t.legal.title)}</h2>
             <p>${esc(t.legal.projectNotice)}</p>
+            <p>${esc(t.legal.noTracking)}</p>
             <p>${esc(t.legal.disclosure)}</p>
             <section class="legal-section">
               <h3>${esc(t.legal.contact)}</h3>
@@ -204,6 +205,10 @@ function page(lang, nativeName) {
                 <dt class="file-meta">${esc(t.legal.residence)}</dt><dd>${esc(t.legal.place)}</dd>
                 <dt class="file-meta">${esc(t.legal.email)}</dt><dd data-email="${encodedEmail}">${esc(contact.user)} [at] ${esc(contact.host.replaceAll('.', ' [dot] '))}</dd>
               </dl>
+            </section>
+            <section class="legal-section">
+              <h3>${esc(t.legal.privacyTitle)}</h3>
+              <p>${esc(t.legal.hosting)}</p>
             </section>
             <section class="legal-section">
               <h3>${esc(t.credits.rights)}&nbsp;©&nbsp;Philipp&nbsp;Klinz</h3>
