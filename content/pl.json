@@ -32,18 +32,20 @@
   ]},
   "legal": {
     "title": "Informacje prawne", "projectNotice": "Strona ma charakter niekomercyjny i nie stanowi oferty. Zapytania dotyczące projektów proszę kierować wyłącznie za pośrednictwem mojego pracodawcy.",
-    "noTracking": "Bez plików cookie, bez śledzenia.", "disclosure": "Informacja zgodnie z § 25 ust. 5 austriackiej ustawy o mediach (MedienG).",
+    "disclosure": "Informacja zgodnie z § 25 ust. 5 austriackiej ustawy o mediach (MedienG).",
     "contact": "Właściciel i kontakt", "owner": "Właściciel medium", "residence": "Miejsce zamieszkania", "place": "Wiedeń, 17. dzielnica, Austria", "email": "E-mail",
     "hosting": {
       "title": "Hosting w serwisie GitHub Pages",
       "paragraphs": [
         "Korzystam z GitHub Pages, aby udostępniać moją osobistą stronę i obrazy z orbity do pobrania. Usługę świadczy GitHub, Inc., 88 Colin P. Kelly Jr. St., San Francisco, CA 94107, USA.",
-        "Gdy otwierają Państwo stronę lub pobierają obraz, GitHub otrzymuje Państwa adres IP, aby przesłać plik do przeglądarki. Ze względów bezpieczeństwa GitHub zapisuje ten adres w dziennikach serwera, również w przypadku wizyt bez logowania. Nie mam dostępu do tych dzienników ani nie śledzę Państwa wizyt.",
+        "Gdy otwierają Państwo stronę lub pobierają obraz, GitHub otrzymuje Państwa adres IP, aby przesłać plik do przeglądarki. Ze względów bezpieczeństwa GitHub zapisuje ten adres w dziennikach serwera, również w przypadku wizyt bez logowania. Nie mam dostępu do tych dzienników.",
         "Zgodnie z polityką prywatności GitHub okres przechowywania danych zależy od celu przetwarzania i obowiązków prawnych. GitHub może przetwarzać dane także w Stanach Zjednoczonych. W przypadku przekazywania danych z UE GitHub wskazuje m.in. ramy ochrony danych UE–USA oraz standardowe klauzule umowne Komisji Europejskiej.",
         "Moim prawnie uzasadnionym interesem jest zapewnienie bezpiecznego i niezawodnego działania strony (art. 6 ust. 1 lit. f RODO). Z przyczyn związanych z Państwa szczególną sytuacją mogą Państwo w dowolnym momencie wnieść sprzeciw wobec takiego przetwarzania (art. 21 ust. 1 RODO). Można do mnie napisać na podany wyżej adres e-mail."
       ],
       "pagesLink": "Jakie dane zbiera GitHub Pages podczas wizyty (po angielsku)",
-      "privacyLink": "Polityka prywatności GitHub: Państwa prawa i dane kontaktowe (po angielsku)"
+      "privacyLink": "Polityka prywatności GitHub: Państwa prawa i dane kontaktowe (po angielsku)",
+      "closing": "Moja strona nie używa plików cookie ani was nie śledzi, a ja nie proszę was o żadne dane – wszystko mi jedno, co tu robicie.",
+      "marsLink": "Proszę odwiedzić Marsa."
     }
   },
   "downloads": {"title": "Widoki z orbity do pobrania", "wide": "Pobierz plik PNG w orientacji poziomej", "tall": "Pobierz plik PNG w orientacji pionowej"},

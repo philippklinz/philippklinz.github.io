@@ -197,7 +197,6 @@ function page(lang, nativeName) {
           ${strip(3)}<div class="file-body legal-copy">
             <h2 id="imprint-title">${esc(t.legal.title)}</h2>
             <p>${esc(t.legal.projectNotice)}</p>
-            <p>${esc(t.legal.noTracking)}</p>
             <p>${esc(t.legal.disclosure)}</p>
             <section class="legal-section">
               <h3>${esc(t.legal.contact)}</h3>
@@ -230,6 +229,7 @@ function page(lang, nativeName) {
                 <li><a href="https://docs.github.com/${docsLang}/pages/getting-started-with-github-pages/what-is-github-pages#data-collection" hreflang="${docsLang}">${esc(t.legal.hosting.pagesLink)}</a></li>
                 <li><a href="https://docs.github.com/${docsLang}/site-policy/privacy-policies/github-general-privacy-statement" hreflang="${docsLang}">${esc(t.legal.hosting.privacyLink)}</a></li>
               </ul>
+              <p>${esc(t.legal.hosting.closing)} <a href="?scene=mars&amp;hud=off#scene-mars">${esc(t.legal.hosting.marsLink)}</a></p>
             </section>
           </div>
         </section>

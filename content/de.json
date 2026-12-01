@@ -32,18 +32,20 @@
   ]},
   "legal": {
     "title": "Impressum", "projectNotice": "Nicht-kommerzielle Website, kein Angebot, Projektanfragen nur über meinen Arbeitgeber.",
-    "noTracking": "Keine Cookies, kein Tracking.", "disclosure": "Offenlegung gemäß § 25 Abs. 5 MedienG.",
+    "disclosure": "Offenlegung gemäß § 25 Abs. 5 MedienG.",
     "contact": "Medieninhaber und Kontakt", "owner": "Medieninhaber", "residence": "Wohnort", "place": "Wien, 17. Bezirk, Österreich", "email": "E-Mail",
     "hosting": {
       "title": "Hosing auf GitHub Pages",
       "paragraphs": [
         "Ich nutze GitHub Pages für meine persönliche Website und die Orbitbilder zum Download. Anbieter ist GitHub, Inc., 88 Colin P. Kelly Jr. St., San Francisco, CA 94107, USA.",
-        "Wenn Sie eine Seite aufrufen oder ein Bild herunterladen, erhält GitHub Ihre IP-Adresse, um die Datei an Ihren Browser zu senden. GitHub speichert die Adresse aus Sicherheitsgründen in Serverprotokollen, auch wenn Sie nicht bei GitHub angemeldet sind. Ich habe keinen Zugriff auf diese Protokolle und werte Ihre Besuche nicht aus.",
+        "Wenn Sie eine Seite aufrufen oder ein Bild herunterladen, erhält GitHub Ihre IP-Adresse, um die Datei an Ihren Browser zu senden. GitHub speichert die Adresse aus Sicherheitsgründen in Serverprotokollen, auch wenn Sie nicht bei GitHub angemeldet sind. Ich habe keinen Zugriff auf diese Protokolle.",
         "Wie lange GitHub die Daten speichert, hängt laut seiner Datenschutzerklärung vom Zweck der Verarbeitung und von gesetzlichen Pflichten ab. GitHub kann die Daten auch in den USA verarbeiten. Für Übermittlungen aus der EU nennt GitHub unter anderem das EU-US Data Privacy Framework und die Standardvertragsklauseln der Europäischen Kommission.",
         "Mein berechtigtes Interesse am Hosting ist der sichere und zuverlässige Betrieb dieser Website (Art. 6 Abs. 1 lit. f DSGVO). Aus Gründen, die sich aus Ihrer besonderen Situation ergeben, können Sie dieser Verarbeitung jederzeit widersprechen (Art. 21 Abs. 1 DSGVO). Sie erreichen mich über die E-Mail-Adresse oben im Impressum."
       ],
       "pagesLink": "Welche Daten GitHub Pages bei einem Besuch erfasst",
-      "privacyLink": "Datenschutzerklärung von GitHub: Ihre Rechte und Kontaktmöglichkeiten"
+      "privacyLink": "Datenschutzerklärung von GitHub: Ihre Rechte und Kontaktmöglichkeiten",
+      "closing": "Meine Website verwendet keine Cookies und kein Tracking, ich frage keine Daten von euch ab – mir ist egal, was ihr hier macht.",
+      "marsLink": "Besuchen Sie den Mars."
     }
   },
   "downloads": {"title": "Orbitansichten zum Download", "wide": "PNG im Querformat herunterladen", "tall": "PNG im Hochformat herunterladen"},
