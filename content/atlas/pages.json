@@ -1,0 +1,63 @@
+{
+  "planet": {
+    "overview": [
+      "distance",
+      "diameter",
+      "earthMass",
+      "years",
+      "moons"
+    ],
+    "body": [
+      "diameter",
+      "polarDiameter",
+      "mass",
+      "density",
+      "rotation",
+      "tilt",
+      "gravity",
+      "escape"
+    ],
+    "orbit": [
+      "axis",
+      "peri",
+      "ap",
+      "ecc",
+      "incl",
+      "years",
+      "speed",
+      "lightTime",
+      "solarSize",
+      "flux"
+    ],
+    "atmosphere": [
+      "composition",
+      "temperature"
+    ]
+  },
+  "sun": {
+    "overview": [
+      "diameter",
+      "earthMass",
+      "photosphere",
+      "age"
+    ],
+    "body": [
+      "diameter",
+      "mass",
+      "density",
+      "gravity",
+      "escape",
+      "rotation"
+    ],
+    "orbit": [
+      "galacticCentre",
+      "galacticYears",
+      "galacticSpeed"
+    ],
+    "atmosphere": [
+      "photosphere",
+      "cycle",
+      "core"
+    ]
+  }
+}

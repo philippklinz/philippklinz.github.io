@@ -1,5 +1,6 @@
 import {composeBasis} from './orbit-look.mjs';
 import {icrfBasis} from './orbit-sky-frame.mjs';
+import {lightingGLSL} from './orbit-light.mjs';
 
 const starURL=new URL('./sky/bright-stars.v1.bin',import.meta.url);
 const bandURL=new URL('./sky/milky-way.v1.webp',import.meta.url);
@@ -8,17 +9,30 @@ const bandURL=new URL('./sky/milky-way.v1.webp',import.meta.url);
 // background. The foreground shaders can expose them separately and transmit
 // exactly as much sky as the planet, rings, dust or frosted veil allow.
 export const celestialLightGLSL=`
+${lightingGLSL}
 uniform sampler2D celestialMap;
 uniform float deepNight;
 vec3 celestialLight(float starGain,float night){
   if(starGain<=0. && night<=0.)return vec3(0.);
   vec4 sky=texture2D(celestialMap,gl_FragCoord.xy/viewport);
   float band=pow(max(0.,(sky.a-.065)/.935),1.55);
+  if(cinematicView>.5){
+    // Lift faint catalogue points more than bright cores. One multiplier
+    // for all three channels preserves stellar colour and leaves black at zero.
+    float peak=max(sky.r,max(sky.g,sky.b));
+    sky.rgb*=2.6/(1.+1.6*peak);
+    band*=1.45;
+  }
   return starGain*sky.rgb+vec3(.195,.204,.215)*band*(night*night*night)*deepNight;
 }
-vec3 exposedSky(float lightAtEye,float daylight){
-  float night=1.-sqrt(clamp(lightAtEye,0.,1.));
-  return celestialLight(mix(daylight,1.,night),night);
+vec3 exposedSky(float transmission,float viewSun){
+  // Catalogue flux is unchanged by heliocentric distance. Model loss of
+  // contrast from sunlight reaching the observer; strongest looking sunward.
+  float glare=mix(.25,1.,smoothstep(-.15,.96,viewSun));
+  float veil=solarFlux*clamp(transmission,0.,1.)*glare;
+  float gain=1./(1.+75.*veil);
+  float stars=mix(gain, .42+.58*sqrt(gain), cinematicView);
+  return celestialLight(stars,1./(1.+110.*veil));
 }`;
 
 export function unpackStars(data){
@@ -122,11 +136,6 @@ export function createCelestialSky(gl,{program,buffer,texture,quad,limit}){
   function draw(id,f,width,height){
     if(!fb)throw Error('Sky not ready');
     gl.activeTexture(gl.TEXTURE7);
-    // In these two exposures every exterior sample is extinguished. Bind a
-    // complete texture but avoid a full-screen pass, even on first entry.
-    if((id==='jupiter' && f.sunlight===1) || (id==='venus' && f.sunlight>=.03)){
-      gl.bindTexture(gl.TEXTURE_2D,map);return false;
-    }
     const camera=composeBasis(icrfBasis(id),f.basis);
     gl.bindTexture(gl.TEXTURE_2D,view);
     if(w===width && h===height && last?.lens===f.lens && camera.every((v,i)=>v===last.camera[i]))return false;

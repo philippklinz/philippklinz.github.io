@@ -1,0 +1,27 @@
+{
+  "radiusKm": 24764,
+  "polarRadiusKm": 24341,
+  "massKg": 1.024092e+26,
+  "densityGcm3": 1.638,
+  "rotationH": 16.11,
+  "tiltDeg": 28.32,
+  "gravityMS2": 11.15,
+  "escapeKmS": 23.56,
+  "axisAU": 30.0699,
+  "ecc": 0.00859,
+  "inclDeg": 1.77,
+  "years": 164.791,
+  "speedKmS": 5.43,
+  "moons": {
+    "count": 16,
+    "asOf": "2026-12-11",
+    "source": "moons"
+  },
+  "sources": [
+    "physical",
+    "orbit",
+    "sheet",
+    "neptune"
+  ],
+  "temperatureK": 72
+}

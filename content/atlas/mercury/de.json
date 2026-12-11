@@ -1,0 +1,14 @@
+{
+  "type": "Gesteinsplanet",
+  "summary": "Einschlagskrater erzählen auf dem kleinsten Planeten von Milliarden Jahren Bombardement.",
+  "body": "Der große Eisenkern reicht weit über die Hälfte des Planetenradius hinaus.",
+  "orbit": "Auf seiner länglichen Bahn ist Merkur in Sonnennähe am schnellsten.",
+  "atmosphere": "Von der Oberfläche gelöste Atome legen weite Strecken zurück, bevor sie zusammenstoßen.",
+  "composition": "O, Na, H, He, K",
+  "tempRef": "Oberfläche, Tagesmaximum",
+  "facts": {
+    "ice": "An den Polen bleibt Eis erhalten: Manche Kraterböden erreicht nie ein Sonnenstrahl.",
+    "day": "Von einem Mittag bis zum nächsten vergehen zwei Merkurjahre.",
+    "scarps": "Lange Steilstufen zeigen, wo sich die Kruste beim Abkühlen und Schrumpfen aufgefaltet hat."
+  }
+}

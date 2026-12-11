@@ -1,0 +1,14 @@
+{
+  "type": "Rocky planet",
+  "summary": "The flight opens beside Olympus Mons. At sunrise its flank casts a long shadow over the plain.",
+  "body": "Rust-coloured iron oxides coat the dust and give Mars its familiar hue.",
+  "orbit": "Seasons have unequal lengths because Mars moves faster near perihelion.",
+  "atmosphere": "Even this thin atmosphere carries dust high enough to veil the horizon.",
+  "composition": "CO₂ (~95%), N₂, Ar",
+  "tempRef": "Surface mean",
+  "facts": {
+    "volcano": "Olympus Mons rises about 22 km above the Martian reference level. Its base spans roughly 600 km.",
+    "dusk": "Dust can give the sky close to the setting Sun a blue glow.",
+    "moons": "The inner moon Phobos orbits faster than Mars rotates, so it rises in the west."
+  }
+}

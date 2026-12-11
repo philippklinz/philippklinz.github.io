@@ -1,0 +1,12 @@
+{
+  "type": "G2 V star",
+  "summary": "A nearby star fills the window. What looks like a surface is a layer of glowing plasma: the photosphere.",
+  "body": "The Sun rotates at different rates: the equator turns faster than the poles.",
+  "orbit": "The Sun carries the entire solar system around the centre of the Milky Way.",
+  "atmosphere": "Magnetic fields guide glowing plasma above the visible surface. The flight passes through an arch of this material.",
+  "facts": {
+    "spots": "Sunspots look dark because magnetic fields impede the transport of heat. The spots still shine.",
+    "fusion": "Deep in the core, hydrogen fuses into helium. Part of the mass becomes energy.",
+    "corona": "During a total solar eclipse the Moon hides the photosphere, revealing the much fainter corona."
+  }
+}

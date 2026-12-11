@@ -1,0 +1,19 @@
+{
+  "radiusKm": 695700,
+  "massKg": 1.9885e+30,
+  "densityGcm3": 1.408,
+  "gravityMS2": 274,
+  "escapeKmS": 617.7,
+  "rotationH": 600,
+  "photosphereK": 5772,
+  "ageGyr": 4.6,
+  "galacticCentreLy": 26000,
+  "galacticPeriodMyr": 230,
+  "galacticSpeedKmS": 230,
+  "cycleYears": 11,
+  "coreMK": 15,
+  "sources": [
+    "sun",
+    "sheet"
+  ]
+}

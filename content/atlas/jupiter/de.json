@@ -1,0 +1,14 @@
+{
+  "type": "Gasriese",
+  "summary": "Helle Zonen und dunkle Bänder zeichnen die Windgürtel des größten Planeten nach.",
+  "body": "Die schnelle Rotation lässt den Äquator ausbauchen. Vergleiche Äquator- und Poldurchmesser.",
+  "orbit": "Bis hierher verteilt sich das Sonnenlicht auf eine größere Fläche. Seine Stärke nimmt mit dem Quadrat des Abstands ab.",
+  "atmosphere": "Wolkenschichten verbergen das tiefe Innere. Nach unten steigen Druck und Temperatur.",
+  "composition": "H₂, He; Spuren von CH₄ und NH₃",
+  "tempRef": "Bei 1 bar",
+  "facts": {
+    "mass": "Jupiter hat mehr als doppelt so viel Masse wie alle anderen Planeten zusammen.",
+    "spot": "Der Große Rote Fleck ist ein Sturm, breiter als die Erde. Sein Umriss verändert sich mit der Zeit.",
+    "ganymede": "Ganymed, Jupiters größter Mond, hat einen größeren Durchmesser als Merkur."
+  }
+}

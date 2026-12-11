@@ -103,9 +103,10 @@ void main(){
   float haze=(1.-exp(-tau))*sunward;
   // Dust catches ochre light along the tangent. Forward scattering gives
   // the immediate neighbourhood of the Sun a cooler, almost pearl core.
-  vec3 air=mix(vec3(.86,.47,.222),vec3(.72,.79,.86),.83*exp(-17.*sd));
+  vec3 dustTint=mix(vec3(.86,.47,.222),vec3(.72,.79,.86),.83*exp(-17.*sd));
+  vec3 air=cinematicView>.5?dustTint:reflected(dustTint,.20);
   vec2 meter=texture2D(starMeter,vec2(.5)).rg;
-  vec3 sky=vec3(.009,.013,.020)+exposedSky(meter.r,0.);
+  vec3 sky=exposedSky(meter.g,dot(ray,sol));
   vec3 col=mix(sky,air,haze);
   float disk=1.-smoothstep(solarRadius-.5*pixel,solarRadius+.5*pixel,sd);
   col+=disk*vec3(1.,.992,.96)*directThrough(tau);
@@ -136,11 +137,12 @@ void main(){
     // Particulate soil stays legible at grazing incidence and emission.
     // Equatorial terrain skylines attenuate only the direct solar term.
     float reflectance=.74*sqrt(incidence)/(1.+.65*incidence)+.55*incidence/(.07+incidence+emission);
-    float dusk=smoothstep(-.48,.065,mu), skyGrade=clamp(1.+1.9*dot(normal-n,light)-1.4*max(0.,skyline),.50,1.30);
-    vec3 face=soil*(mix(vec3(.068,.086,.117),vec3(.29,.30,.34),dusk)*skyGrade
-                   +vec3(1.72,1.52,1.26)*reflectance*lit);
-    vec3 hot=max(vec3(0.),face-.77);
-    face=min(face,vec3(.77))+hot/(1.+hot/.23);
+    float skyGrade=clamp(1.+1.9*dot(normal-n,light)-1.4*max(0.,skyline),.50,1.30);
+    vec3 face;
+    if(cinematicView>.5){
+      vec3 fill=mix(vec3(.068,.086,.117),vec3(.29,.30,.34),smoothstep(-.48,.065,mu));
+      face=cinematicColour(soil*(fill*skyGrade+vec3(1.72,1.52,1.26)*reflectance*lit));
+    }else face=reflected(soil,vec3(.95,.70,.53)*duskLight(mu)*skyGrade+vec3(1.,.90,.80)*reflectance*lit);
     // Only the foreground column of dust veils the terrain. Its density
     // falls with elevation: the high, dark shield breaks the low bright band.
     float level=length(p*scale)-1.,v=dot(n,-d);

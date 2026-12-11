@@ -1,0 +1,27 @@
+{
+  "radiusKm": 3396.19,
+  "polarRadiusKm": 3376.2,
+  "massKg": 6.41691e+23,
+  "densityGcm3": 3.934,
+  "rotationH": 24.623,
+  "tiltDeg": 25.19,
+  "gravityMS2": 3.71,
+  "escapeKmS": 5.03,
+  "axisAU": 1.52371,
+  "ecc": 0.093394,
+  "inclDeg": 1.85,
+  "years": 1.88085,
+  "speedKmS": 24.07,
+  "moons": {
+    "count": 2,
+    "asOf": "2026-12-11",
+    "source": "moons"
+  },
+  "sources": [
+    "physical",
+    "orbit",
+    "sheet",
+    "mars"
+  ],
+  "temperatureK": 210
+}

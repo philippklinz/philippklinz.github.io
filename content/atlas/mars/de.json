@@ -1,0 +1,14 @@
+{
+  "type": "Gesteinsplanet",
+  "summary": "Der Flug beginnt am Olympus Mons. Beim Sonnenaufgang wirft seine Flanke einen langen Schatten über die Ebene.",
+  "body": "Eisenoxide färben den Staub rostrot und geben Mars seine vertraute Farbe.",
+  "orbit": "Die Jahreszeiten sind unterschiedlich lang, weil Mars nahe dem Perihel schneller fliegt.",
+  "atmosphere": "Selbst diese dünne Atmosphäre trägt Staub so hoch, dass er den Horizont verhüllt.",
+  "composition": "CO₂ (ca. 95 %), N₂, Ar",
+  "tempRef": "Oberflächenmittel",
+  "facts": {
+    "volcano": "Olympus Mons ragt etwa 22 km über das Mars-Referenzniveau. Seine Basis ist rund 600 km breit.",
+    "dusk": "Staub kann den Himmel direkt um die untergehende Sonne blau leuchten lassen.",
+    "moons": "Der innere Mond Phobos umläuft Mars schneller, als der Planet rotiert. Deshalb geht er im Westen auf."
+  }
+}

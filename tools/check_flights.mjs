@@ -1,14 +1,65 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-import {flightFrame,flights,clearance,diffuseExposure,posterTime,mercurySystem,marsSystem,neptuneSystem,uranusSystem} from '../assets/orbit-flight.mjs';
+import {flightFrame,flightChart,flights,clearance,diffuseExposure,posterTime,mercurySystem,marsSystem,neptuneSystem,uranusSystem} from '../assets/orbit-flight.mjs';
+import {chartTrack,orbitalReadings} from '../assets/orbit-chart.mjs';
 import {composeBasis,dragRotation,screenPose,relativeLook,uprightReference,seatedLook} from '../assets/orbit-look.mjs';
 import {readCupola,cupolaLens} from '../assets/orbit-cupola.mjs';
 import {jovianSatellites} from '../assets/orbit-jovian.mjs';
 import {unpackStars} from '../assets/orbit-sky.mjs';
 import {icrfBasis,icrfToScene} from '../assets/orbit-sky-frame.mjs';
+import {solarIrradiance,relativeSun} from '../assets/orbit-light.mjs';
+
+test('mean direct sunlight has one physical scale from Mercury to Neptune',()=>{
+  const watts={mercury:9083,venus:2601,mars:586,jupiter:50.3,saturn:14.8,uranus:3.69,neptune:1.51};
+  for(const [id,value] of Object.entries(watts)){
+    const flux=solarIrradiance(flights[id].au);
+    assert(Math.abs(flux-value)<.01*value);
+    assert(Math.abs(relativeSun(flights[id].au)*50.333-flux)<.001*value);
+  }
+});
 
 const dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0);
+const readingsAt=(id,t)=>{
+  const chart=flightChart(id);
+  return orbitalReadings(chart,chartTrack(chart,t,flightFrame(id,1,t).eye));
+};
+test('orbit instruments: circular reference heights, equatorial inclination and constant physical speed',()=>{
+  for(const id of Object.keys(flights)){
+    const a=readingsAt(id,1),b=readingsAt(id,40);
+    assert.equal(a.e,0);
+    assert(a.pe>0 && a.pe===a.ap && a.period>0 && a.v>0);
+    assert(Math.abs(a.v-b.v)<1e-8);
+    const size=flightChart(id).body.radius+a.pe;
+    assert(Math.abs(a.v*a.period-2*Math.PI*size)<1e-7);
+    if(flights[id].latitude!=null)assert(Math.abs(a.i-Math.abs(flights[id].latitude))<1e-7);
+  }
+  assert.equal(Math.round(readingsAt('mercury',0).pe),300);
+});
+test('Mars burn raises apoapsis, preserves periapsis and matches physical velocity on the outer arc',()=>{
+  const start=readingsAt('mars',95.999),burn=readingsAt('mars',96),far=readingsAt('mars',272);
+  assert(Math.abs(start.pe-burn.pe)<1e-7 && Math.abs(start.pe-577.35)<.01);
+  assert(Math.abs(burn.ap-7500)<1e-7 && Math.abs(burn.e-.46555)<1e-5);
+  assert(Math.abs(start.i-25.953)<.001 && start.i===far.i);
+  assert(Math.abs(burn.v-start.v-.69)<.01 && Math.abs(far.v-1.45)<.01);
+  assert.equal(Math.round(far.period/60),324);
+  // At this point the flight clock advances 64 physical seconds per shot second.
+  const dt=.001,lo=flightFrame('mars',1,272-dt).eye,hi=flightFrame('mars',1,272+dt).eye;
+  assert(Math.abs(far.v-Math.hypot(...hi.map((x,i)=>x-lo[i]))*marsSystem.radius/(2*dt*64))<1e-6);
+});
+test('navigation chart: projected marker lies on its plotted path, including the Mars burn and repeated laps',()=>{
+  for(const id of Object.keys(flights)){
+    const chart=flightChart(id);
+    for(const t of [0,posterTime(id),95.99,96,96.01,272,999,3600]){
+      const {eye}=flightFrame(id,390/844,t);
+      const p=chartTrack(chart,t,eye),u=p.begin+p.phase;
+      assert(Math.abs(Math.hypot(p.x,p.y)-Math.hypot(...eye))<1e-8,id+' projection');
+      assert(p.phase<=p.end+1e-9,id+' unflown arc');
+      assert(Math.hypot(p.x-p.a*(Math.cos(u)-p.e),p.y-p.b*Math.sin(u))<1e-8,id+' orbit');
+      assert.equal(p.transfer,id==='mars' && t>=marsSystem.departure);
+    }
+  }
+});
 function project(f,aspect,ray){
   const [right,up,forward]=[0,3,6].map(i=>f.basis.slice(i,i+3));
   const z=dot(ray,forward);

@@ -1,0 +1,14 @@
+{
+  "type": "Gesteinsplanet",
+  "summary": "Eine helle Wolkendecke verbirgt die Felsoberfläche des Planeten, der der Erde in der Größe am ähnlichsten ist.",
+  "body": "Die Venus dreht sich entgegengesetzt zur Erde.",
+  "orbit": "Ihre Bahn ist fast kreisförmig. Der Sonnenabstand ändert sich im Jahreslauf kaum.",
+  "atmosphere": "Schwefelsäuretröpfchen bilden Wolken hoch über den heißen, dichten unteren Luftschichten.",
+  "composition": "CO₂ (ca. 96,5 %), N₂",
+  "tempRef": "Oberflächenmittel",
+  "facts": {
+    "heat": "Ihre dichte CO₂-Atmosphäre hält so viel Wärme zurück, dass Venus heißer ist als Merkur.",
+    "rotation": "Eine Drehung gegenüber den Sternen dauert länger als ein Umlauf um die Sonne.",
+    "clouds": "Winde an der Wolkenobergrenze umrunden Venus in rund vier Erdtagen."
+  }
+}

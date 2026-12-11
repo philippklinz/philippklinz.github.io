@@ -48,6 +48,10 @@
   }
   function changeVisibility(visible) {
     const url = new URL(location.href);
+    if (visible) {
+      window.dispatchEvent(new CustomEvent('orbitpanelopen', {detail:'content'}));
+      for (const key of ['data','atlas','fact','trajectory']) url.searchParams.delete(key);
+    }
     const offset = Math.round(readingArea()?.scrollTop || 0);
     url.searchParams.set('hud', visible ? 'on' : 'off');
     url.searchParams.delete('hud-y');
@@ -58,7 +62,8 @@
   }
   function restoreVisibility(target) {
     const params = new URLSearchParams(location.search);
-    const visible = params.has('hud') ? params.get('hud') === 'on' : Boolean(target);
+    const instrumentOpen = params.get('data') === 'on' || params.get('trajectory') === 'on';
+    const visible = !instrumentOpen && (params.has('hud') ? params.get('hud') === 'on' : Boolean(target));
     setContentVisible(visible);
     // A language switch loads a new document; restore the hidden record there too.
     const offset = Number(params.get('hud-y'));
@@ -66,6 +71,9 @@
     if (!visible && body && Number.isSafeInteger(offset) && offset > 0) body.scrollTop = offset;
   }
   if (hero && contentToggle) {
+    window.addEventListener('orbitpanelopen', event => {
+      if (event.detail === 'instruments' && !hero.hasAttribute('inert')) changeVisibility(false);
+    });
     contentToggle.hidden = false;
     contentToggle.addEventListener('click', () => changeVisibility(hero.hasAttribute('inert')));
     document.querySelector('.skip-link')?.addEventListener('click', event => {

@@ -1,0 +1,14 @@
+{
+  "type": "Lodowy olbrzym",
+  "summary": "Jasne smugi wysokich chmur rzucają cienie na głębszą, błękitną warstwę.",
+  "body": "Neptun ma mniejszą średnicę od Urana, ale większą masę.",
+  "orbit": "Światło słoneczne potrzebuje ponad czterech godzin, by dotrzeć do Neptuna.",
+  "atmosphere": "W zimnych, wysokich warstwach atmosfery metan może zamarzać w kryształki.",
+  "composition": "H₂, He, CH₄",
+  "tempRef": "Przy 1 bar",
+  "facts": {
+    "clouds": "Wysokie chmury łapią pierwsze promienie Słońca, gdy niższa warstwa wciąż jest w cieniu.",
+    "orbit": "W 2011 roku Neptun zakończył pierwszy pełny obieg Słońca od odkrycia w 1846 roku.",
+    "triton": "Tryton obiega Neptuna przeciwnie do kierunku obrotu planety. To wskazówka, że został przechwycony."
+  }
+}

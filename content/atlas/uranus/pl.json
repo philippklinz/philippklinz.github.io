@@ -1,0 +1,14 @@
+{
+  "type": "Lodowy olbrzym",
+  "summary": "Wąskie, ciemne pierścienie otaczają bladoniebieskozieloną planetę, której oś obrotu leży niemal w płaszczyźnie orbity.",
+  "body": "Określenie „lodowy olbrzym” dotyczy składu wnętrza, a nie lodowej powierzchni.",
+  "orbit": "Podczas długiego roku Urana jego bieguny kolejno zwracają się ku Słońcu.",
+  "atmosphere": "Metan w atmosferze pochłania czerwone światło silniej niż niebieskie.",
+  "composition": "H₂, He, CH₄",
+  "tempRef": "Przy 1 bar",
+  "facts": {
+    "tilt": "W pobliżu biegunów jedna zimowa noc może trwać około 42 ziemskich lat.",
+    "colour": "Voyager 2 jako jedyna sonda przeleciała obok Urana. Minęła planetę w 1986 roku.",
+    "rings": "W 1977 roku pierścienie zdradziły swoją obecność, na krótko zasłaniając odległą gwiazdę."
+  }
+}

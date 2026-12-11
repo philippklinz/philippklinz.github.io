@@ -115,7 +115,7 @@ void main(){
   float hair=exp(-alt/(.0020+.0045*(brush+.5)));
   float corona=.29*exp(-21.*alt)+.030*exp(-4.*alt);
   // The same inertial sky, seen through the solar exposure/filter.
-  vec3 col=vec3(.014,.008,.011)+celestialLight(.001,0.)+vec3(.98,.24,.058)*corona+vec3(1.,.49,.105)*(.62*hair);
+  vec3 col=vec3(.014,.008,.011)+celestialLight(mix(.001,.15,cinematicView),0.)+vec3(.98,.24,.058)*corona+vec3(1.,.49,.105)*(.62*hair);
   vec3 siteOffset=rim-field[2];
   col+=vec3(.24,.029,.007)*exp(-13.*alt-14.*dot(siteOffset,siteOffset));
   if(along>0. && h<pixel*along){

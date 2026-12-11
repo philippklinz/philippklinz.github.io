@@ -1,0 +1,14 @@
+{
+  "type": "Gas giant",
+  "summary": "Broad rings of ice particles circle Saturn above its equator.",
+  "body": "The low mean density tells us that much of Saturn consists of light elements.",
+  "orbit": "As Saturn goes around the Sun, sunlight falls on alternate faces of its tilted rings.",
+  "atmosphere": "Strong winds shape the cloud bands. A jet stream forms a hexagon around the north pole.",
+  "composition": "H₂, He; traces of CH₄",
+  "tempRef": "At 1 bar",
+  "facts": {
+    "rings": "Seen from the unlit side, the dense B ring looks dark because little sunlight passes through it.",
+    "density": "Saturn’s average density is lower than that of liquid water.",
+    "titan": "Titan has lakes and seas of liquid hydrocarbons beneath its orange haze."
+  }
+}

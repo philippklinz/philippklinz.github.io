@@ -1,0 +1,14 @@
+{
+  "type": "Planeta skalista",
+  "summary": "Jasna pokrywa chmur skrywa skalistą powierzchnię planety najbardziej podobnej rozmiarami do Ziemi.",
+  "body": "Wenus obraca się w kierunku przeciwnym do Ziemi.",
+  "orbit": "Jej orbita jest niemal kołowa, więc odległość od Słońca zmienia się nieznacznie w ciągu roku.",
+  "atmosphere": "Kropelki kwasu siarkowego tworzą chmury wysoko ponad gorącymi, gęstymi dolnymi warstwami atmosfery.",
+  "composition": "CO₂ (ok. 96,5%), N₂",
+  "tempRef": "Średnia na powierzchni",
+  "facts": {
+    "heat": "Gęsta atmosfera z CO₂ zatrzymuje tyle ciepła, że Wenus jest gorętsza od Merkurego.",
+    "rotation": "Jeden obrót względem gwiazd trwa dłużej niż okrążenie Słońca.",
+    "clouds": "Wiatr przy wierzchołkach chmur okrąża Wenus w około cztery ziemskie doby."
+  }
+}
