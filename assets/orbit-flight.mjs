@@ -30,30 +30,38 @@ export const marsSystem={radius:3396.19,gm:42828.4,day:88642.7,
   summit:[226.97*rad,17.34*rad], dawnMeridian:222.8*rad,
   departure:96, apoapsisAltitude:7500}; // flight seconds; km above the reference equator
 
+// Model reference radii (km) and central-body GM (km³/s²), without moons.
+// The Venus shader's unit sphere is its cloud deck, not the rocky surface.
+export const flightBodies={
+  sun:{radius:sunRadius,gm:132712440041.3}, mercury:mercurySystem,
+  venus:{radius:6120,gm:324858.592}, mars:marsSystem, jupiter:jupiterGravity,
+  saturn:{radius:60268,gm:37931206.23}, uranus:uranusSystem, neptune:neptuneSystem
+};
+
 export const defaultFlight = 'saturn';
 export const flights = {
-  sun: { number:'00', posterVersion:3, distance:solarOrbit, latitude:8, lens:.36,
+  sun: { number:'00', posterVersion:6, distance:solarOrbit, latitude:8, lens:.36,
     rate:Math.acos(1/solarOrbit)/encounter, encounter },
-  mercury: {number:'01', posterVersion:3, distance:mercuryDistance, polar:1, au:.38710, lens:.19,
+  mercury: {number:'01', posterVersion:6, distance:mercuryDistance, polar:1, au:.38710, lens:.19,
     rate:mercuryMotion*mercurySystem.dawnScale, sunrise:11, moons:[]},
   // For Venus the visible radius is the opaque cloud deck, not the rocky surface.
-  venus: { number:'02', posterVersion:3, distance:1.62, polar:1,
+  venus: { number:'02', posterVersion:6, distance:1.62, polar:1,
     au:.72333, latitude:9, lens:.235, rate:.0028, sunrise:6.5, roll:-.22,
     limbAngle:.20, edge:[.65,.72], pitch:[-.076,.035], moons:[] },
-  mars: { number:'04', posterVersion:4, distance:1.17, polar:3376.2/marsSystem.radius, au:1.52368, lens:.151,
+  mars: { number:'04', posterVersion:7, distance:1.17, polar:3376.2/marsSystem.radius, au:1.52368, lens:.151,
     rate:Math.sqrt(marsSystem.gm/(1.17*marsSystem.radius)**3), sunrise:10, moons:[] },
-  jupiter: { number:'05', posterVersion:6, distance:1.94, polar:66854/71492,
+  jupiter: { number:'05', posterVersion:10, distance:1.94, polar:66854/71492,
     au:5.20, latitude:-12, lens:.235, rate:.0034, sunrise:5.5, roll:-.115,
     limbAngle:-.286741317, edge:[.52,.74], pitch:[-.305,-.085],
      moons:jovianSatellites },
-  saturn: { number:'06', posterVersion:6, distance:3.25, polar:54364/60268,
+  saturn: { number:'06', posterVersion:9, distance:3.25, polar:54364/60268,
     au:9.58, latitude:24, lens:.26, rate:.0029, sunrise:6.5, roll:.155,
     limbAngle:.25, edge:[.71,.665], pitch:[-.122,-.013],
     moons:[[20.27,.04273,160,15.945], [8.74,.01267,166,4.518]] }, // Titan, Rhea
-  uranus: { number:'07', posterVersion:2, distance:uranusSystem.orbit, polar:24973/uranusSystem.radius,
+  uranus: { number:'07', posterVersion:5, distance:uranusSystem.orbit, polar:24973/uranusSystem.radius,
     au:19.2, latitude:72, lens:.194, rate:uranusSystem.dawnScale*uranusMotion, sunrise:9,
     limbAngle:-1.13, phase0:uranusSystem.startPhase, moons:[] },
-  neptune: { number:'08', posterVersion:5, distance:neptuneSystem.orbit, polar:24341/neptuneSystem.radius,
+  neptune: { number:'08', posterVersion:8, distance:neptuneSystem.orbit, polar:24341/neptuneSystem.radius,
     au:30.07, latitude:-17, lens:.26, rate:neptuneRate, sunrise:11, roll:-1.17,
     limbAngle:.28, limbOffset:[.928,.64], pitch:[.110,.344], moons:[] }
 };
@@ -245,6 +253,21 @@ function marsTransfer(){
     meanMotion:Math.sqrt(marsSystem.gm/(a*marsSystem.radius)**3)};
 }
 const marsEllipse=marsTransfer();
+
+// Fixed in the orbital plane, independent of camera attitude, aspect or
+// playback rate. Mars keeps its periapsis direction before and after the burn.
+export function flightChart(id){
+  const f=flights[id],initial=flightFrame(id,1,0),mars=id==='mars';
+  const x=mars?marsEllipse.peri:unit(initial.eye);
+  const normal=mars?olympus.axis:id==='mercury'?mercuryPass.axis:axes(f,0).north;
+  const y=unit(cross(normal,x));
+  const project=v=>[dot(v,x),dot(v,y)];
+  const start=project(initial.eye);
+  return {project,r:f.distance,start:Math.atan2(start[1],start[0]),body:flightBodies[id],
+    inclination:Math.acos(Math.max(-1,Math.min(1,normal[1])))/rad,
+    sun:initial.sun?[...project(initial.sun),dot(normal,initial.sun)]:null,
+    transfer:mars?{at:marsSystem.departure,a:marsEllipse.a,b:marsEllipse.b,e:marsEllipse.e}:null};
+}
 function marsEye(physical){
   const {epoch,peri,prograde,a,b,e,meanMotion}=marsEllipse;
   if(physical<=epoch)return turn(olympus.radial,olympus.axis,physical*flights.mars.rate).map(v=>v*flights.mars.distance);
@@ -362,8 +385,13 @@ export function flightFrame(id, aspect, seconds) {
   });
   const limbHeight=distance/(Math.max(t,.001)*sunRad);
   let sunlight=diskAbove(limbHeight);
-  for(const moon of moons)if(sunlight>0)sunlight*=moonTransmission(eye,sun,sunRad,moon);
-  const frame={eye,basis,sun,moons,lens:f.lens,polar:f.polar,sunRad,sunlight};
+  let occultor;
+  for(const [i,moon] of moons.entries())if(sunlight>0){
+    const through=moonTransmission(eye,sun,sunRad,moon);
+    sunlight*=through;
+    if(id==='jupiter' && through<1)occultor=jovianSatellites[i].name;
+  }
+  const frame={eye,basis,sun,moons,lens:f.lens,polar:f.polar,sunRad,sunlight,occultor};
   if(id==='jupiter'){
     // The light reaching a moon is independent of the light at the cockpit.
     frame.moonLight=moons.map((m,i)=>{

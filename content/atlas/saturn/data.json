@@ -1,0 +1,27 @@
+{
+  "radiusKm": 60268,
+  "polarRadiusKm": 54364,
+  "massKg": 5.68317e+26,
+  "densityGcm3": 0.6871,
+  "rotationH": 10.656,
+  "tiltDeg": 26.73,
+  "gravityMS2": 10.44,
+  "escapeKmS": 36.09,
+  "axisAU": 9.53668,
+  "ecc": 0.053862,
+  "inclDeg": 2.486,
+  "years": 29.4475,
+  "speedKmS": 9.68,
+  "moons": {
+    "count": 293,
+    "asOf": "2026-12-11",
+    "source": "moons"
+  },
+  "sources": [
+    "physical",
+    "orbit",
+    "sheet",
+    "saturn"
+  ],
+  "temperatureK": 134
+}

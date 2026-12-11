@@ -1,0 +1,62 @@
+{
+  "physical": {
+    "title": "Planetary Physical Parameters",
+    "url": "https://ssd.jpl.nasa.gov/planets/phys_par.html",
+    "publisher": "NASA/JPL"
+  },
+  "orbit": {
+    "title": "Approximate Positions of the Planets",
+    "url": "https://ssd.jpl.nasa.gov/planets/approx_pos.html",
+    "publisher": "NASA/JPL"
+  },
+  "moons": {
+    "title": "Planetary Satellite Discovery Circumstances",
+    "url": "https://ssd.jpl.nasa.gov/sats/discovery.html",
+    "publisher": "NASA/JPL"
+  },
+  "sheet": {
+    "title": "Planetary Fact Sheet",
+    "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/",
+    "publisher": "NASA"
+  },
+  "sun": {
+    "title": "Sun Facts",
+    "url": "https://science.nasa.gov/sun/facts/",
+    "publisher": "NASA"
+  },
+  "mercury": {
+    "title": "Mercury Facts",
+    "url": "https://science.nasa.gov/mercury/facts/",
+    "publisher": "NASA"
+  },
+  "venus": {
+    "title": "Venus Facts",
+    "url": "https://science.nasa.gov/venus/facts/",
+    "publisher": "NASA"
+  },
+  "mars": {
+    "title": "Mars Facts",
+    "url": "https://science.nasa.gov/mars/facts/",
+    "publisher": "NASA"
+  },
+  "jupiter": {
+    "title": "Jupiter Facts",
+    "url": "https://science.nasa.gov/jupiter/facts/",
+    "publisher": "NASA"
+  },
+  "saturn": {
+    "title": "Saturn Facts",
+    "url": "https://science.nasa.gov/saturn/facts/",
+    "publisher": "NASA"
+  },
+  "uranus": {
+    "title": "Uranus Facts",
+    "url": "https://science.nasa.gov/uranus/facts/",
+    "publisher": "NASA"
+  },
+  "neptune": {
+    "title": "Neptune Facts",
+    "url": "https://science.nasa.gov/neptune/facts/",
+    "publisher": "NASA"
+  }
+}

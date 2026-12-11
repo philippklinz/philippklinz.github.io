@@ -1,0 +1,14 @@
+{
+  "type": "Planeta skalista",
+  "summary": "Kratery uderzeniowe na najmniejszej planecie przechowują zapis dawnych zderzeń.",
+  "body": "Duże żelazne jądro zajmuje większą część promienia planety.",
+  "orbit": "Merkury porusza się najszybciej, gdy na swojej wydłużonej orbicie zbliża się do Słońca.",
+  "atmosphere": "Atomy wybite z powierzchni pokonują duże odległości, zanim się zderzą.",
+  "composition": "O, Na, H, He, K",
+  "tempRef": "Powierzchnia, maksimum w dzień",
+  "facts": {
+    "ice": "Przy biegunach lód przetrwał na dnie kraterów, do których nigdy nie dociera światło słoneczne.",
+    "day": "Od jednego południa do następnego mijają dwa lata merkuriańskie.",
+    "scarps": "Długie urwiska znaczą miejsca, w których skorupa sfałdowała się podczas stygnięcia i kurczenia planety."
+  }
+}

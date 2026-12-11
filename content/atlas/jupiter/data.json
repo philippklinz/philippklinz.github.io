@@ -1,0 +1,27 @@
+{
+  "radiusKm": 71492,
+  "polarRadiusKm": 66854,
+  "massKg": 1.898125e+27,
+  "densityGcm3": 1.3262,
+  "rotationH": 9.925,
+  "tiltDeg": 3.13,
+  "gravityMS2": 24.79,
+  "escapeKmS": 60.2,
+  "axisAU": 5.20289,
+  "ecc": 0.048386,
+  "inclDeg": 1.304,
+  "years": 11.8626,
+  "speedKmS": 13.07,
+  "moons": {
+    "count": 115,
+    "asOf": "2026-12-11",
+    "source": "moons"
+  },
+  "sources": [
+    "physical",
+    "orbit",
+    "sheet",
+    "jupiter"
+  ],
+  "temperatureK": 165
+}

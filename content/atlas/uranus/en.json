@@ -1,0 +1,14 @@
+{
+  "type": "Ice giant",
+  "summary": "Narrow, dark rings surround a pale blue-green planet whose spin axis lies nearly in its orbital plane.",
+  "body": "The term ice giant refers to the ingredients of its interior, not to an icy surface.",
+  "orbit": "Each pole takes a turn facing the Sun over the long Uranian year.",
+  "atmosphere": "Methane in the atmosphere absorbs red light more strongly than blue light.",
+  "composition": "H₂, He, CH₄",
+  "tempRef": "At 1 bar",
+  "facts": {
+    "tilt": "Near the poles, one winter night can last about 42 Earth years.",
+    "colour": "Voyager 2 is the only spacecraft to have flown past Uranus. It crossed the system in 1986.",
+    "rings": "The rings revealed themselves in 1977 by briefly blocking the light of a distant star."
+  }
+}

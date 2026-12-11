@@ -1,0 +1,14 @@
+{
+  "type": "Eisriese",
+  "summary": "Schmale dunkle Ringe umgeben einen blaugrünen Planeten, dessen Drehachse fast in der Bahnebene liegt.",
+  "body": "„Eisriese“ beschreibt die Bestandteile seines Inneren, keine vereiste Oberfläche.",
+  "orbit": "Im Laufe des langen Uranusjahres ist abwechselnd einer der Pole der Sonne zugewandt.",
+  "atmosphere": "Methan in der Atmosphäre absorbiert rotes Licht stärker als blaues.",
+  "composition": "H₂, He, CH₄",
+  "tempRef": "Bei 1 bar",
+  "facts": {
+    "tilt": "An den Polen kann eine einzige Winternacht rund 42 Erdenjahre dauern.",
+    "colour": "Voyager 2 ist die einzige Sonde, die an Uranus vorbeigeflogen ist. Sie durchquerte das System 1986.",
+    "rings": "Die Ringe verrieten sich 1977, als sie kurz das Licht eines fernen Sterns verdeckten."
+  }
+}

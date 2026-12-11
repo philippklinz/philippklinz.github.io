@@ -1,0 +1,14 @@
+{
+  "type": "Gas giant",
+  "summary": "Light zones and dark belts trace parallel bands of wind around the largest planet.",
+  "body": "Rapid rotation makes the equator bulge. Compare the equatorial and polar diameters below.",
+  "orbit": "Sunlight spreads over a larger area on the way out here. Its intensity falls with the square of the distance.",
+  "atmosphere": "Cloud layers hide the deep interior. Pressure and temperature rise as you descend.",
+  "composition": "H₂, He; traces of CH₄ and NH₃",
+  "tempRef": "At 1 bar",
+  "facts": {
+    "mass": "Jupiter has more than twice as much mass as all the other planets combined.",
+    "spot": "The Great Red Spot is a storm wider than Earth. Its outline changes over time.",
+    "ganymede": "Ganymede, Jupiter’s largest moon, is wider than Mercury."
+  }
+}

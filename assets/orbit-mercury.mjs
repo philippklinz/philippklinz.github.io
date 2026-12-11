@@ -86,14 +86,11 @@ void main(){
     disk=vec3(0.);
     if(h>low-margin)disk=visibleDisk(o,s,normalize(o+mid*s));
   }
-  // Full sunlight at 0.3871 AU is ~6.7 times as strong as at 1 AU.
-  // The stars fade out at 0.20 of full 1-AU sunlight (~3% of this disk).
-  float flux=clamp(disk.x,0.,1.),radiusRatio=solarRadius/.00465;
-  float stars=1.-sqrt(smoothstep(0.,.20,flux*radiusRatio*radiusRatio));
-  // RGBA8: compand the small slivers, then store the night-sky gain and the
-  // visible photocentre in solar radii (up, sideways; 128 is exactly zero).
+  float flux=clamp(disk.x,0.,1.);
+  // RGBA8: compand the small slivers. BA stores the visible photocentre
+  // in solar radii (up, sideways; 128 is exactly zero).
   vec2 centre=disk.yz/max(flux,1.e-8);
-  gl_FragColor=vec4(sqrt(flux),stars,(128.+127.*centre)/255.);
+  gl_FragColor=vec4(sqrt(flux),0.,(128.+127.*centre)/255.);
 }`;
 export const mercuryFragment=mercuryTerrain+`
 uniform sampler2D loi,starMeter;
@@ -111,7 +108,7 @@ void main(){
   vec4 meter=texture2D(starMeter,vec2(.5));
   float hit;
   float land=surfaceHit(o,d,.55*pixel,hit);
-  vec3 col=vec3(.004,.005,.008)+celestialLight(meter.g,meter.g);
+  vec3 col=exposedSky(meter.r*meter.r,dot(ray,sol));
   float disk=1.-smoothstep(solarRadius-.5*pixel,solarRadius+.5*pixel,sd);
   float r=min(1.,sd/solarRadius),photosphere=.91+.09*sqrt(1.-r*r);
   col=mix(col,vec3(1.,.992,.959)*photosphere,disk);
@@ -128,10 +125,11 @@ void main(){
     vec2 grit=n.xz*2300.+n.y*vec2(1599.,-2141.);
     float graininess=.07*noise(grit)+.035*noise(grit*4.3);
     float regolith=(.073+.74*pow(reflectance(ll),1.25))*(1.+graininess);
-    // A little photographic lift keeps the night ground legible. The large
-    // soft-edged ground shadows come from the finite Sun and terrain skyline.
-    float fill=(.004+.028*smoothstep(-.55,.09,dot(n,light)))*clamp(1.+2.8*dot(normal-n,light)-.8*max(0.,skyline),.48,1.42);
-    vec3 rock=pow(vec3(1.,.945,.879)*regolith*(fill+1.44*lit*direct),vec3(1./2.2));
+    vec3 material=vec3(1.,.945,.879)*regolith,rock;
+    if(cinematicView>.5){
+      float fill=(.004+.028*smoothstep(-.55,.09,dot(n,light)))*clamp(1.+2.8*dot(normal-n,light)-.8*max(0.,skyline),.48,1.42);
+      rock=cinematicColour(pow(material*(fill+1.44*lit*direct),vec3(1./2.2)));
+    }else rock=reflected(material,lit*direct);
     col=mix(col,rock,land);
   }
   // Scattering happens in the optics, so it can spill across the foreground rim.

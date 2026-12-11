@@ -1,0 +1,14 @@
+{
+  "type": "Gazowy olbrzym",
+  "summary": "Szerokie pierścienie z cząstek lodu otaczają Saturna w płaszczyźnie jego równika.",
+  "body": "Mała średnia gęstość świadczy o dużym udziale lekkich pierwiastków we wnętrzu Saturna.",
+  "orbit": "W miarę obiegu Słońca światło pada na przemian na obie strony nachylonych pierścieni.",
+  "atmosphere": "Silne wiatry kształtują pasma chmur. Prąd strumieniowy wokół bieguna północnego tworzy sześciokąt.",
+  "composition": "H₂, He; ślady CH₄",
+  "tempRef": "Przy 1 bar",
+  "facts": {
+    "rings": "Od strony nieoświetlonej gęsty pierścień B wygląda ciemno, bo przepuszcza niewiele światła.",
+    "density": "Średnia gęstość Saturna jest mniejsza niż gęstość ciekłej wody.",
+    "titan": "Pod pomarańczową mgłą Tytana leżą jeziora i morza ciekłych węglowodorów."
+  }
+}

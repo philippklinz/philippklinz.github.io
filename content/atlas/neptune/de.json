@@ -1,0 +1,14 @@
+{
+  "type": "Eisriese",
+  "summary": "Helle Streifen hoher Wolken werfen Schatten auf eine tiefere blaue Wolkenschicht.",
+  "body": "Obwohl Neptun kleiner ist als Uranus, hat er mehr Masse.",
+  "orbit": "Sonnenlicht braucht mehr als vier Stunden, um Neptun zu erreichen.",
+  "atmosphere": "Hoch in der kalten Atmosphäre kann Methan zu Kristallen gefrieren.",
+  "composition": "H₂, He, CH₄",
+  "tempRef": "Bei 1 bar",
+  "facts": {
+    "clouds": "Hohe Wolken fangen das erste Sonnenlicht ein, während die Schicht darunter noch im Schatten liegt.",
+    "orbit": "2011 vollendete Neptun seinen ersten Umlauf seit der Entdeckung im Jahr 1846.",
+    "triton": "Triton umläuft Neptun entgegen dessen Drehrichtung – ein Hinweis darauf, dass er eingefangen wurde."
+  }
+}

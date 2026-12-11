@@ -1,0 +1,27 @@
+{
+  "radiusKm": 6051.8,
+  "polarRadiusKm": 6051.8,
+  "massKg": 4.86731e+24,
+  "densityGcm3": 5.243,
+  "rotationH": -5832.43,
+  "tiltDeg": 177.36,
+  "gravityMS2": 8.87,
+  "escapeKmS": 10.36,
+  "axisAU": 0.723336,
+  "ecc": 0.006777,
+  "inclDeg": 3.395,
+  "years": 0.615197,
+  "speedKmS": 35.02,
+  "moons": {
+    "count": 0,
+    "asOf": "2026-12-11",
+    "source": "moons"
+  },
+  "sources": [
+    "physical",
+    "orbit",
+    "sheet",
+    "venus"
+  ],
+  "temperatureK": 737
+}

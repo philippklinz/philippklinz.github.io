@@ -1,0 +1,12 @@
+{
+  "type": "Stern · G2 V",
+  "summary": "Ein naher Stern füllt das Fenster. Seine scheinbare Oberfläche ist eine Schicht leuchtenden Plasmas: die Photosphäre.",
+  "body": "Die Sonne rotiert nicht überall gleich schnell. Am Äquator dreht sie sich schneller als an den Polen.",
+  "orbit": "Die Sonne nimmt das ganze Sonnensystem auf ihrer Bahn um das Zentrum der Milchstraße mit.",
+  "atmosphere": "Magnetfelder führen leuchtendes Plasma über der sichtbaren Oberfläche. Der Flug führt durch einen Bogen aus diesem Material.",
+  "facts": {
+    "spots": "Sonnenflecken wirken dunkel, weil Magnetfelder den Wärmetransport bremsen. Die Flecken leuchten trotzdem.",
+    "fusion": "Tief im Kern verschmilzt Wasserstoff zu Helium. Ein Teil der Masse wird zu Energie.",
+    "corona": "Bei einer totalen Sonnenfinsternis verdeckt der Mond die Photosphäre. Dadurch wird die viel lichtschwächere Korona sichtbar."
+  }
+}

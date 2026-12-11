@@ -1,0 +1,14 @@
+{
+  "type": "Rocky planet",
+  "summary": "A bright blanket of clouds hides the rocky surface of Earth’s nearest twin in size.",
+  "body": "Venus turns in the opposite direction to Earth.",
+  "orbit": "Its orbit is close to circular; the solar distance changes little over a year.",
+  "atmosphere": "Sulfuric acid droplets form clouds high above the hot, dense lower atmosphere.",
+  "composition": "CO₂ (~96.5%), N₂",
+  "tempRef": "Surface mean",
+  "facts": {
+    "heat": "Its thick CO₂ atmosphere traps enough heat to make Venus hotter than Mercury.",
+    "rotation": "Venus takes longer to turn once relative to the stars than to orbit the Sun.",
+    "clouds": "Cloud-top winds can circle Venus in about four Earth days."
+  }
+}

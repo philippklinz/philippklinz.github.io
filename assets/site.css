@@ -5,6 +5,7 @@
   --mo-mono: "Liberation Mono Web", "Liberation Mono", monospace;
   --mo-bg: #0c0d0e;
   --mo-surface: #151a1a;
+  --window-surface: rgb(14 18 18 / .76);
   --mo-text: #dfdfcf;
   --mo-text-strong: #f3eddb;
   --file-subhead: #adc9dc;
@@ -28,7 +29,9 @@ a:is(:hover, :focus-visible) { color: var(--mo-accent-active); }
 button, summary, a { touch-action: manipulation; }
 ::selection { color: #161710; background: var(--mo-accent); }
 .orbit-body {
-  --controls-bottom: max(clamp(.75rem, 3.4svh, 2.2rem), env(safe-area-inset-bottom));
+  --hud-edge-y: max(clamp(.75rem, 3.4svh, 2.2rem), env(safe-area-inset-top), env(safe-area-inset-bottom));
+  --hud-edge-right: max(var(--gutter), env(safe-area-inset-right));
+  --controls-bottom: var(--hud-edge-y);
   --control-height: 3.25rem;
   --control-inset: 3px;
   --orbit-line: 3px;
@@ -54,6 +57,63 @@ html:not(.orbit-boot) .orbit-scene:not(.is-managed, :has(picture:target)) pictur
 #look-surface { position: fixed; inset: 0; z-index: 0; cursor: grab; touch-action: pinch-zoom; user-select: none; }
 #look-surface.dragging { cursor: grabbing; }
 #look-surface:focus-visible { outline-offset: -3px; }
+#flight-instruments {
+  position: fixed; z-index: 1;
+  inset-block-start: var(--hud-edge-y);
+  inset-inline-end: var(--hud-edge-right);
+  inline-size: min(21rem, 32vw); max-block-size: calc(100dvh - var(--controls-space) - var(--hud-edge-y));
+  display: flex; flex-direction: column;
+  font: .88rem/1.45 var(--mo-font);
+}
+#flight-instruments header, .atlas-nav, .atlas-flight { padding: .36rem .7rem; }
+#flight-instruments header { display: flex; align-items: baseline; justify-content: space-between; gap: .5rem; }
+#flight-instruments header strong { font: bold 1.05rem var(--mo-mono); color: var(--mo-text-strong); }
+#flight-instruments small { color: var(--mo-muted); }
+#flight-instruments button { background: transparent; color: var(--mo-accent); font: inherit; border: 0; cursor: pointer; min-height: 2rem; }
+#flight-instruments [data-close] {
+  position: relative; align-self: stretch; min-height: 0; min-width: 2rem; padding: 0;
+  color: inherit; font-size: 1.15em; line-height: 1; text-align: end;
+}
+/* Extend the hit area without making the shared label strip taller. */
+#flight-instruments [data-close]::after { content: ""; position: absolute; inset: -.32rem 0; }
+#flight-instruments button:hover { text-decoration: underline; }
+#flight-instruments button:focus-visible { outline-offset: -2px; }
+.atlas-nav { display: flex; justify-content: space-between; align-items: center; gap: .4rem; border-block: 1px solid var(--mo-border); }
+.atlas-nav, .atlas-flight { font: .75rem/1.4 var(--mo-mono); font-variant-numeric: tabular-nums; color: var(--instrument); }
+#flight-instruments .atlas-nav button { border: 1px solid var(--mo-border); min-width: 2.3rem; font-size: 1.1rem; }
+.atlas-content { overflow: auto; overscroll-behavior: contain; min-height: 0; padding: 0 .8rem .5rem; }
+.atlas-content p { margin: .6rem 0; }
+.atlas-content dl { display: grid; grid-template-columns: minmax(0,1.1fr) minmax(0,1fr); gap: .20rem .55rem; margin: .55rem 0; }
+.atlas-content dt { color: var(--mo-muted); }
+.atlas-content dd { margin: 0; text-align: end; font-variant-numeric: tabular-nums; }
+.atlas-almanac { border-block-start: 1px solid var(--mo-border); padding-top: .55rem; }
+.atlas-almanac strong, .atlas-almanac small { color: var(--instrument); font: .75rem var(--mo-mono); }
+.atlas-almanac small { float: right; }
+.atlas-sources { font-size: .79rem; margin-block-start: .4rem; }
+.atlas-sources summary { cursor: pointer; color: var(--mo-muted); }
+.atlas-sources ul { padding-inline-start: 1.25rem; }
+.atlas-flight { white-space: pre-line; border-block-start: 1px solid var(--mo-border); }
+.nav-scope { margin-top: .65rem; border: 1px solid var(--mo-border); color: var(--mo-accent); background: var(--mo-bg); font: .7rem/1.4 var(--mo-mono); }
+.nav-scope svg { display: block; width: 100%; }
+.nav-scope text { font: 9px var(--mo-mono); fill: currentColor; }
+.scope-rail { display: flex; justify-content: space-between; padding: .3rem .5rem; border-block-end: 1px solid var(--mo-border); }
+.scope-rail:last-child { border-bottom: 0; border-top: 1px solid var(--mo-border); }
+.scope-signal { color: var(--instrument); }
+.scope-signal i { display: inline-block; width: .5em; height: .5em; border-radius: 50%; background: currentColor; }
+.scope-key { display: flex; flex-wrap: wrap; gap: .25rem .75rem; color: var(--instrument); font: .72rem/1.4 var(--mo-mono); }
+.atlas-content .scope-elements { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .32rem .75rem; }
+.scope-elements > div { border-block-start: 1px solid var(--mo-border); padding-top: .2rem; }
+.scope-elements dt { font-size: .73rem; }
+.scope-elements dt b { color: var(--instrument); font-family: var(--mo-mono); }
+.scope-elements dd { text-align: start; color: var(--mo-accent); font: .86rem/1.4 var(--mo-mono); }
+@media (prefers-reduced-motion: no-preference) {
+  [data-signal="live"] :is(.scope-lock,.scope-signal i) { animation: scope-pulse 2.4s ease-in-out infinite; }
+}
+@keyframes scope-pulse { 50% { opacity: .4; } }
+@media (max-width: 760px) {
+  #flight-instruments { inline-size: min(21rem, calc(100% - var(--gutter) - var(--hud-edge-right))); max-block-size: min(58dvh, calc(100dvh - var(--controls-space) - var(--hud-edge-y))); }
+}
+@media print { #flight-instruments { display: none; } }
 .look-drag #main { z-index: 1; pointer-events: none; }
 .look-drag :is(.hud-caption,.hud-grid > .corners) { pointer-events: auto; }
 .skip-link {
@@ -107,7 +167,7 @@ summary::-webkit-details-marker { display: none; }
 .corners {
   --notch: var(--mo-border-strong);
   position: relative; min-width: 0; border: 1px solid var(--mo-border);
-  background: rgb(14 18 18 / .84);
+  background: var(--window-surface);
 }
 .corners::before, .corners::after {
   content: ""; position: absolute; pointer-events: none; z-index: 1; inset: -1px;
@@ -210,7 +270,7 @@ summary::-webkit-details-marker { display: none; }
 
 .footer {
   position: fixed; z-index: 2; inset-block-end: var(--controls-bottom);
-  inset-inline-end: max(var(--gutter), env(safe-area-inset-right));
+  inset-inline-end: var(--hud-edge-right);
   inline-size: max-content; max-inline-size: calc(100% - var(--gutter) - var(--gutter));
 }
 .control-hud {
@@ -238,7 +298,7 @@ summary::-webkit-details-marker { display: none; }
   color: var(--mo-text); font: inherit; text-align: start; cursor: pointer;
 }
 .control-hud > :is(button,details):not([hidden]) ~ details { border-inline-start: 1px solid var(--mo-border); }
-.control-hud .module-label { margin: 0; padding-inline: .48rem; }
+.footer-trigger > .module-label { margin: 0; padding-inline: .48rem; }
 .control-value {
   flex: 1; display: flex; align-items: center; justify-content: space-between; gap: .4rem;
   padding: .32rem .48rem; font: .74rem/1.3 var(--mo-mono); text-transform: uppercase;
@@ -270,12 +330,10 @@ summary::-webkit-details-marker { display: none; }
 .settings-panel {
   --setting-inset: .55rem;
   inline-size: min(16rem, calc(100vw - var(--gutter) - var(--gutter)));
+  padding: 0;
   font: .78rem/1.35 var(--mo-mono);
 }
-.settings-heading {
-  padding: .3rem var(--setting-inset); color: var(--rail-ink); background: #d1d0be;
-  text-transform: uppercase; font-weight: 700; letter-spacing: .06em;
-}
+.settings-rows { padding: 0 .2rem .2rem; }
 .setting-row {
   display: flex; justify-content: space-between; align-items: center; gap: .5rem;
   inline-size: 100%; min-block-size: 2.75rem; padding: 0; padding-inline-start: var(--setting-inset); text-align: start;
@@ -348,16 +406,15 @@ button.setting-row { padding-inline-end: var(--setting-inset); }
   .index-module .module-label, .index-scale { display: none; }
   .hero-tabs { grid-template-columns: repeat(2,minmax(0,1fr)); padding: 3px; }
   .hero-tabs a { justify-content: flex-start; min-width: 0; min-height: 2.5rem; padding: .3rem .4rem; gap: .4rem; font-size: .8rem; overflow-wrap: anywhere; }
-  .hero-panels { background: rgb(12 16 16 / .92); }
   .hud-caption { text-shadow: 0 1px 4px #000; }
 }
 @media (max-width: 580px) {
-  .footer { inset-inline: var(--gutter); inline-size: auto; max-inline-size: var(--stack-max); }
+  .footer { inline-size: min(var(--stack-max), calc(100% - var(--gutter) - var(--hud-edge-right))); }
   .control-hud { --readout-track: minmax(max-content, 1fr); }
 }
 @media (max-width: 430px) {
   #orbit-picker .footer-options { inset-inline: 0 auto; }
-  .control-hud .module-label { padding-inline: .25rem; font-size: .62rem; letter-spacing: .045em; }
+  .footer-trigger > .module-label { padding-inline: .25rem; font-size: .62rem; letter-spacing: .045em; }
   .control-value { justify-content: flex-start; gap: .3rem; padding-inline: .25rem; font-size: .68rem; letter-spacing: 0; }
   #content-toggle .control-value { min-inline-size: 10ch; }
   .hud-caption { gap: .45rem; }
@@ -372,13 +429,16 @@ button.setting-row { padding-inline-end: var(--setting-inset); }
 }
 @media (max-width: 345px) {
   .control-hud { --control-inset-inline: 2px; }
-  .control-hud .module-label, .control-value { padding-inline: .125rem; }
+  .footer-trigger > .module-label, .control-value { padding-inline: .125rem; }
   .hero-tabs a { gap: .25rem; padding-inline: .25rem; }
 }
 @media screen and (max-width: 760px) and (max-height: 30rem) {
   .hero.is-enhanced { --caption-height: 1.75rem; }
   .hero.is-enhanced .hero-tabs { display: flex; overflow-x: auto; }
   .hero.is-enhanced .hero-tabs a { flex: 1 0 auto; white-space: nowrap; }
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  :root { --window-surface: #0e1212; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

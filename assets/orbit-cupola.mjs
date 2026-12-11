@@ -1,3 +1,5 @@
+import {lightingGLSL} from './orbit-light.mjs';
+
 // Optional foreground pass for the owner's baked Blender export. Metres in
 // glTF cabin space: eye at the origin, +X right, +Y up, -Z through the round
 // window. No external glTF resources, scene graph library or second canvas.
@@ -91,6 +93,7 @@ void main(){
 }`;
 const fragment=`
 precision highp float;
+${lightingGLSL}
 varying vec3 pos,N,paint;
 varying vec4 T;
 varying vec2 tex;
@@ -109,11 +112,12 @@ void main(){
   vec3 albedo=paint*base;
   float metal=finish.x,gloss=mix(120.,8.,finish.y);
   vec3 f0=mix(vec3(.045),albedo,metal);
-  float wrap=.34+.66*max(dot(n,cabin),0.),sun=max(dot(n,lightDir),0.)*illumination;
+  float wrap=.34+.66*max(dot(n,cabin),0.),sun=max(dot(n,lightDir),0.)*illumination*mix(solarFlux,1.,cinematicView);
   vec3 colour=albedo*(1.-.52*metal)*(vec3(.25,.28,.31)+vec3(.53,.46,.38)*wrap+vec3(.90,.82,.71)*sun);
   colour+=f0*(.13*wrap+.50*pow(max(dot(n,normalize(v+cabin)),0.),gloss)*wrap
                +1.4*pow(max(dot(n,normalize(v+lightDir)),0.),gloss)*sun);
-  gl_FragColor=vec4(pow(max(colour,vec3(0.)),vec3(1./2.2)),1.);
+  colour=max(colour,vec3(0.));
+  gl_FragColor=vec4(cinematicView>.5?cinematicColour(pow(colour,vec3(1./2.2))):displayLight(colour),1.);
 }`;
 
 async function decodeNormal(bytes){
@@ -143,10 +147,11 @@ export async function loadCupola(gl,{program,buffer,texture,filter},signal){
     map:maps[p.image]??maps[0],relief:p.image==null?0:p.scale,base:p.base,metal:p.metal,rough:p.rough
   }));
   const sizes=[3,3,2,3,4],l=pass.loc;
-  return {lens:cupolaLens,draw(f,guide,head,aspect){
+  return {lens:cupolaLens,draw(f,guide,head,aspect,flux,cinematic){
     const worldSun=f.sun??f.eye.map(v=>-v/Math.hypot(...f.eye));
     const project=i=>guide[i]*worldSun[0]+guide[i+1]*worldSun[1]+guide[i+2]*worldSun[2];
     gl.useProgram(pass.prog);gl.uniformMatrix3fv(l.head,false,head??identity);
+    gl.uniform1f(l.solarFlux,flux);gl.uniform1f(l.cinematicView,cinematic);
     gl.uniform1f(l.aspect,aspect);gl.uniform1f(l.lens,f.lens);
     gl.uniform3f(l.lightDir,project(0),project(3),-project(6));
     gl.uniform1f(l.illumination,f.sunlight??1);gl.uniform1i(l.detail,7);gl.activeTexture(gl.TEXTURE7);

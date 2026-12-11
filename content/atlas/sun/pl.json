@@ -1,0 +1,12 @@
+{
+  "type": "Gwiazda typu G2 V",
+  "summary": "Pobliska gwiazda wypełnia okno. Jej pozorna powierzchnia to warstwa świecącej plazmy: fotosfera.",
+  "body": "Słońce obraca się z różną prędkością: równik obraca się szybciej niż bieguny.",
+  "orbit": "Słońce wraz z całym Układem Słonecznym obiega centrum Drogi Mlecznej.",
+  "atmosphere": "Pola magnetyczne kierują świecącą plazmą nad widoczną powierzchnią. Trasa lotu przecina łuk z tej materii.",
+  "facts": {
+    "spots": "Plamy słoneczne wydają się ciemne, ponieważ pola magnetyczne utrudniają transport ciepła. Same plamy nadal świecą.",
+    "fusion": "Głęboko w jądrze wodór łączy się w hel. Część masy zamienia się w energię.",
+    "corona": "Podczas całkowitego zaćmienia Księżyc zasłania fotosferę, odsłaniając znacznie słabszą koronę."
+  }
+}

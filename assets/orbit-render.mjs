@@ -7,6 +7,7 @@ import { marsFragment, marsMeterFragment } from './orbit-mars.mjs';
 import { mercuryFragment, mercuryMeterFragment } from './orbit-mercury.mjs';
 import { createJovianView } from './orbit-jovian-view.mjs';
 import { celestialLightGLSL, createCelestialSky } from './orbit-sky.mjs';
+import { relativeSun } from './orbit-light.mjs';
 
 // All bodies share one camera, one distant light, and distances in planet radii.
 // Analytic ray intersections avoid polygon silhouettes even at very close range.
@@ -128,8 +129,10 @@ vec3 ringView(vec3 behind,vec3 ray,vec3 ring,float tau,float sunlight){
   // Weak fill from Saturn depends on the illuminated hemisphere seen by the
   // particles and the planet's apparent area. Gaps contribute no ring light.
   float planetPhase=.5+.5*dot(normalize(ring),sol);
-  float fill=(.045+.18*planetPhase/dot(ring,ring))*(1.-through);
-  return behind*through+ice*(sunlight*direct+fill);
+  float opacity=1.-through;
+  float fill=.18*planetPhase/dot(ring,ring);
+  if(cinematicView>.5)return behind*through+cinematicColour(ice*(sunlight*direct+(.045+fill)*opacity));
+  return behind*through+opacity*reflected(ice,sunlight*direct/max(.00001,opacity)+fill);
 }
 void satellite(vec4 body,vec3 tint,vec3 ray,float pixel,inout vec3 col,inout float depth){
   vec3 delta=body.xyz-eye;
@@ -141,8 +144,10 @@ void satellite(vec4 body,vec3 tint,vec3 ray,float pixel,inout vec3 col,inout flo
   float z=sqrt(max(0.,body.w*body.w-impact*impact)); vec3 n=normalize(side-ray*z);
   float hit,h,along; planetRay(body.xyz,sol,hit,h,along);
   float light=along>0. ? smoothstep(-.004,.004,h) : 1.;
-  float bounce=.21*max(dot(n,normalize(-body.xyz)),0.);
-  vec3 rock=tint*(.13+bounce+1.08*max(0.,dot(n,sol))*light);
+  float bounce=.5*(.5+.5*dot(normalize(body.xyz),sol))*max(dot(n,normalize(-body.xyz)),0.)/dot(body.xyz,body.xyz);
+  float direct=max(0.,dot(n,sol))*light;
+  vec3 rock=cinematicView>.5?cinematicColour(tint*(.13+.21*max(dot(n,normalize(-body.xyz)),0.)+1.08*direct))
+                              :reflected(tint,bounce+direct);
   col=mix(col,rock,mask); depth=t-z;
 }
 // In visible light Venus has a continuous ivory cloud deck. The stronger
@@ -164,10 +169,10 @@ vec3 venusView(vec3 ray,float pixel,float t,float h,float ground,float sd,float 
   vec3 through=exp(-tau*vec3(.82,1.,1.27));
   float forwardScatter=exp(-3.7*sd);
   vec3 tangentPoint=eye-dot(eye,ray)*ray;
-  float hazeLight=.06+.94*smoothstep(-.15,.045,dot(tangentPoint,sol));
-  vec3 pearl=mix(vec3(.37,.41,.46),vec3(1.,.91,.74),forwardScatter)*hazeLight;
-  // Expose for daylight once 3% of the photosphere clears the opaque clouds.
-  vec3 sky=vec3(.009,.012,.016)+exposedSky(smoothstep(0.,.03,directSun),0.);
+  float hazeLight=smoothstep(-.10,.045,dot(tangentPoint,sol));
+  vec3 tint=mix(vec3(.37,.41,.46),vec3(1.,.91,.74),forwardScatter);
+  vec3 pearl=cinematicView>.5?tint*(.06+.94*smoothstep(-.15,.045,dot(tangentPoint,sol))):reflected(tint,hazeLight);
+  vec3 sky=exposedSky(directSun,dot(ray,sol));
   vec3 col=sky*through+pearl*(1.-exp(-tau));
   // A cloud-exposed camera clips the white photosphere. Only attenuation
   // along the grazing ray can reveal some of its natural limb darkening.
@@ -176,9 +181,12 @@ vec3 venusView(vec3 ray,float pixel,float t,float h,float ground,float sd,float 
   col+=disk*min(sun,vec3(1.));
   if(ground>0.){
     vec3 n=normalize(eye+t*ray);
-    float mu=dot(n,sol), dusk=exp(-10.*max(-mu,0.));
-    float light=.004+.18*dusk+.81*max(mu,0.);
-    vec3 deck=1.055*pow(venusClouds(n)*light,vec3(1./2.4))-.055;
+    float mu=dot(n,sol);
+    vec3 clouds=venusClouds(n),deck;
+    if(cinematicView>.5){
+      float light=.004+.18*exp(-10.*max(-mu,0.))+.81*max(mu,0.);
+      deck=cinematicColour(1.055*pow(clouds*light,vec3(1./2.4))-.055);
+    }else deck=reflected(clouds,duskLight(mu)+.81*max(mu,0.));
     float rim=exp(360.*min(h,0.))*(.50+.48*forwardScatter);
     col=mix(col,mix(deck,pearl,rim),ground);
   }
@@ -191,12 +199,7 @@ float giantRimLight(vec3 ray){
   vec3 radial=d-axis*dot(d,axis);
   vec3 azimuth=radial/max(length(radial),1.e-6);
   float arc=smoothstep(0.,.20,dot(azimuth,normalize(sol*scale)));
-  if(saturn>.5)return arc;
-  // From Jupiter's close orbit even the projected sunward arc can be in
-  // darkness. At the true tangent point dot(point, o) = 1 on the unit sphere.
-  float k=1./length(o);
-  vec3 tangent=k*axis+sqrt(1.-k*k)*azimuth;
-  return arc*smoothstep(0.,.04,dot(normalize(tangent*scale),sol));
+  return arc*smoothstep(-.012,.04,tangentSun(eye,ray,sol,polar));
 }
 void main(){
   vec2 screen=(2.*gl_FragCoord.xy-viewport)/viewport.y;
@@ -221,9 +224,9 @@ void main(){
     float tr=-eye.y/sol.y;
     if(tr>0.)transmitted*=exp(-ringDensity(length(eye.xz+tr*sol.xz),.001)/abs(sol.y));
   }
-  // At Jupiter's daylight exposure the stars disappear completely.
-  vec3 col=vec3(.021,.024,.028)+exposedSky(transmitted,saturn>.5 ? .15 : 0.);
-  col+=gold*(.18+.31*key)*air*rimLight;
+  vec3 col=exposedSky(transmitted,dot(ray,sol));
+  vec3 haze=(cinematicView>.5?gold*(.18+.31*key):reflected(gold,.18+.31*key))*rimLight;
+  col+=haze*air;
   col=mix(col,vec3(1.,.988,.90),disk);
   float depth=1.e5;
   if(saturn>.5){
@@ -237,15 +240,24 @@ void main(){
       float ringT=-p.y/sol.y;
       if(ringT>.001) shade=exp(-ringDensity(length(p.xz+ringT*sol.xz),.001)/max(.08,abs(sol.y)));
     }
-    // Keep Jupiter's dark cloud tops near black; the belts gain contrast
-    // as their own local Sun rises, independently of light at the spacecraft.
-    float twilight=saturn>.5 ? .060+.32*smoothstep(-.86,-.13,mu)+.23*smoothstep(-.37,.12,mu)
-                             : .004+.606*smoothstep(-.018,.42,mu);
-    vec3 face=albedo(p)*(twilight + .96*sqrt(max(mu,0.))*shade)*vec3(1.,.96,.91);
+    vec3 material=albedo(p)*vec3(1.,.96,.91),face;
     float inside=max(0.,-h);
-    float faceRim=saturn>.5 ? rimLight : min(rimLight,smoothstep(0.,.04,mu));
-    face+=gold*(.08+.12*key)*exp(-inside*33.)*faceRim;
-    face=mix(face,vec3(1.,.854,.584),(.43+.46*key)*exp(-inside*255.)*faceRim);
+    float faceRim=min(rimLight,smoothstep(-.012,.04,mu));
+    vec3 rimColour=vec3(1.,.854,.584);
+    float rimMix=(.43+.46*key)*exp(-inside*255.)*faceRim;
+    if(cinematicView>.5){
+      float twilight=saturn>.5 ? .060+.32*smoothstep(-.86,-.13,mu)+.23*smoothstep(-.37,.12,mu)
+                               : .004+.606*smoothstep(-.018,.42,mu);
+      // Soft fill across Jupiter's night clouds, tapering out at sunrise.
+      if(saturn<.5)twilight+=(.080+.035*smoothstep(-1.,0.,mu))*(1.-smoothstep(-.04,.18,mu));
+      face=material*(twilight+.96*sqrt(max(mu,0.))*shade);
+      face+=gold*(.08+.12*key)*exp(-inside*33.)*faceRim;
+      face=cinematicColour(mix(face,rimColour,rimMix));
+    }else{
+      face=reflected(material,duskLight(mu)+max(mu,0.)*shade);
+      face+=reflected(gold,.08+.12*key)*exp(-inside*33.)*faceRim;
+      face=mix(face,reflected(rimColour,1.),rimMix);
+    }
     col=mix(col,face,ground);depth=t;
   }
   if(saturn>.5 && abs(ray.y)>.0001){
@@ -298,7 +310,7 @@ export function createSolarRenderer(canvas) {
       if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(prog));
     }catch(e){gl.deleteProgram(prog);throw e;}
     programs.push(prog);
-    return {prog,loc:Object.fromEntries(['viewport','eye','camera','lens','time','grain','celestialMap','deepNight',...names].map(k=>[k,gl.getUniformLocation(prog,k)]))};
+    return {prog,loc:Object.fromEntries(['viewport','eye','camera','lens','time','grain','celestialMap','deepNight','solarFlux','cinematicView',...names].map(k=>[k,gl.getUniformLocation(prog,k)]))};
   }
   try {
     function buffer(target,data){
@@ -459,7 +471,7 @@ export function createSolarRenderer(canvas) {
       }
       return cupolaLoad;
     }
-    return {dispose,maxSide,prepare,loadMaps,prepareCupola,get hasCupola(){return !!cupola;},draw(id,width,height,seconds,look=null,seated=false){
+    return {dispose,maxSide,prepare,loadMaps,prepareCupola,get hasCupola(){return !!cupola;},draw(id,width,height,seconds,look=null,seated=false,mode='cinematic'){
       if(!Object.hasOwn(flights,id))throw Error('Unknown flight');
       if(canvas.width!==width || canvas.height!==height){canvas.width=width;canvas.height=height;}
       const aspect=width/height,f=flightFrame(id,aspect,seconds),guide=f.basis;
@@ -467,6 +479,8 @@ export function createSolarRenderer(canvas) {
       if(look)f.basis=composeBasis(f.basis,look);
       if(sky.draw(id,f,width,height))active=null;
       const loc=prepare(id),deep=diffuseExposure(id,seconds,f);
+      const flux=id==='sun'?0:relativeSun(flights[id].au),cinematic=Number(mode!=='real');
+      gl.uniform1f(loc.solarFlux,flux);gl.uniform1f(loc.cinematicView,cinematic);
       gl.uniform1f(loc.deepNight,deep);
       const rocky=id==='mercury' || id==='mars';
       if(rocky)meterTerrain(f,id);
@@ -490,7 +504,7 @@ export function createSolarRenderer(canvas) {
         }
       }
       gl.drawArrays(gl.TRIANGLES,0,3);
-      if(id==='jupiter'){jovianView(f,width,height,deep);gl.useProgram(active.prog);}
+      if(id==='jupiter'){jovianView(f,width,height,deep,flux,cinematic);gl.useProgram(active.prog);}
       if(id==='sun' && f.eruption[0]>0 && f.eruption[3]>0){
         active=threads;gl.useProgram(threads.prog);
         const l=threads.loc;cameraUniforms(l,f,width,height);activeRegionUniforms(l,f);
@@ -505,7 +519,7 @@ export function createSolarRenderer(canvas) {
         gl.disable(gl.BLEND);gl.disableVertexAttribArray(1);
       }
       if(seated && cupola){
-        cupola.draw(f,guide,look,aspect);
+        cupola.draw(f,guide,look,aspect,id==='sun'?1:flux,cinematic);
         active=null; // next flight pass rebinds the full-screen triangle
       }
       return f;

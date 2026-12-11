@@ -1,0 +1,14 @@
+{
+  "type": "Rocky planet",
+  "summary": "Impact craters preserve a record of bombardment on the smallest planet.",
+  "body": "A large iron core occupies most of the planet’s radius.",
+  "orbit": "Mercury speeds up near the Sun and slows down as it moves away.",
+  "atmosphere": "Atoms knocked loose from the surface travel long distances before they collide.",
+  "composition": "O, Na, H, He, K",
+  "tempRef": "Daytime surface maximum",
+  "facts": {
+    "ice": "Ice survives near the poles because sunlight never reaches the floors of some craters.",
+    "day": "From one noon to the next, two Mercury years go by.",
+    "scarps": "Long cliffs mark places where the crust buckled as the planet cooled and shrank."
+  }
+}

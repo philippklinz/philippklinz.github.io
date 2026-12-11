@@ -1,0 +1,14 @@
+{
+  "type": "Planeta skalista",
+  "summary": "Lot zaczyna się przy Olympus Mons. O wschodzie Słońca zbocze wulkanu rzuca długi cień na równinę.",
+  "body": "Tlenki żelaza nadają pyłowi rdzawy odcień, z którego znamy Marsa.",
+  "orbit": "Pory roku mają różną długość, bo w pobliżu peryhelium Mars porusza się szybciej.",
+  "atmosphere": "Nawet tak rzadka atmosfera unosi pył wystarczająco wysoko, by przesłonić horyzont.",
+  "composition": "CO₂ (ok. 95%), N₂, Ar",
+  "tempRef": "Średnia na powierzchni",
+  "facts": {
+    "volcano": "Olympus Mons wznosi się około 22 km nad poziom odniesienia Marsa. Jego podstawa ma około 600 km szerokości.",
+    "dusk": "Pył potrafi zabarwić niebo tuż przy zachodzącym Słońcu na niebiesko.",
+    "moons": "Wewnętrzny księżyc Fobos obiega Marsa szybciej, niż planeta się obraca. Dlatego wschodzi na zachodzie."
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "type": "Gazowy olbrzym",
+  "summary": "Jasne strefy i ciemne pasy wyznaczają równoległe strumienie wiatru na największej planecie.",
+  "body": "Szybki obrót powoduje wybrzuszenie równika. Porównaj średnicę równikową i biegunową.",
+  "orbit": "W takiej odległości światło słoneczne rozkłada się na większą powierzchnię. Jego natężenie maleje z kwadratem odległości.",
+  "atmosphere": "Warstwy chmur skrywają wnętrze planety. Głębiej ciśnienie i temperatura rosną.",
+  "composition": "H₂, He; ślady CH₄ i NH₃",
+  "tempRef": "Przy 1 bar",
+  "facts": {
+    "mass": "Jowisz ma ponad dwukrotnie większą masę niż wszystkie pozostałe planety razem.",
+    "spot": "Wielka Czerwona Plama to burza szersza od Ziemi. Jej kształt zmienia się z czasem.",
+    "ganymede": "Ganimedes, największy księżyc Jowisza, ma większą średnicę niż Merkury."
+  }
+}

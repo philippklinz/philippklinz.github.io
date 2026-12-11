@@ -1,0 +1,14 @@
+{
+  "type": "Ice giant",
+  "summary": "Bright streaks of high cloud cast shadows on a deeper blue cloud deck.",
+  "body": "Although Neptune is smaller than Uranus, it contains more mass.",
+  "orbit": "It takes sunlight more than four hours to travel from the Sun to Neptune.",
+  "atmosphere": "Methane can freeze into crystals high in the cold atmosphere.",
+  "composition": "H₂, He, CH₄",
+  "tempRef": "At 1 bar",
+  "facts": {
+    "clouds": "High clouds catch the first sunlight while the deck below is still in shadow.",
+    "orbit": "In 2011 Neptune completed its first full orbit since its discovery in 1846.",
+    "triton": "Triton orbits in the opposite direction to Neptune’s rotation, a clue that it was captured."
+  }
+}

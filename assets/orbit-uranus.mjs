@@ -64,7 +64,7 @@ void main(){
   float aa=max(.00001,pixel*along),ground=along>0.?1.-smoothstep(-.5*aa,.5*aa,h):0.;
   float light=directSun*sunlightThroughRings(eye,0.);
   float px=pixel*pow(max(.1,dot(ray,camera[2])),1.5);
-  vec3 col=vec3(.009,.013,.020)+exposedSky(light,.18);
+  vec3 col=exposedSky(light,dot(ray,sol));
   // A 0.0278-degree Sun: filter disk area into the optical spot, including
   // when the photosphere is smaller than one pixel in the wide ring reveal.
   float r2=solarRadius*solarRadius;
@@ -72,17 +72,21 @@ void main(){
   vec3 scale=vec3(1.,1./polar,1.),axis=normalize(eye*scale),d=ray*scale;
   vec3 limb=d-axis*dot(d,axis);
   float litLimb=smoothstep(-.11,.41,dot(limb,normalize(sol*scale))/max(.00001,length(limb)));
-  vec3 mist=vec3(.50,.83,.85)*litLimb*(.50+.50*exp(-4.*sd));
+  litLimb*=smoothstep(-.06,.04,tangentSun(eye,ray,sol,polar));
+  vec3 tint=vec3(.50,.83,.85);
+  vec3 mist=(cinematicView>.5?tint:reflected(tint,1.))*litLimb*(.50+.50*exp(-4.*sd));
   float alt=max(0.,h);
   col+=mist*(.42*exp(-alt/.0024)+.065*exp(-alt/.0075));
   if(ground>0.){
     vec3 p=eye+t*ray,n=normalize(p*scale),normal=normalize(n*scale);
-    float mu=dot(normal,sol),dusk=smoothstep(-.64,.06,mu);
+    float mu=dot(normal,sol);
     float shadow=mu>0.?sunlightThroughRings(p,t*pixel):1.;
     vec3 deck=uranianClouds(n);
-    vec3 fill=mix(vec3(.049,.070,.095),vec3(.22,.32,.35),dusk);
-    float day=sqrt(max(0.,mu))*smoothstep(-.04,.16,mu);
-    vec3 face=deck*(fill+.79*day*shadow);
+    vec3 face;
+    if(cinematicView>.5){
+      vec3 fill=mix(vec3(.049,.070,.095),vec3(.22,.32,.35),smoothstep(-.64,.06,mu));
+      face=cinematicColour(deck*(fill+.79*sqrt(max(mu,0.))*smoothstep(-.04,.16,mu)*shadow));
+    }else face=reflected(deck,duskLight(mu)+max(mu,0.)*shadow);
     face+=mist*(.25*exp(155.*min(h,0.))+.08*exp(27.*min(h,0.)));
     col=mix(col,face,ground);
   }
@@ -99,10 +103,12 @@ void main(){
         // in linear light so the unoccupied part of each pixel stays clear.
         float forward=pow(max(0.,dot(ray,sol)),12.);
         float sameFace=step(0.,-ray.y*sol.y);
-        float particles=.004+lit*(mix(.16,.23,sameFace)+.11*forward);
-        float scattered=.0007+lit*(.020+.54*forward);
-        vec3 rings=sqrt(col*col*transmission(layer)+vec3(.94,.94,1.)*particles*layer.x
-                        +vec3(.86,.91,1.)*scattered*layer.y*(1.-layer.x));
+        float particles=lit*(mix(.16,.23,sameFace)+.11*forward);
+        float scattered=lit*(.020+.54*forward);
+        vec3 ringLight=cinematicView>.5?cinematicColour(sqrt(vec3(.94,.94,1.)*(particles+.004))):reflected(vec3(.94,.94,1.),particles);
+        vec3 dust=cinematicView>.5?cinematicColour(sqrt(vec3(.86,.91,1.)*(scattered+.0007))):reflected(vec3(.86,.91,1.),scattered);
+        vec3 rings=sqrt(col*col*transmission(layer)+ringLight*ringLight*layer.x
+                         +dust*dust*layer.y*(1.-layer.x));
         col=mix(col,rings,tr<t?1.:1.-ground);
       }
     }

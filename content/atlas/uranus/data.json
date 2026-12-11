@@ -1,0 +1,27 @@
+{
+  "radiusKm": 25559,
+  "polarRadiusKm": 24973,
+  "massKg": 8.68099e+25,
+  "densityGcm3": 1.27,
+  "rotationH": -17.24,
+  "tiltDeg": 97.77,
+  "gravityMS2": 8.87,
+  "escapeKmS": 21.38,
+  "axisAU": 19.1892,
+  "ecc": 0.047257,
+  "inclDeg": 0.773,
+  "years": 84.0168,
+  "speedKmS": 6.8,
+  "moons": {
+    "count": 29,
+    "asOf": "2026-12-11",
+    "source": "moons"
+  },
+  "sources": [
+    "physical",
+    "orbit",
+    "sheet",
+    "uranus"
+  ],
+  "temperatureK": 76
+}

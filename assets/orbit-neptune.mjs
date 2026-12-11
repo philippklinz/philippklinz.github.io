@@ -95,12 +95,12 @@ void iceChord(vec3 o,vec3 d,vec3 light,float enter,float leave,float deckDepth,f
     // Keep first contact a faint glint. The white core emerges only in the
     // last quarter of the ice's height-dependent lead on the deck (mu = 0).
     direct*=mix(.10,1.,smoothstep(-.25*dip,0.,mu));
-    vec3 fill=mix(vec3(.092,.145,.206),vec3(.31,.39,.455),smoothstep(-.68,.04,mu));
     // Clouds scatter daylight back towards the observer even when the Sun is
     // behind the camera. Their thin edges transmit the blue deck through ice.a.
     vec3 sunlit=mix(vec3(.89,.94,.98),vec3(.965,.978,.99),smoothstep(0.,.45,mu));
     float absorb=ice.a*(1.-exp(-mass));
-    ice.rgb+=absorb*mix(fill,sunlit,direct);ice.a-=absorb;
+    vec3 fill=mix(vec3(.092,.145,.206),vec3(.31,.39,.455),smoothstep(-.68,.04,mu));
+    ice.rgb+=absorb*(cinematicView>.5?cinematicColour(mix(fill,sunlit,direct)):reflected(sunlit,duskLight(mu)+direct));ice.a-=absorb;
   }
 }
 vec3 methaneIce(vec3 col,vec3 o,vec3 d,vec3 light,float impact,float along,float t,float ground){
@@ -125,8 +125,9 @@ void main(){
   vec3 axis=normalize(o), radial=d-axis*dot(d,axis);
   float sunward=smoothstep(0.,.38,dot(radial,light)/max(.00001,length(radial)));
   float scatter=sunward*(.18+.82*exp(-5.5*sd));
-  vec3 rim=vec3(.50,.77,.91);
-  vec3 col=vec3(.009,.015,.025)+exposedSky(directSun,.23)
+  scatter*=smoothstep(-.06,.04,tangentSun(eye,ray,sol,polar));
+  vec3 tint=vec3(.50,.77,.91),rim=cinematicView>.5?tint:reflected(tint,1.);
+  vec3 col=exposedSky(directSun,dot(ray,sol))
           +rim*(.20*exp(-alt/.00135)+.033*exp(-alt/.005))*scatter;
 
   // Filter the measured, usually subpixel, disk over a pixel footprint.
@@ -139,15 +140,19 @@ void main(){
   col=mix(col,vec3(1.,.98,.94),point);
   if(ground>0.){
     vec3 n=normalize(o+t*d),normal=normalize(n*scale);
-    float mu=dot(normal,sol), dusk=smoothstep(-.84,.055,mu), shadow=1.;
+    float mu=dot(normal,sol), shadow=1.;
     if(mu>0.){
       // Cast from the deck towards the Sun: ice shadows follow the illumination.
       vec3 l=sol*scale;float b=dot(n,l);
       float s=iceHeight*(2.+iceHeight)/(b+sqrt(b*b+dot(l,l)*iceHeight*(2.+iceHeight)));
       shadow=exp(-.64*bank(weatherUV(normalize(n+s*l)))/max(.10,mu));
     }
-    vec3 face=cloudDeck(weatherUV(n))*(.090+.33*dusk+.20*dusk*dusk+.61*sqrt(max(mu,0.))*shadow)
-             *mix(vec3(.53,.66,.85),vec3(.94,.985,1.),dusk);
+    vec3 deck=cloudDeck(weatherUV(n)),face;
+    if(cinematicView>.5){
+      float dusk=smoothstep(-.84,.055,mu);
+      face=cinematicColour(deck*(.090+.33*dusk+.20*dusk*dusk+.61*sqrt(max(mu,0.))*shadow)
+                *mix(vec3(.53,.66,.85),vec3(.94,.985,1.),dusk));
+    }else face=reflected(deck,duskLight(mu)+max(mu,0.)*shadow);
     col=mix(col,mix(face,rim,.29*scatter*exp(310.*min(h,0.))),ground);
   }
   col=methaneIce(col,o,d,light,h,along,t,ground);

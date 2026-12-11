@@ -2,22 +2,39 @@ import { defaultFlight, flights } from './orbit-flight.mjs';
 import { createSolarRenderer } from './orbit-render.mjs';
 import { setupCabinSound } from './cabin-audio.mjs';
 import { setupLookControls } from './orbit-look.mjs';
+import { setupInstruments } from './orbit-instruments.mjs';
 
 function enterObservatory(canvas) {
   const doc=document, root=doc.body, reduced=matchMedia('(prefers-reduced-motion: reduce)');
   const menu=doc.querySelector('#orbit-picker'), trigger=menu.querySelector('summary');
   const choices=[...menu.querySelectorAll('[data-flight]')], meter=doc.querySelector('#orbit-progress');
   const settings=doc.querySelector('#flight-settings'), playback=settings.querySelector('#flight-playback');
+  const lighting=settings.querySelector('#flight-light'),lightValue=lighting.querySelector('.setting-value');
+  let lightMode='cinematic';
   const cupola=settings.querySelector('#cupola-view'),cupolaValue=cupola.querySelector('.setting-value');
   const slower=settings.querySelector('#flight-slower'), faster=settings.querySelector('#flight-faster');
   const speed=settings.querySelector('#flight-speed'), rates=[.25,.5,1,2,4,8];
   const scene=canvas.parentElement;
+  const instruments=setupInstruments(doc,settings);
   let current, ticket=0, renderer, lost=false;
   let raf=0, lookRaf=0, timer=0, startAt=0, elapsed=0, lastFrame=null, liveReady=false;
   let paused=false, rateIndex=rates.indexOf(1);
   let cupolaWanted=false,cupolaError=false,cupolaPending=null;
   const wantsLive=()=>!reduced.matches && !navigator.connection?.saveData && !lost;
   const shouldRun=()=>liveReady && !paused && !doc.hidden && wantsLive();
+
+  function showLight(){
+    lighting.disabled=!liveReady;
+    lighting.setAttribute('aria-checked',String(!liveReady || lightMode==='cinematic'));
+    lightValue.textContent=lighting.dataset[liveReady?lightMode:'cinematic'];
+  }
+  lighting.addEventListener('click',()=>{
+    lightMode=lightMode==='cinematic'?'real':'cinematic';
+    const url=new URL(location.href);
+    if(lightMode==='real')url.searchParams.set('light','real');else url.searchParams.delete('light');
+    try{history.replaceState(history.state,'',url);}catch{}
+    showLight();draw();window.dispatchEvent(new Event('orbitviewchange'));
+  });
 
   function showPlayback(available){
     playback.disabled=!available;
@@ -26,7 +43,7 @@ function enterObservatory(canvas) {
     const rate=rates[rateIndex];
     speed.value=`${rate===.25?'¼':rate===.5?'½':rate}×`;
   }
-  playback.addEventListener('click',()=>{paused=!paused;showPlayback(true);resume();});
+  playback.addEventListener('click',()=>{paused=!paused;instruments.pause(paused);showPlayback(true);resume();});
   function stepRate(delta){
     rateIndex=Math.max(0,Math.min(rates.length-1,rateIndex+delta));
     lastFrame=null;showPlayback(true);
@@ -78,15 +95,21 @@ function enterObservatory(canvas) {
   });
   function loadRoute(){
     const params=new URLSearchParams(location.search), sceneId=params.get('scene');
+    const nextLight=params.get('light')==='real'?'real':'cinematic',lightChanged=lightMode!==nextLight;
+    lightMode=nextLight;
     const requestedRate=rates.indexOf(Number(params.get('speed')));
     const nextRate=requestedRate<0?rates.indexOf(1):requestedRate;
     if(rateIndex!==nextRate){rateIndex=nextRate;lastFrame=null;showPlayback(liveReady);}
     const seated=params.get('cupola')==='on';
     if(cupolaWanted!==seated){cupolaWanted=seated;cupolaError=false;}
     const id=Object.hasOwn(flights,sceneId)?sceneId:defaultFlight;
+    instruments.route(id,params);
     const value=params.get('t'), seconds=Number(value);
     const start=/^\d+$/.test(value) && seconds<=3600?seconds:0;
-    if(id!==current || start!==startAt)load(id,start);else syncCupola();
+    if(id!==current || start!==startAt)load(id,start);else{
+      syncCupola();showLight();
+      if(lightChanged && liveReady)draw();
+    }
   }
   function updateLabel(id) {
     const entry=choices.find(a=>a.dataset.flight===id);
@@ -141,7 +164,8 @@ function enterObservatory(canvas) {
     const terrain=current==='mars' || current==='mercury';
     const budget=terrain?1600*900:current==='sun'?Math.min(8294400,Math.max(1280*720,w*h)):8294400;
     const scale=Math.min(devicePixelRatio||1,2,renderer.maxSide/Math.max(w,h),Math.sqrt(budget/(w*h)));
-    const view=renderer.draw(current,Math.max(1,Math.round(w*scale)),Math.max(1,Math.round(h*scale)),elapsed,look.offset,cupolaWanted && !cupolaError);
+    const view=renderer.draw(current,Math.max(1,Math.round(w*scale)),Math.max(1,Math.round(h*scale)),elapsed,look.offset,cupolaWanted && !cupolaError,lightMode);
+    instruments.frame(elapsed,view);
     setFlareAlarm(view.flareContact>0 && shouldRun());
     return true;
   }
@@ -164,6 +188,8 @@ function enterObservatory(canvas) {
   async function load(id,start,flightTime=start) {
     const mine=++ticket;
     stop();liveReady=false;startAt=start;elapsed=flightTime;current=id;
+    instruments.loading();
+    showLight();
     look.setLive(false,wantsLive());
     syncCupola();
     showPlayback(wantsLive());
@@ -198,7 +224,8 @@ function enterObservatory(canvas) {
     scene.querySelector('.is-current')?.classList.remove('is-current');
     next.classList.add('is-current');
     canvas.classList.toggle('lit',live);
-    liveReady=live;showPlayback(live);
+    liveReady=live;showPlayback(live);showLight();
+    if(!live)instruments.still();
     look.setLive(live);
     syncCupola();
     stage(3,live?'contact':'still');

@@ -1,0 +1,14 @@
+{
+  "type": "Gasriese",
+  "summary": "Breite Ringe aus Eispartikeln umgeben Saturn in seiner Äquatorebene.",
+  "body": "Die geringe mittlere Dichte verrät, dass Saturn zu einem großen Teil aus leichten Elementen besteht.",
+  "orbit": "Während Saturn die Sonne umrundet, fällt ihr Licht abwechselnd auf beide Seiten der geneigten Ringe.",
+  "atmosphere": "Starke Winde formen die Wolkenbänder. Um den Nordpol bildet ein Jetstream ein Sechseck.",
+  "composition": "H₂, He; Spuren von CH₄",
+  "tempRef": "Bei 1 bar",
+  "facts": {
+    "rings": "Von der unbeleuchteten Seite wirkt der dichte B-Ring dunkel: Es dringt wenig Sonnenlicht hindurch.",
+    "density": "Saturns mittlere Dichte ist geringer als die von flüssigem Wasser.",
+    "titan": "Unter Titans orangefarbenem Dunst liegen Seen und Meere aus flüssigen Kohlenwasserstoffen."
+  }
+}
